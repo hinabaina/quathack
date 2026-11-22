@@ -67,18 +67,36 @@ create table if not exists public.team_members (
   unique (profile_id)
 );
 
--- 2.4 Оплаты (только Kaspi transaction ID, без загрузки файлов чеков)
+-- 2.4 Оплаты (чек Kaspi в Storage или legacy Kaspi transaction ID)
 create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   team_id uuid not null references public.teams(id) on delete cascade,
-  kaspi_transaction_id text not null check (length(trim(kaspi_transaction_id)) >= 3),
+  kaspi_transaction_id text,
   amount numeric(12, 2),
-  status text not null default 'pending'
-    check (status in ('pending', 'confirmed')),
+  amount_kzt integer,
+  receipt_path text,
+  receipt_uploaded_at timestamptz,
+  status text not null default 'pending',
   confirmed_by uuid references public.profiles(id) on delete set null,
   confirmed_at timestamptz,
-  created_at timestamptz not null default now()
+  reviewed_by uuid references public.profiles(id) on delete set null,
+  reviewed_at timestamptz,
+  review_note text,
+  created_at timestamptz not null default now(),
+  constraint payments_kaspi_transaction_id_check
+    check (kaspi_transaction_id is null or length(trim(kaspi_transaction_id)) >= 3),
+  constraint payments_status_check
+    check (status in ('pending', 'confirmed', 'rejected')),
+  constraint payments_receipt_or_tx_check
+    check (
+      (kaspi_transaction_id is not null and length(trim(kaspi_transaction_id)) >= 3)
+      or (receipt_path is not null and length(trim(receipt_path)) > 0)
+    )
 );
+
+create unique index if not exists idx_payments_one_active_per_team
+  on public.payments (team_id)
+  where (status in ('pending', 'confirmed'));
 
 -- 2.5 Сдачи проектов (строго ссылками https://, без Storage)
 create table if not exists public.submissions (
@@ -124,15 +142,17 @@ create table if not exists public.parental_consents (
   confirmed_at timestamptz not null default now()
 );
 
--- 2.8 Одна строка с расписанием регистрации (UTC+5).
+-- 2.8 Одна строка с расписанием регистрации и параметрами взноса (UTC+5).
 create table if not exists public.registration_settings (
   id boolean primary key default true check (id),
   opens_at timestamptz not null,
-  closes_at timestamptz not null
+  closes_at timestamptz not null,
+  team_fee_kzt integer not null default 4000,
+  fee_free_until timestamptz not null default '2026-11-29 23:59:59+05'
 );
 
-insert into public.registration_settings (opens_at, closes_at)
-values ('2026-11-23 00:00:00+05', '2026-12-03 23:59:59+05')
+insert into public.registration_settings (opens_at, closes_at, team_fee_kzt, fee_free_until)
+values ('2026-11-23 00:00:00+05', '2026-12-03 23:59:59+05', 4000, '2026-11-29 23:59:59+05')
 on conflict (id) do nothing;
 
 update public.registration_settings
@@ -215,6 +235,22 @@ as $$
   select count(*)::integer
   from public.team_members
   where team_id = p_team_id;
+$$;
+
+create or replace function public.team_fee_required(p_team_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.teams t
+    join public.registration_settings rs on rs.id
+    where t.id = p_team_id
+      and t.created_at > rs.fee_free_until
+  );
 $$;
 
 -- -----------------------------------------------------------------------------
@@ -705,23 +741,48 @@ create policy "team_members_delete_captain_or_self_or_admin"
 
 -- ---- payments ----
 drop policy if exists "payments_select_captain_or_admin" on public.payments;
-create policy "payments_select_captain_or_admin"
-  on public.payments for select
-  using (public.is_team_captain(team_id) or public.is_admin());
+drop policy if exists "payments_select_team_or_admin" on public.payments;
+create policy "payments_select_team_or_admin"
+  on public.payments for select to authenticated
+  using (
+    public.is_team_captain(team_id)
+    or public.is_team_member(team_id)
+    or public.is_admin()
+  );
 
 drop policy if exists "payments_insert_captain" on public.payments;
 create policy "payments_insert_captain"
-  on public.payments for insert
+  on public.payments for insert to authenticated
   with check (
     public.is_team_captain(team_id)
     and status = 'pending'
     and confirmed_by is null
     and confirmed_at is null
+    and reviewed_by is null
+    and reviewed_at is null
+    and review_note is null
+  );
+
+drop policy if exists "payments_update_captain_pending" on public.payments;
+create policy "payments_update_captain_pending"
+  on public.payments for update to authenticated
+  using (
+    public.is_team_captain(team_id)
+    and status = 'pending'
+  )
+  with check (
+    public.is_team_captain(team_id)
+    and status = 'pending'
+    and confirmed_by is null
+    and confirmed_at is null
+    and reviewed_by is null
+    and reviewed_at is null
+    and review_note is null
   );
 
 drop policy if exists "payments_update_admin_only" on public.payments;
 create policy "payments_update_admin_only"
-  on public.payments for update
+  on public.payments for update to authenticated
   using (public.is_admin())
   with check (public.is_admin());
 
@@ -828,5 +889,80 @@ grant select, insert, update, delete on public.lobby_posts to authenticated;
 
 grant select on public.registration_settings to anon, authenticated;
 grant update (opens_at, closes_at) on public.registration_settings to authenticated;
+
+revoke all on function public.team_fee_required(uuid) from public;
+grant execute on function public.team_fee_required(uuid) to authenticated;
+
+-- -----------------------------------------------------------------------------
+-- 8. Хранилище чеков оплаты (private bucket 'receipts')
+-- -----------------------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'receipts',
+  'receipts',
+  false,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf']
+)
+on conflict (id) do nothing;
+
+drop policy if exists "receipts_select_captain_or_admin" on storage.objects;
+create policy "receipts_select_captain_or_admin"
+  on storage.objects for select to authenticated
+  using (
+    bucket_id = 'receipts'
+    and (
+      public.is_admin()
+      or case
+        when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+          then public.is_team_captain(((storage.foldername(name))[1])::uuid)
+        else false
+      end
+    )
+  );
+
+drop policy if exists "receipts_insert_captain" on storage.objects;
+create policy "receipts_insert_captain"
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'receipts'
+    and case
+      when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        then public.is_team_captain(((storage.foldername(name))[1])::uuid)
+      else false
+    end
+  );
+
+drop policy if exists "receipts_update_captain" on storage.objects;
+create policy "receipts_update_captain"
+  on storage.objects for update to authenticated
+  using (
+    bucket_id = 'receipts'
+    and case
+      when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        then public.is_team_captain(((storage.foldername(name))[1])::uuid)
+      else false
+    end
+  )
+  with check (
+    bucket_id = 'receipts'
+    and case
+      when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        then public.is_team_captain(((storage.foldername(name))[1])::uuid)
+      else false
+    end
+  );
+
+drop policy if exists "receipts_delete_captain" on storage.objects;
+create policy "receipts_delete_captain"
+  on storage.objects for delete to authenticated
+  using (
+    bucket_id = 'receipts'
+    and case
+      when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        then public.is_team_captain(((storage.foldername(name))[1])::uuid)
+      else false
+    end
+  );
 
 notify pgrst, 'reload schema';

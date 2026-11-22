@@ -16,7 +16,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { adminText } from '../i18n/admin';
 import { downloadCsv } from '../lib/csv';
-import { GRADES } from '../../shared/registration.js';
+import { GRADES, TEAM_FEE_KZT, teamNeedsFee } from '../../shared/registration.js';
 import '../styles/admin.css';
 
 const BASE_PROFILE_COLUMNS =
@@ -52,7 +52,11 @@ export default function AdminPage() {
   const [roleFilter, setRoleFilter] = useState('all');
   const [gradeFilter, setGradeFilter] = useState('all');
 
-  const [txEdits, setTxEdits] = useState({});
+  // Payment filters & review state
+  const [paymentStatusFilter, setPaymentStatusFilter] = useState('all');
+  const [openingReceiptId, setOpeningReceiptId] = useState(null);
+  const [rejectingId, setRejectingId] = useState(null);
+  const [rejectNotes, setRejectNotes] = useState({});
   const [busyId, setBusyId] = useState(null);
   const [parentDataByProfile, setParentDataByProfile] = useState({}); // loaded only on demand
   const [loadingParentId, setLoadingParentId] = useState(null);
@@ -79,7 +83,9 @@ export default function AdminPage() {
         let [payRes, teamRes, subRes, profRes] = await Promise.all([
           supabase
             .from('payments')
-            .select('id, team_id, kaspi_transaction_id, amount, status, confirmed_at, created_at')
+            .select(
+              'id, team_id, kaspi_transaction_id, amount, amount_kzt, receipt_path, receipt_uploaded_at, status, confirmed_at, reviewed_at, reviewed_by, review_note, created_at',
+            )
             .order('created_at', { ascending: false }),
           supabase
             .from('teams')
@@ -122,12 +128,6 @@ export default function AdminPage() {
           subMap[s.team_id] = s;
         }
         setSubmissionsByTeam(subMap);
-
-        const initialTx = {};
-        for (const p of payRes.data || []) {
-          initialTx[p.id] = p.kaspi_transaction_id || '';
-        }
-        setTxEdits(initialTx);
       } catch {
         if (active) setError(t.portal.common.networkError);
       } finally {
@@ -142,17 +142,81 @@ export default function AdminPage() {
 
   const effectiveLoading = authLoading || (Boolean(user) && isAdmin && isConfigured && loading);
 
-  const teamNameById = (id) => teams.find((tm) => tm.id === id)?.name || id;
+  const teamById = (id) => teams.find((tm) => tm.id === id) || null;
+  const teamNameById = (id) => teamById(id)?.name || id;
   const teamCaseById = (id) => {
-    const code = teams.find((tm) => tm.id === id)?.case_id;
+    const code = teamById(id)?.case_id;
     return code ? t.portal.common.cases[code] || code : '—';
+  };
+  const captainForTeam = (team) =>
+    team?.captain_id ? registrations.find((r) => r.id === team.captain_id) || null : null;
+
+  const handleOpenReceipt = async (payment) => {
+    if (!supabase || !payment?.receipt_path || openingReceiptId) return;
+    setOpeningReceiptId(payment.id);
+    setError('');
+    const popup = window.open('about:blank', '_blank');
+    if (popup) popup.opener = null;
+    try {
+      const { data, error: signErr } = await supabase.storage
+        .from('receipts')
+        .createSignedUrl(payment.receipt_path, 600);
+
+      if (signErr || !data?.signedUrl) {
+        if (popup) popup.close();
+        setError(signErr?.message || at.payments.signedUrlError);
+        return;
+      }
+
+      if (popup) {
+        popup.location.href = data.signedUrl;
+      } else {
+        window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+      }
+    } catch {
+      if (popup) popup.close();
+      setError(t.portal.common.networkError);
+    } finally {
+      setOpeningReceiptId(null);
+    }
   };
 
   const handleConfirmPayment = async (payment) => {
     if (!supabase || !user || busyId) return;
-    const txVal = (txEdits[payment.id] ?? payment.kaspi_transaction_id ?? '').trim();
-    if (txVal.length < 3) {
-      setError(t.portal.register.errors.requiredFields);
+    setBusyId(payment.id);
+    setError('');
+    try {
+      const nowIso = currentIsoTimestamp();
+      const { error: updErr } = await supabase
+        .from('payments')
+        .update({
+          status: 'confirmed',
+          confirmed_by: user.id,
+          confirmed_at: nowIso,
+          reviewed_by: user.id,
+          reviewed_at: nowIso,
+          review_note: null,
+        })
+        .eq('id', payment.id);
+
+      if (updErr) {
+        setError(updErr.message);
+        return;
+      }
+      if (rejectingId === payment.id) setRejectingId(null);
+      await loadAll();
+    } catch {
+      setError(t.portal.common.networkError);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleRejectPayment = async (payment) => {
+    if (!supabase || !user || busyId) return;
+    const note = (rejectNotes[payment.id] || '').trim();
+    if (!note) {
+      setError(at.payments.rejectNoteRequired);
       return;
     }
 
@@ -162,10 +226,10 @@ export default function AdminPage() {
       const { error: updErr } = await supabase
         .from('payments')
         .update({
-          kaspi_transaction_id: txVal,
-          status: 'confirmed',
-          confirmed_by: user.id,
-          confirmed_at: currentIsoTimestamp(),
+          status: 'rejected',
+          reviewed_by: user.id,
+          reviewed_at: currentIsoTimestamp(),
+          review_note: note,
         })
         .eq('id', payment.id);
 
@@ -173,6 +237,12 @@ export default function AdminPage() {
         setError(updErr.message);
         return;
       }
+      setRejectingId(null);
+      setRejectNotes((prev) => {
+        const next = { ...prev };
+        delete next[payment.id];
+        return next;
+      });
       await loadAll();
     } catch {
       setError(t.portal.common.networkError);
@@ -338,9 +408,12 @@ export default function AdminPage() {
         const pay = payments.find((p) => p.team_id === tm.id);
         const caseTitle = t.portal.common.cases[tm.case_id] || tm.case_id;
         const teamStatus = t.portal.common.teamStatuses[tm.status] || tm.status;
+        const needsFee = teamNeedsFee(tm.created_at);
         const payStatus = pay?.status
-          ? t.portal.common.paymentStatuses[pay.status] || pay.status
-          : '';
+          ? at.payments.statuses[pay.status] || t.portal.common.paymentStatuses[pay.status] || pay.status
+          : needsFee
+            ? at.payments.statuses.none
+            : at.payments.statuses.free;
         return [
           tm.id,
           tm.name,
@@ -373,6 +446,18 @@ export default function AdminPage() {
       tm.status === 'submitted' ||
       payments.some((p) => p.team_id === tm.id && p.status === 'confirmed'),
   ).length;
+
+  const filteredPayments =
+    paymentStatusFilter === 'all'
+      ? payments
+      : payments.filter((p) => p.status === paymentStatusFilter);
+
+  const paymentCounts = {
+    all: payments.length,
+    pending: payments.filter((p) => p.status === 'pending').length,
+    confirmed: payments.filter((p) => p.status === 'confirmed').length,
+    rejected: payments.filter((p) => p.status === 'rejected').length,
+  };
 
   if (effectiveLoading) {
     return (
@@ -505,70 +590,203 @@ export default function AdminPage() {
         </div>
 
         {/* ТАБ 1: ОПЛАТЫ */}
-        {tab === 'payments' &&
-          (payments.length === 0 ? (
-            <div className="qt-empty-state">
-              <p>{t.portal.admin.emptyPayments}</p>
+        {tab === 'payments' && (
+          <>
+            <div className="qt-filter-pills" style={{ marginBottom: 16 }}>
+              {[
+                { id: 'all', label: `${at.payments.filterAll} (${paymentCounts.all})` },
+                { id: 'pending', label: `${at.payments.filterPending} (${paymentCounts.pending})` },
+                {
+                  id: 'confirmed',
+                  label: `${at.payments.filterConfirmed} (${paymentCounts.confirmed})`,
+                },
+                { id: 'rejected', label: `${at.payments.filterRejected} (${paymentCounts.rejected})` },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`qt-pill ${paymentStatusFilter === item.id ? 'is-active' : ''}`}
+                  onClick={() => setPaymentStatusFilter(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
-          ) : (
-            <div className="qt-admin-table-wrap">
-              <table className="qt-admin-table">
-                <thead>
-                  <tr>
-                    <th>{t.portal.admin.teamCol}</th>
-                    <th>{t.portal.admin.caseCol}</th>
-                    <th>{t.portal.admin.txCol}</th>
-                    <th>{t.portal.admin.statusCol}</th>
-                    <th>{t.portal.admin.actionCol}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {payments.map((p) => (
-                    <tr key={p.id}>
-                      <td data-label={t.portal.admin.teamCol}>
-                        <strong>{teamNameById(p.team_id)}</strong>
-                      </td>
-                      <td data-label={t.portal.admin.caseCol}>{teamCaseById(p.team_id)}</td>
-                      <td data-label={t.portal.admin.txCol}>
-                        <input
-                          type="text"
-                          className="qt-inline-input"
-                          value={txEdits[p.id] ?? p.kaspi_transaction_id ?? ''}
-                          onChange={(e) =>
-                            setTxEdits((prev) => ({ ...prev, [p.id]: e.target.value }))
-                          }
-                          disabled={p.status === 'confirmed' || busyId === p.id}
-                          aria-label={t.portal.admin.txCol}
-                        />
-                      </td>
-                      <td data-label={t.portal.admin.statusCol}>
-                        <span className={`qt-status-badge qt-status-${p.status}`}>
-                          {t.portal.common.paymentStatuses[p.status] || p.status}
-                        </span>
-                      </td>
-                      <td data-label={t.portal.admin.actionCol}>
-                        {p.status === 'confirmed' ? (
-                          <span className="qt-confirmed-mark">
-                            <CheckCircle2 size={15} aria-hidden="true" />
-                            {t.portal.admin.confirmedLabel}
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            className="qt-regbtn qt-regbtn-sm"
-                            onClick={() => handleConfirmPayment(p)}
-                            disabled={busyId === p.id}
-                          >
-                            {busyId === p.id ? t.portal.common.saving : t.portal.admin.confirmBtn}
-                          </button>
-                        )}
-                      </td>
+
+            {payments.length === 0 ? (
+              <div className="qt-empty-state">
+                <p>{t.portal.admin.emptyPayments}</p>
+              </div>
+            ) : filteredPayments.length === 0 ? (
+              <div className="qt-empty-state">
+                <p>{at.payments.emptyFiltered}</p>
+              </div>
+            ) : (
+              <div className="qt-admin-table-wrap">
+                <table className="qt-admin-table">
+                  <thead>
+                    <tr>
+                      <th>{t.portal.admin.teamCol}</th>
+                      <th>{at.payments.colCaptain}</th>
+                      <th>{at.payments.colAmount}</th>
+                      <th>{at.payments.colCreated}</th>
+                      <th>{at.payments.colFeeFlag}</th>
+                      <th>{at.payments.colReceipt}</th>
+                      <th>{t.portal.admin.statusCol}</th>
+                      <th>{t.portal.admin.actionCol}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ))}
+                  </thead>
+                  <tbody>
+                    {filteredPayments.map((p) => {
+                      const tm = teamById(p.team_id);
+                      const captain = captainForTeam(tm);
+                      const needsFee = tm ? teamNeedsFee(tm.created_at) : true;
+                      const amountVal = p.amount_kzt ?? p.amount ?? (needsFee ? TEAM_FEE_KZT : 0);
+                      const createdStr = tm?.created_at || p.created_at;
+                      const isRejecting = rejectingId === p.id;
+                      const statusLabel =
+                        at.payments.statuses[p.status] ||
+                        t.portal.common.paymentStatuses[p.status] ||
+                        p.status;
+                      return (
+                        <tr key={p.id}>
+                          <td data-label={t.portal.admin.teamCol}>
+                            <strong>{teamNameById(p.team_id)}</strong>
+                            <div className="qt-small-muted">{teamCaseById(p.team_id)}</div>
+                          </td>
+                          <td data-label={at.payments.colCaptain}>
+                            {captain ? (
+                              <div>
+                                <div>{captain.full_name}</div>
+                                {captain.phone && (
+                                  <div className="qt-small-muted">{captain.phone}</div>
+                                )}
+                              </div>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                          <td data-label={at.payments.colAmount}>
+                            {amountVal != null ? `${Number(amountVal).toLocaleString('ru-RU')} ₸` : '—'}
+                          </td>
+                          <td data-label={at.payments.colCreated}>
+                            {createdStr ? new Date(createdStr).toLocaleString() : '—'}
+                          </td>
+                          <td data-label={at.payments.colFeeFlag}>
+                            <span
+                              className={`qt-admin-fee-pill ${
+                                needsFee ? 'qt-admin-fee-paid' : 'qt-admin-fee-free'
+                              }`}
+                            >
+                              {needsFee ? at.payments.feeRequired : at.payments.feeFree}
+                            </span>
+                          </td>
+                          <td data-label={at.payments.colReceipt}>
+                            {p.receipt_path ? (
+                              <button
+                                type="button"
+                                className="qt-btn-secondary qt-btn-sm"
+                                onClick={() => handleOpenReceipt(p)}
+                                disabled={openingReceiptId === p.id}
+                              >
+                                <ExternalLink size={14} aria-hidden="true" />
+                                {openingReceiptId === p.id
+                                  ? at.payments.openingReceipt
+                                  : at.payments.openReceiptBtn}
+                              </button>
+                            ) : p.kaspi_transaction_id ? (
+                              <span className="qt-small-muted">
+                                Kaspi ID: <strong>{p.kaspi_transaction_id}</strong>
+                              </span>
+                            ) : (
+                              <span className="qt-small-muted">{at.payments.noReceipt}</span>
+                            )}
+                          </td>
+                          <td data-label={t.portal.admin.statusCol}>
+                            <span className={`qt-status-badge qt-status-${p.status}`}>
+                              {statusLabel}
+                            </span>
+                            {p.status === 'rejected' && p.review_note && (
+                              <div className="qt-admin-reject-note">{p.review_note}</div>
+                            )}
+                          </td>
+                          <td data-label={t.portal.admin.actionCol}>
+                            {p.status === 'confirmed' ? (
+                              <span className="qt-confirmed-mark">
+                                <CheckCircle2 size={15} aria-hidden="true" />
+                                {t.portal.admin.confirmedLabel}
+                              </span>
+                            ) : isRejecting ? (
+                              <div className="qt-admin-reject-box">
+                                <input
+                                  type="text"
+                                  className="qt-inline-input"
+                                  value={rejectNotes[p.id] || ''}
+                                  onChange={(e) =>
+                                    setRejectNotes((prev) => ({
+                                      ...prev,
+                                      [p.id]: e.target.value,
+                                    }))
+                                  }
+                                  placeholder={at.payments.rejectNotePlaceholder}
+                                  aria-label={at.payments.rejectNoteLabel}
+                                  disabled={busyId === p.id}
+                                />
+                                <div className="qt-admin-pay-actions">
+                                  <button
+                                    type="button"
+                                    className="qt-btn-danger-sm"
+                                    onClick={() => handleRejectPayment(p)}
+                                    disabled={busyId === p.id}
+                                  >
+                                    {busyId === p.id
+                                      ? t.portal.common.saving
+                                      : at.payments.rejectConfirmBtn}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="qt-btn-ghost-sm"
+                                    onClick={() => setRejectingId(null)}
+                                    disabled={busyId === p.id}
+                                  >
+                                    {at.payments.cancelBtn}
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="qt-admin-pay-actions">
+                                <button
+                                  type="button"
+                                  className="qt-regbtn qt-regbtn-sm"
+                                  onClick={() => handleConfirmPayment(p)}
+                                  disabled={busyId === p.id}
+                                >
+                                  {busyId === p.id
+                                    ? t.portal.common.saving
+                                    : at.payments.confirmBtn}
+                                </button>
+                                {p.status === 'pending' && (
+                                  <button
+                                    type="button"
+                                    className="qt-btn-danger-sm"
+                                    onClick={() => setRejectingId(p.id)}
+                                    disabled={busyId === p.id}
+                                  >
+                                    {at.payments.rejectBtn}
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
 
         {/* ТАБ 2: КОМАНДЫ И СДАЧИ */}
         {tab === 'teams' && (

@@ -13,16 +13,67 @@ import {
   LogOut,
   RefreshCw,
   Shield,
+  Upload,
   User,
   UserPlus,
   Users,
 } from 'lucide-react';
-import { ROLES } from '../../shared/registration.js';
+import {
+  KASPI_RECIPIENT,
+  ROLES,
+  TEAM_FEE_KZT,
+  teamNeedsFee,
+} from '../../shared/registration.js';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { authText } from '../i18n/auth';
 import '../styles/portal.css';
+
+const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
+const ALLOWED_RECEIPT_MIME = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+  'application/pdf',
+]);
+const ALLOWED_RECEIPT_EXT = new Set(['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'pdf']);
+const RECEIPT_ACCEPT_ATTR =
+  '.jpg,.jpeg,.png,.webp,.heic,.heif,.pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf';
+
+function sanitizeReceiptFilename(filename) {
+  const base = String(filename || 'receipt').split(/[/\\]/).pop() || 'receipt';
+  const dotIdx = base.lastIndexOf('.');
+  const rawStem = dotIdx > 0 ? base.slice(0, dotIdx) : base;
+  const rawExt = dotIdx > 0 ? base.slice(dotIdx + 1).toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+  const safeStem =
+    rawStem
+      .replace(/[^a-zA-Z0-9_-]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 60) || 'receipt';
+  return rawExt ? `${safeStem}.${rawExt}` : safeStem;
+}
+
+function validateReceiptFile(file, cabinetText) {
+  if (!file) return cabinetText.receiptFileRequired;
+  const ext = String(file.name || '').split('.').pop()?.toLowerCase() || '';
+  const mime = String(file.type || '').toLowerCase();
+  const mimeOk = mime && mime !== 'application/octet-stream' ? ALLOWED_RECEIPT_MIME.has(mime) : false;
+  const extOk = ALLOWED_RECEIPT_EXT.has(ext);
+  if ((!mime || mime === 'application/octet-stream' ? !extOk : !mimeOk) || (ext && !extOk)) {
+    return cabinetText.receiptFileErrorType;
+  }
+  if (file.size > MAX_RECEIPT_BYTES) {
+    return cabinetText.receiptFileErrorSize;
+  }
+  return '';
+}
+
+function formatKzt(amount) {
+  return `${Number(amount || 0).toLocaleString('ru-RU')} ₸`;
+}
 
 export default function CabinetPage() {
   const { language, t } = useLanguage();
@@ -46,12 +97,14 @@ export default function CabinetPage() {
   const [joinRoleOverride, setJoinRoleOverride] = useState(null);
   const [joiningTeam, setJoiningTeam] = useState(false);
 
-  // Payment form
-  const [kaspiTxId, setKaspiTxId] = useState('');
-  const [sendingPayment, setSendingPayment] = useState(false);
+  // Payment / receipt upload form
+  const [receiptFile, setReceiptFile] = useState(null);
+  const [receiptError, setReceiptError] = useState('');
+  const [uploadStage, setUploadStage] = useState(''); // '' | 'uploading' | 'saving'
   const [paymentSuccess, setPaymentSuccess] = useState(false);
 
   const [copied, setCopied] = useState(false);
+  const [copiedPhone, setCopiedPhone] = useState(false);
   const [actionError, setActionError] = useState('');
 
   const createTeamInputRef = useRef(null);
@@ -108,7 +161,9 @@ export default function CabinetPage() {
           supabase.rpc('get_team_roster', { p_team_id: membership.team_id }),
           supabase
             .from('payments')
-            .select('id, team_id, kaspi_transaction_id, amount, status, confirmed_at, created_at')
+            .select(
+              'id, team_id, kaspi_transaction_id, amount, amount_kzt, receipt_path, receipt_uploaded_at, status, confirmed_at, reviewed_at, review_note, created_at',
+            )
             .eq('team_id', membership.team_id)
             .order('created_at', { ascending: false })
             .limit(1)
@@ -221,37 +276,102 @@ export default function CabinetPage() {
     }
   };
 
+  const sendingPayment = Boolean(uploadStage);
+
+  const handleReceiptFileChange = (event) => {
+    const file = event.target.files?.[0] || null;
+    setPaymentSuccess(false);
+    setActionError('');
+    if (!file) {
+      setReceiptFile(null);
+      setReceiptError('');
+      return;
+    }
+    const validationErr = validateReceiptFile(file, at.cabinet);
+    if (validationErr) {
+      setReceiptFile(null);
+      setReceiptError(validationErr);
+      return;
+    }
+    setReceiptError('');
+    setReceiptFile(file);
+  };
+
   const handleSubmitPayment = async (event) => {
     event.preventDefault();
     if (!supabase || !team || !isCaptain || sendingPayment) return;
     setActionError('');
+    setReceiptError('');
     setPaymentSuccess(false);
 
-    if (kaspiTxId.trim().length < 3) {
-      setActionError(t.portal.register.errors.requiredFields);
+    const validationErr = validateReceiptFile(receiptFile, at.cabinet);
+    if (validationErr) {
+      setReceiptError(validationErr);
       return;
     }
 
-    setSendingPayment(true);
+    const objectPath = `${team.id}/${Date.now()}-${sanitizeReceiptFilename(receiptFile.name)}`;
+    setUploadStage('uploading');
     try {
-      const { error: payErr } = await supabase.from('payments').insert({
-        team_id: team.id,
-        kaspi_transaction_id: kaspiTxId.trim(),
-        status: 'pending',
-      });
+      const { error: uploadErr } = await supabase.storage
+        .from('receipts')
+        .upload(objectPath, receiptFile, {
+          contentType: receiptFile.type || undefined,
+          upsert: false,
+        });
+
+      if (uploadErr) {
+        setActionError(uploadErr.message);
+        return;
+      }
+
+      setUploadStage('saving');
+      const uploadedAt = new Date().toISOString();
+      let payErr = null;
+      const previousPath = payment?.status === 'pending' ? payment.receipt_path : null;
+
+      if (payment?.status === 'pending') {
+        const res = await supabase
+          .from('payments')
+          .update({
+            receipt_path: objectPath,
+            amount_kzt: TEAM_FEE_KZT,
+            receipt_uploaded_at: uploadedAt,
+            kaspi_transaction_id: null,
+          })
+          .eq('id', payment.id);
+        payErr = res.error;
+      } else {
+        const res = await supabase.from('payments').insert({
+          team_id: team.id,
+          receipt_path: objectPath,
+          amount_kzt: TEAM_FEE_KZT,
+          receipt_uploaded_at: uploadedAt,
+          status: 'pending',
+        });
+        payErr = res.error;
+      }
 
       if (payErr) {
+        await supabase.storage.from('receipts').remove([objectPath]).catch(() => {});
         setActionError(payErr.message);
         return;
       }
 
-      setKaspiTxId('');
+      if (previousPath && previousPath !== objectPath) {
+        await supabase.storage.from('receipts').remove([previousPath]).catch(() => {});
+      }
+
+      setReceiptFile(null);
+      if (paymentInputRef.current) {
+        paymentInputRef.current.value = '';
+      }
       setPaymentSuccess(true);
       await loadCabinetData();
     } catch {
       setActionError(t.portal.common.networkError);
     } finally {
-      setSendingPayment(false);
+      setUploadStage('');
     }
   };
 
@@ -261,6 +381,16 @@ export default function CabinetPage() {
       await navigator.clipboard.writeText(team.id);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard fallback ignored
+    }
+  };
+
+  const handleCopyKaspiPhone = async () => {
+    try {
+      await navigator.clipboard.writeText(KASPI_RECIPIENT.phone);
+      setCopiedPhone(true);
+      setTimeout(() => setCopiedPhone(false), 1800);
     } catch {
       // Clipboard fallback ignored
     }
@@ -314,11 +444,28 @@ export default function CabinetPage() {
     );
   }
 
-  const paymentStatusKey = payment?.status === 'confirmed'
-    ? 'confirmed'
-    : payment?.status === 'pending'
-    ? 'pending'
-    : 'none';
+  const needsFee = team ? teamNeedsFee(team.created_at) : false;
+
+  const paymentStatusKey =
+    payment?.status === 'confirmed'
+      ? 'confirmed'
+      : payment?.status === 'pending'
+        ? 'pending'
+        : payment?.status === 'rejected'
+          ? 'rejected'
+          : 'none';
+
+  const paymentBadgeText = !needsFee
+    ? at.cabinet.feeFreeBadge
+    : paymentStatusKey === 'pending'
+      ? at.cabinet.paymentStatusPending
+      : paymentStatusKey === 'confirmed'
+        ? at.cabinet.paymentStatusConfirmed
+        : paymentStatusKey === 'rejected'
+          ? at.cabinet.paymentStatusRejectedNoNote
+          : t.portal.common.paymentStatuses.none;
+
+  const paymentBadgeClass = !needsFee ? 'qt-status-confirmed' : `qt-status-${paymentStatusKey}`;
 
   const nextStepVariant =
     participation === 'captain'
@@ -400,11 +547,21 @@ export default function CabinetPage() {
         </>
       ),
     };
-  } else if (paymentStatusKey === 'none') {
+  } else if (needsFee && (paymentStatusKey === 'none' || paymentStatusKey === 'rejected')) {
     nextStep = {
       icon: CreditCard,
-      title: isCaptain ? at.cabinet.nextStepPayCaptainTitle : at.cabinet.nextStepPayMemberTitle,
-      desc: isCaptain ? at.cabinet.nextStepPayCaptainDesc : at.cabinet.nextStepPayMemberDesc,
+      title:
+        paymentStatusKey === 'rejected'
+          ? at.cabinet.nextStepPayRejectedTitle
+          : isCaptain
+            ? at.cabinet.nextStepPayCaptainTitle
+            : at.cabinet.nextStepPayMemberTitle,
+      desc:
+        paymentStatusKey === 'rejected'
+          ? at.cabinet.nextStepPayRejectedDesc
+          : isCaptain
+            ? at.cabinet.nextStepPayCaptainDesc
+            : at.cabinet.nextStepPayMemberDesc,
       action: isCaptain ? (
         <button
           type="button"
@@ -421,7 +578,7 @@ export default function CabinetPage() {
         </Link>
       ),
     };
-  } else if (paymentStatusKey === 'pending' && !submission) {
+  } else if (needsFee && paymentStatusKey === 'pending' && !submission) {
     nextStep = {
       icon: FileUp,
       title: at.cabinet.nextStepPayPendingTitle,
@@ -534,8 +691,8 @@ export default function CabinetPage() {
             <span className="qt-portal-summary-value">{nextStep.title}</span>
             <div className="qt-portal-summary-meta">
               {team ? (
-                <span className={`qt-status-badge qt-status-${paymentStatusKey}`}>
-                  {t.portal.common.paymentStatuses[paymentStatusKey]}
+                <span className={`qt-status-badge ${paymentBadgeClass}`}>
+                  {paymentBadgeText}
                 </span>
               ) : (
                 <span>{t.portal.cabinet.noTeamTitle}</span>
@@ -776,58 +933,155 @@ export default function CabinetPage() {
                   <CreditCard size={19} aria-hidden="true" />
                   {t.portal.cabinet.paymentTitle}
                 </h2>
-                <span className={`qt-status-badge qt-status-${paymentStatusKey}`}>
-                  {t.portal.common.paymentStatuses[paymentStatusKey]}
+                <span className={`qt-status-badge ${paymentBadgeClass}`}>
+                  {paymentBadgeText}
                 </span>
               </div>
 
-              <p className="qt-card-meta">{t.portal.cabinet.paymentAmountNote}</p>
-
-              {payment ? (
-                <div className="qt-subpanel">
-                  <div className="qt-small-muted">
-                    {t.portal.cabinet.kaspiTxLabel}: <strong>{payment.kaspi_transaction_id}</strong>
-                  </div>
+              {!needsFee ? (
+                <div className="qt-alert qt-alert-ok" role="status" style={{ marginBottom: 0 }}>
+                  <CheckCircle2 size={18} aria-hidden="true" />
+                  <span>{at.cabinet.feeFreeNote}</span>
                 </div>
               ) : (
-                <div className="qt-subpanel">
-                  <p className="qt-small-muted">{at.cabinet.paymentEmptyHint}</p>
-                </div>
-              )}
+                <>
+                  <div className="qt-subpanel qt-fee-details">
+                    <div className="qt-fee-row">
+                      <span className="qt-small-muted">{at.cabinet.feeAmountLabel}</span>
+                      <span className="qt-fee-amount">{formatKzt(TEAM_FEE_KZT)}</span>
+                    </div>
 
-              {paymentSuccess && (
-                <div className="qt-alert qt-alert-ok" role="status">
-                  <CheckCircle2 size={18} aria-hidden="true" />
-                  <span>{t.portal.cabinet.paymentSent}</span>
-                </div>
-              )}
+                    <div className="qt-fee-row">
+                      <span className="qt-small-muted">{at.cabinet.kaspiRecipientLabel}</span>
+                      <strong>
+                        {KASPI_RECIPIENT.phoneDisplay} ({KASPI_RECIPIENT.name})
+                      </strong>
+                    </div>
 
-              {paymentStatusKey !== 'confirmed' && (
-                isCaptain ? (
-                  <form onSubmit={handleSubmitPayment} className="qt-form" noValidate>
-                    <label className="qt-field">
-                      <span>{t.portal.cabinet.kaspiTxLabel} *</span>
-                      <input
-                        ref={paymentInputRef}
-                        type="text"
-                        required
-                        value={kaspiTxId}
-                        onChange={(e) => setKaspiTxId(e.target.value)}
-                        placeholder={t.portal.cabinet.kaspiTxPlaceholder}
-                        disabled={sendingPayment}
-                      />
-                    </label>
-                    <button
-                      type="submit"
-                      className="qt-btn-primary"
-                      disabled={sendingPayment}
-                    >
-                      {sendingPayment ? t.portal.common.saving : t.portal.cabinet.submitPaymentBtn}
-                    </button>
-                  </form>
-                ) : (
-                  <p className="qt-small-muted">{t.portal.cabinet.paymentOnlyCaptain}</p>
-                )
+                    <div className="qt-copy-row" style={{ marginTop: 2 }}>
+                      <code className="qt-code-id">{KASPI_RECIPIENT.phoneDisplay}</code>
+                      <button
+                        type="button"
+                        className="qt-btn-secondary qt-btn-sm"
+                        onClick={handleCopyKaspiPhone}
+                        aria-live="polite"
+                      >
+                        {copiedPhone ? (
+                          <Check size={14} aria-hidden="true" />
+                        ) : (
+                          <Copy size={14} aria-hidden="true" />
+                        )}
+                        {copiedPhone ? t.portal.common.copied : at.cabinet.copyPhoneBtn}
+                      </button>
+                    </div>
+
+                    <p className="qt-small-muted">
+                      {at.cabinet.feeInstruction.replace('{teamName}', team.name)}
+                    </p>
+                  </div>
+
+                  {paymentStatusKey === 'confirmed' && (
+                    <div className="qt-alert qt-alert-ok" role="status" style={{ marginBottom: 0 }}>
+                      <CheckCircle2 size={18} aria-hidden="true" />
+                      <span>{at.cabinet.paymentStatusConfirmed}</span>
+                    </div>
+                  )}
+
+                  {paymentStatusKey === 'pending' && (
+                    <div className="qt-alert qt-alert-info" role="status" style={{ marginBottom: 0 }}>
+                      <CreditCard size={18} aria-hidden="true" />
+                      <div>
+                        <strong>{at.cabinet.paymentStatusPending}</strong>
+                        {payment?.receipt_path && (
+                          <div className="qt-small-muted">
+                            {payment.receipt_path.split('/').pop()}
+                            {payment.receipt_uploaded_at
+                              ? ` · ${at.cabinet.receiptUploadedAt}: ${new Date(payment.receipt_uploaded_at).toLocaleString()}`
+                              : ''}
+                          </div>
+                        )}
+                        {!payment?.receipt_path && payment?.kaspi_transaction_id && (
+                          <div className="qt-small-muted">
+                            {t.portal.cabinet.kaspiTxLabel}:{' '}
+                            <strong>{payment.kaspi_transaction_id}</strong>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {paymentStatusKey === 'rejected' && (
+                    <div className="qt-alert qt-alert-error" role="alert" style={{ marginBottom: 0 }}>
+                      <AlertCircle size={18} aria-hidden="true" />
+                      <span>
+                        {payment?.review_note
+                          ? at.cabinet.paymentStatusRejected.replace('{note}', payment.review_note)
+                          : at.cabinet.paymentStatusRejectedNoNote}
+                      </span>
+                    </div>
+                  )}
+
+                  {!payment && (
+                    <div className="qt-subpanel">
+                      <p className="qt-small-muted">{at.cabinet.paymentEmptyHint}</p>
+                    </div>
+                  )}
+
+                  {paymentSuccess && (
+                    <div className="qt-alert qt-alert-ok" role="status" style={{ marginBottom: 0 }}>
+                      <CheckCircle2 size={18} aria-hidden="true" />
+                      <span>{at.cabinet.receiptSent}</span>
+                    </div>
+                  )}
+
+                  {paymentStatusKey !== 'confirmed' &&
+                    (isCaptain ? (
+                      <form onSubmit={handleSubmitPayment} className="qt-form" noValidate>
+                        <label className="qt-field">
+                          <span>{at.cabinet.receiptFileLabel} *</span>
+                          <input
+                            ref={paymentInputRef}
+                            type="file"
+                            className="qt-file-input"
+                            accept={RECEIPT_ACCEPT_ATTR}
+                            onChange={handleReceiptFileChange}
+                            disabled={sendingPayment}
+                            aria-invalid={Boolean(receiptError)}
+                          />
+                        </label>
+
+                        {receiptError && (
+                          <div className="qt-portal-field-error" role="alert">
+                            <AlertCircle size={16} aria-hidden="true" />
+                            <span>{receiptError}</span>
+                          </div>
+                        )}
+
+                        {uploadStage && (
+                          <div className="qt-upload-progress" role="status" aria-live="polite">
+                            {uploadStage === 'uploading'
+                              ? at.cabinet.receiptUploading
+                              : at.cabinet.receiptSaving}
+                          </div>
+                        )}
+
+                        <button
+                          type="submit"
+                          className="qt-btn-primary"
+                          disabled={sendingPayment}
+                        >
+                          <Upload size={16} aria-hidden="true" />
+                          {sendingPayment
+                            ? t.portal.common.saving
+                            : paymentStatusKey === 'pending'
+                              ? at.cabinet.receiptReplaceBtn
+                              : at.cabinet.receiptUploadBtn}
+                        </button>
+                      </form>
+                    ) : (
+                      <p className="qt-small-muted">{at.cabinet.paymentMemberOnlyCaptain}</p>
+                    ))}
+                </>
               )}
             </article>
           )}

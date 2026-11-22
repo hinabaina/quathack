@@ -60,6 +60,7 @@ Server-side validation rules are strictly enforced inside the database via migra
 - **Phone Format:** Must match Kazakhstan phone format `^\+7\d{10}$` (trigger raises `invalid_phone`).
 - **Consent:** Mandatory personal data processing consent timestamp `consent_at` (trigger raises `consent_required`).
 - **No Parental Consent:** Parental consent is not required for anyone.
+- **Participation Fee:** 4,000 ₸ per team (teams of 2–4 people). First registration week (teams created in the cabinet 23–29 November 2026) is free; teams created from 30 November to 3 December pay 4,000 ₸. Paid via one Kaspi transfer per team to +7 708 471 08 15 (Өмірәлі Әмірхан), transfer comment = team name; captain attaches receipt in cabinet; organizers confirm payment. Non-refundable except if organizers cancel hackathon.
 - **Atomic Abort:** Because profile creation runs inside the user creation transaction, any trigger exception automatically aborts the entire sign-up transaction, preventing orphan auth users.
 - **Team creation fix:** the original role guard blocked the `participant → captain` change made by `on_team_created`, so creating a team in the cabinet failed ("Пользователю запрещено изменять собственную роль"). The migration allows that one change only from inside the trigger; users still cannot change their own role.
 
@@ -92,4 +93,4 @@ npm run build
 ## 8. Before Launch Checklist
 - [ ] Set `CONFIG.TELEGRAM_URL` in `src/config.js` (Telegram community links in the navigation bar and footer remain hidden while this string is empty).
 - [ ] Confirm second case partner name, description, and task data.
-- [ ] Confirm participation fee amount and Kaspi payment details communicated by organizers.
+- [x] Participation fee confirmed: 4,000 ₸ per team; first registration week (Nov 23–29) free; Kaspi to +7 708 471 08 15 (Өмірәлі Әмірхан), receipt attached in cabinet.

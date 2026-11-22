@@ -163,3 +163,10 @@ export function toSignUpMetadata(data, lang = 'ru') {
     registration_lang: ['ru', 'kz', 'en'].includes(lang) ? lang : 'ru',
   };
 }
+
+// Team application fee (owner decision 2026-11-22): one Kaspi transfer per team, receipt uploaded by the captain.
+// Teams created in the cabinet up to FEE_FREE_UNTIL (first registration week) do not pay.
+export const TEAM_FEE_KZT = 4000;
+export const FEE_FREE_UNTIL = '2026-11-29T23:59:59+05:00';
+export const KASPI_RECIPIENT = { name: 'Өмірәлі Әмірхан', phoneDisplay: '+7 708 471 08 15', phone: '+77084710815' };
+export const teamNeedsFee = (teamCreatedAtIso) => Date.parse(teamCreatedAtIso) > Date.parse(FEE_FREE_UNTIL);

@@ -163,6 +163,18 @@ export default function Hero() {
                 <ArrowDown size={16} aria-hidden="true" />
               </a>
             </div>
+            {t.hero.feeLine && (
+              <p
+                style={{
+                  margin: '12px 0 0',
+                  fontSize: '13px',
+                  lineHeight: 1.45,
+                  color: 'var(--muted)',
+                }}
+              >
+                {t.hero.feeLine}
+              </p>
+            )}
           </div>
 
           <figure className="qt-bolt-figure">
