@@ -1,3 +1,4 @@
+import { BoltMark } from './Brand';
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X, Send, RotateCcw, Bot, User } from 'lucide-react';
@@ -110,7 +111,7 @@ export default function ChatBot({ defaultOpen = false }) {
             <X size={21} />
           ) : (
             <div className="flex items-center gap-2.5">
-              <img src="/logo-64.png" alt="" width="20" height="20" className="w-5 h-5 object-contain" />
+              <BoltMark className="qt-chat-symbol w-5 h-5" />
               <span className="hidden sm:inline-block text-xs font-bold tracking-wide">
                 {t.chat.launcher}
               </span>
@@ -132,7 +133,7 @@ export default function ChatBot({ defaultOpen = false }) {
             <div className="qt-chat-head p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="qt-chat-logo w-9 h-9 rounded-xl flex items-center justify-center">
-                  <img src="/logo-64.png" alt="" width="20" height="20" className="w-5 h-5 object-contain" />
+                  <BoltMark className="qt-chat-symbol w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">

@@ -1,0 +1,313 @@
+/* src/styles/admin.css - Admin Organizer Dashboard Styles */
+
+.qt-admin-denied-head {
+  margin-bottom: 24px;
+}
+
+.qt-admin-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Metric counters grid */
+.qt-admin-counters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.qt-admin-counter-card {
+  background: var(--surface, #0E1447);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  border-radius: var(--radius-sm, 10px);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  transition: border-color 150ms ease;
+}
+
+.qt-admin-counter-card:hover {
+  border-color: var(--line-strong, rgba(167, 139, 250, 0.36));
+}
+
+.qt-admin-counter-value {
+  font-size: 24px;
+  font-weight: 800;
+  font-family: var(--font-display, inherit);
+  color: var(--ink, #F2F4FF);
+  line-height: 1.1;
+}
+
+.qt-admin-counter-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted, #B0B8D9);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tab header toolbar with search, filters and CSV button */
+.qt-admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  width: 100%;
+}
+
+.qt-admin-filters-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.qt-admin-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.qt-admin-search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--muted, #B0B8D9);
+  pointer-events: none;
+}
+
+.qt-admin-search-input {
+  width: 100%;
+  padding: 9px 12px 9px 36px;
+  border-radius: var(--radius-sm, 10px);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  background: var(--navy-mid, #0B1140);
+  color: var(--ink, #F2F4FF);
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.qt-admin-search-input::placeholder {
+  color: var(--muted, #B0B8D9);
+}
+
+.qt-admin-search-input:focus {
+  outline: none;
+  border-color: var(--accent-bright, #A78BFA);
+  background: var(--surface-2, #141B57);
+}
+
+.qt-admin-search-input:focus-visible {
+  outline: 2px solid var(--gold, #F5C451);
+  outline-offset: 2px;
+}
+
+.qt-admin-select {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm, 10px);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  background: var(--navy-mid, #0B1140);
+  color: var(--ink, #F2F4FF);
+  font-size: 14px;
+  font-family: inherit;
+  flex: 0 1 160px;
+  min-width: 130px;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.qt-admin-select:focus {
+  outline: none;
+  border-color: var(--accent-bright, #A78BFA);
+  background: var(--surface-2, #141B57);
+}
+
+.qt-admin-select:focus-visible {
+  outline: 2px solid var(--gold, #F5C451);
+  outline-offset: 2px;
+}
+
+.qt-admin-btn-csv {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm, 10px);
+  border: 1px solid var(--line-strong, rgba(167, 139, 250, 0.36));
+  background: var(--navy-mid, #0B1140);
+  color: var(--gold, #F5C451);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.qt-admin-btn-csv:hover:not(:disabled) {
+  background: var(--surface-2, #141B57);
+  border-color: var(--gold, #F5C451);
+  color: var(--gold-hover, #FFD166);
+}
+
+.qt-admin-btn-csv:focus-visible {
+  outline: 2px solid var(--gold, #F5C451);
+  outline-offset: 2px;
+}
+
+.qt-admin-btn-csv:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.qt-admin-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qt-admin-results-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--muted, #B0B8D9);
+}
+
+.qt-admin-reset-link {
+  background: none;
+  border: none;
+  color: var(--accent-bright, #A78BFA);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.qt-admin-reset-link:hover {
+  color: var(--gold, #F5C451);
+}
+
+.qt-admin-reset-link:focus-visible {
+  outline: 2px solid var(--gold, #F5C451);
+  outline-offset: 2px;
+}
+
+/* Badges for participation & preferred roles */
+.qt-badge-participation {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--navy-mid, #0B1140);
+  color: var(--ink, #F2F4FF);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+}
+
+.qt-badge-captain {
+  background: var(--gold-soft, rgba(245, 196, 81, 0.12));
+  color: var(--gold, #F5C451);
+  border-color: rgba(245, 196, 81, 0.3);
+}
+
+.qt-badge-member {
+  background: var(--accent-soft, rgba(124, 58, 237, 0.14));
+  color: var(--accent-bright, #A78BFA);
+  border-color: var(--line, rgba(167, 139, 250, 0.18));
+}
+
+.qt-badge-solo {
+  background: var(--surface-2, #141B57);
+  color: var(--muted, #B0B8D9);
+}
+
+.qt-badge-role {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--navy-mid, #0B1140);
+  color: var(--ink, #F2F4FF);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+}
+
+/* Mobile & Responsive Rules for 375px without horizontal scroll */
+.qt-admin-table td {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .qt-admin-counters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .qt-admin-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .qt-admin-filters-group {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .qt-admin-select {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .qt-admin-search-wrap {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .qt-admin-toolbar-right {
+    width: 100%;
+  }
+
+  .qt-admin-btn-csv {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 375px) {
+  .qt-admin-counters {
+    grid-template-columns: 1fr;
+  }
+
+  .qt-admin-counter-card {
+    padding: 10px 12px;
+  }
+
+  .qt-admin-counter-value {
+    font-size: 20px;
+  }
+
+  .qt-pill {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}

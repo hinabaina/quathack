@@ -1,3 +1,4 @@
+import { BoltMark } from './Brand';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { warmChatApi } from '../lib/chatApi';
@@ -29,7 +30,7 @@ export default function ChatBotLauncher() {
       >
         <span className="qt-chat-online-dot absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full" />
         <div className="flex items-center gap-2.5">
-          <img src="/logo-64.png" alt="" width="20" height="20" className="w-5 h-5 object-contain" />
+          <BoltMark className="qt-chat-symbol w-5 h-5" />
           <span className="hidden sm:inline-block text-xs font-bold tracking-wide">
             {t.chat.launcher}
           </span>

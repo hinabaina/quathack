@@ -1,34 +1,24 @@
 import { CheckSquare, Users, Zap } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { useReveal } from '../hooks/useReveal';
 
 export default function Participants() {
   const { t } = useLanguage();
-  const [headRef, headRevealed] = useReveal();
-  const [bodyRef, bodyRevealed] = useReveal();
 
   return (
     <section id="participants" className="qt-section" aria-labelledby="participants-title">
       <div className="qt-container">
-        <div
-          ref={headRef}
-          className={`qt-section-head qt-reveal ${headRevealed ? 'is-revealed' : ''}`}
-        >
+        <div className="qt-section-head">
           <p className="qt-eyebrow">{t.participants.eyebrow}</p>
           <h2 id="participants-title" className="qt-h2">{t.participants.title}</h2>
           <p className="qt-lead">{t.participants.subtitle}</p>
         </div>
 
-        <div
-          ref={bodyRef}
-          className={`qt-participants-layout qt-reveal ${bodyRevealed ? 'is-revealed' : ''}`}
-        >
+        <div className="qt-participants-layout">
           <ol className="qt-steps-grid">
             {t.participants.steps.map((text, idx) => (
               <li
                 className="qt-step-card"
                 key={text}
-                style={{ '--reveal-delay': `${idx * 45}ms` }}
               >
                 <span className="qt-step-num">{String(idx + 1).padStart(2, '0')}</span>
                 <p>{text}</p>

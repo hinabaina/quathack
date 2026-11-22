@@ -797,3 +797,34 @@
   outline: 2px solid var(--accent-bright);
   outline-offset: 2px;
 }
+
+/* Registration uses the same paper and graphite surfaces as the event guide. */
+#register { scroll-margin-top: 0; }
+.qt-reg-container { max-width: var(--max-w); }
+.qt-reg .qt-inline-link { min-width: 44px; }
+.qt-reg-layout { grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); }
+.qt-reg-form-card, .qt-reg-aside-card, .qt-reg-success-card {
+  border-radius: 8px;
+  box-shadow: none;
+}
+.qt-reg-aside-card { background: #eae6ed; }
+.qt-reg-input, .qt-reg-card-content, .qt-reg-chip-content { border-color: var(--line-strong); border-radius: 5px; }
+.qt-reg-input::placeholder { color: #616358; opacity: 1; }
+.qt-reg-status-banner, .qt-reg-confirm-box { border-radius: 6px; }
+.qt-reg-status-upcoming { background: #ffe5ce; color: #672b0a; border-color: #d7a380; }
+.qt-reg-status-closed, .qt-reg-form-alert { color: #7a2629; background: #ffebea; border-color: #d59d9d; }
+.qt-reg-error { color: #942a30; }
+.qt-reg-input.is-invalid { border-color: #a8373e; }
+.qt-reg-card-input:checked + .qt-reg-card-content { background: #eae0f1; border-color: #695478; box-shadow: inset 0 0 0 1px #695478; }
+.qt-reg-chip-input:checked + .qt-reg-chip-content { background: var(--graphite); border-color: var(--graphite); }
+.qt-reg-card-input:checked + .qt-reg-card-content .qt-reg-card-head { color: #512d5f; }
+.qt-reg-summary, .qt-reg-checkbox-label, .qt-reg-chip-content { min-height: 44px; align-content: center; }
+.qt-reg-password-toggle { min-width: 44px; min-height: 44px; }
+.qt-reg-submit-btn, .qt-reg-login-btn { color: var(--graphite); background: var(--orange); border-radius: 6px; box-shadow: none; }
+.qt-reg-submit-btn:hover:not(:disabled), .qt-reg-login-btn:hover { background: #ff8a54; box-shadow: none; }
+.qt-reg-submit-btn:disabled { color: #52534c; background: #dedfd5; opacity: 1; }
+.qt-reg-success-icon, .qt-reg-resend-ok { color: #275637; background: #e3eddc; }
+.qt-reg-step-num { background: #d8cee0; color: #4d3757; }
+.qt-reg :is(button, input, summary, a) { transition-property: transform, opacity; }
+.qt-reg-card-content, .qt-reg-chip-content { transition: none; }
+@media (max-width: 900px) { .qt-reg-layout { grid-template-columns: minmax(0,1fr); } }

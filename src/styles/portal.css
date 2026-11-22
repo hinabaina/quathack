@@ -1,0 +1,1202 @@
+/* Portal pages shared stylesheet
+ * Uses ONLY :root CSS custom properties defined in src/index.css (with fallbacks).
+ */
+
+.qt-portal-shell {
+  min-height: calc(100vh - 200px);
+  padding: clamp(24px, 4.5vw, 56px) clamp(16px, 4vw, 48px);
+  background: var(--navy, #050A24);
+  color: var(--ink, #F2F4FF);
+  font-family: var(--font-sans, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+}
+
+.qt-portal-shell *,
+.qt-portal-shell *::before,
+.qt-portal-shell *::after {
+  box-sizing: border-box;
+}
+
+.qt-portal-shell .qt-container {
+  width: 100%;
+  max-width: var(--max-w, 1100px);
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.qt-portal-shell .qt-page-narrow {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.qt-portal-auth-page .qt-page-narrow {
+  max-width: 520px;
+}
+
+/* Visible focus across all interactive portal elements */
+.qt-portal-shell :is(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--gold, #F5C451);
+  outline-offset: 2px;
+}
+
+/* Typography & Utility Helpers */
+.qt-portal-shell .qt-card-tag {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  color: var(--accent-bright, #A78BFA);
+}
+
+.qt-portal-shell .qt-card-meta {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--muted, #B0B8D9);
+}
+
+.qt-portal-shell .qt-small-muted {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted, #B0B8D9);
+}
+
+.qt-portal-shell .qt-small-warn {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent-bright, #A78BFA);
+}
+
+.qt-portal-shell .qt-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.qt-portal-shell .qt-card-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qt-portal-shell .qt-team-name {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink, #F2F4FF);
+  overflow-wrap: anywhere;
+}
+
+.qt-portal-shell .qt-team-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.qt-portal-shell .qt-copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.qt-portal-shell .qt-code-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm, 10px);
+  background: var(--surface, #0E1447);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  color: var(--ink, #F2F4FF);
+  overflow-wrap: anywhere;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+/* Definition List (Profile) */
+.qt-portal-shell .qt-dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qt-portal-shell .qt-dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  min-width: 0;
+}
+
+.qt-portal-shell .qt-dl > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.qt-portal-shell .qt-dl dt {
+  font-size: 13.5px;
+  color: var(--muted, #B0B8D9);
+  flex: none;
+}
+
+.qt-portal-shell .qt-dl dd {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink, #F2F4FF);
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* Header */
+.qt-portal-shell .qt-portal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.qt-portal-shell .qt-portal-head > div:first-child {
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.qt-portal-shell .qt-portal-h1 {
+  margin: 8px 0 0;
+  font-family: var(--font-display, 'Unbounded', 'Unbounded Fallback', 'Noto Sans', sans-serif);
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--ink, #F2F4FF);
+  overflow-wrap: anywhere;
+}
+
+.qt-portal-shell .qt-portal-h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--ink, #F2F4FF);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.qt-portal-shell .qt-portal-sub {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted, #B0B8D9);
+}
+
+.qt-portal-shell .qt-portal-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Cards */
+.qt-portal-shell .qt-portal-card,
+.qt-portal-shell .qt-elevated-card {
+  background: var(--surface, #0E1447);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  border-radius: var(--radius-md, 16px);
+  padding: clamp(18px, 3.2vw, 30px);
+  min-width: 0;
+}
+
+.qt-portal-shell .qt-elevated-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qt-portal-shell .qt-subpanel {
+  padding: 16px;
+  border-radius: var(--radius-sm, 10px);
+  background: var(--navy-mid, #0B1140);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  min-width: 0;
+}
+
+.qt-portal-shell .qt-subpanel h3 {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink, #F2F4FF);
+}
+
+/* Tap targets >= 44px; preserve theme button colors from src/index.css */
+.qt-portal-shell .qt-regbtn,
+.qt-portal-shell .qt-btn-primary,
+.qt-portal-shell .qt-btn-secondary,
+.qt-portal-shell .qt-btn-ghost-sm,
+.qt-portal-shell .qt-btn-danger-sm,
+.qt-portal-shell .qt-pill,
+.qt-portal-shell .qt-portal-inline-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: var(--radius-sm, 10px);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.qt-portal-shell .qt-regbtn-sm {
+  padding: 10px 20px;
+  font-size: 14.5px;
+}
+
+.qt-portal-shell .qt-btn-secondary {
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--surface, #0E1447);
+  color: var(--ink, #F2F4FF);
+  border: 1px solid var(--line-strong, rgba(167, 139, 250, 0.36));
+}
+
+.qt-portal-shell .qt-btn-secondary:hover:not(:disabled) {
+  background: var(--surface-2, #141B57);
+  color: var(--ink, #F2F4FF);
+  border-color: var(--accent-bright, #A78BFA);
+}
+
+.qt-portal-shell .qt-btn-ghost-sm {
+  padding: 8px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  background: var(--surface, #0E1447);
+  color: var(--ink, #F2F4FF);
+  border: 1px solid var(--line-strong, rgba(167, 139, 250, 0.36));
+}
+
+.qt-portal-shell .qt-btn-ghost-sm:hover:not(:disabled) {
+  background: var(--surface-2, #141B57);
+}
+
+.qt-portal-shell .qt-btn-danger-sm {
+  padding: 8px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--ink, #F2F4FF);
+  border: 1px solid rgba(220, 38, 38, 0.55);
+}
+
+.qt-portal-shell .qt-btn-danger-sm:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.22);
+}
+
+.qt-portal-shell .qt-btn-sm {
+  padding: 10px 14px;
+  font-size: 13.5px;
+}
+
+.qt-portal-shell .qt-btn-full {
+  width: 100%;
+}
+
+.qt-portal-shell .qt-text-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--accent-bright, #A78BFA);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.qt-portal-shell .qt-text-btn:hover {
+  color: var(--ink, #F2F4FF);
+  text-decoration: underline;
+}
+
+.qt-portal-shell .qt-inline-link {
+  color: var(--accent-bright, #A78BFA);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.qt-portal-shell .qt-inline-link:hover {
+  color: var(--ink, #F2F4FF);
+  text-decoration: underline;
+}
+
+.qt-portal-back-wrap {
+  margin-bottom: 14px;
+}
+
+.qt-portal-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px 6px 0;
+  color: var(--accent-bright, #A78BFA);
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.qt-portal-back-link:hover {
+  color: var(--ink, #F2F4FF);
+  text-decoration: underline;
+}
+
+/* Alerts with guaranteed contrast across light & dark palettes */
+.qt-portal-shell .qt-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm, 10px);
+  font-size: 14px;
+  line-height: 1.55;
+  margin-bottom: 18px;
+  color: var(--ink, #F2F4FF);
+}
+
+.qt-portal-shell .qt-alert svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.qt-portal-shell .qt-alert-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.qt-portal-shell .qt-alert-error {
+  background: rgba(220, 38, 38, 0.12);
+  border: 1px solid rgba(220, 38, 38, 0.45);
+  border-left: 4px solid #dc2626;
+}
+
+.qt-portal-shell .qt-alert-warn {
+  background: var(--gold-soft, rgba(245, 196, 81, 0.12));
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  border-left: 4px solid var(--gold, #F5C451);
+}
+
+.qt-portal-shell .qt-alert-warn svg {
+  color: var(--accent-bright, #A78BFA);
+}
+
+.qt-portal-shell .qt-alert-ok {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  border-left: 4px solid #10b981;
+}
+
+.qt-portal-shell .qt-alert-ok svg {
+  color: #10b981;
+}
+
+.qt-portal-shell .qt-alert-info {
+  background: var(--accent-soft, rgba(124, 58, 237, 0.14));
+  border: 1px solid var(--line-strong, rgba(167, 139, 250, 0.36));
+  border-left: 4px solid var(--accent-bright, #A78BFA);
+}
+
+/* Forms */
+.qt-portal-shell .qt-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qt-portal-shell .qt-form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.qt-portal-shell .qt-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.qt-portal-shell .qt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink, #F2F4FF);
+  min-width: 0;
+}
+
+.qt-portal-shell .qt-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qt-portal-shell .qt-counter {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted, #B0B8D9);
+  flex: none;
+}
+
+.qt-portal-shell .qt-field input,
+.qt-portal-shell .qt-field select,
+.qt-portal-shell .qt-field textarea,
+.qt-portal-shell .qt-filter-selects select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm, 10px);
+  border: 1px solid var(--line-strong, rgba(167, 139, 250, 0.36));
+  background: var(--navy-mid, #0B1140);
+  color: var(--ink, #F2F4FF);
+  font-size: 15px;
+  font-family: inherit;
+}
+
+.qt-portal-shell .qt-field input[aria-invalid="true"],
+.qt-portal-shell .qt-field textarea[aria-invalid="true"] {
+  border-color: #dc2626;
+}
+
+.qt-portal-shell .qt-field input::placeholder,
+.qt-portal-shell .qt-field textarea::placeholder {
+  color: var(--muted, #B0B8D9);
+  opacity: 0.85;
+}
+
+.qt-portal-shell .qt-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink, #F2F4FF);
+  cursor: pointer;
+}
+
+.qt-portal-shell .qt-checkbox input {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--accent, #7C3AED);
+  flex: none;
+}
+
+.qt-portal-field-error {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm, 10px);
+  background: rgba(220, 38, 38, 0.12);
+  border: 1px solid rgba(220, 38, 38, 0.45);
+  color: var(--ink, #F2F4FF);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.qt-portal-field-error svg {
+  flex: none;
+  margin-top: 2px;
+  color: #dc2626;
+}
+
+/* Password input wrapper on Login */
+.qt-portal-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.qt-portal-password-wrap input {
+  padding-right: 48px;
+}
+
+.qt-portal-password-toggle {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm, 10px);
+  background: transparent;
+  color: var(--muted, #B0B8D9);
+  cursor: pointer;
+}
+
+.qt-portal-password-toggle:hover {
+  color: var(--ink, #F2F4FF);
+}
+
+.qt-portal-shell .qt-form-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  font-size: 14px;
+  color: var(--muted, #B0B8D9);
+  padding-top: 4px;
+}
+
+.qt-portal-shell .qt-form-links .qt-inline-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 2px;
+}
+
+/* Cabinet Top Summary */
+.qt-portal-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.qt-portal-summary-item {
+  background: var(--surface, #0E1447);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  border-radius: var(--radius-md, 16px);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.qt-portal-summary-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted, #B0B8D9);
+}
+
+.qt-portal-summary-value {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink, #F2F4FF);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.qt-portal-summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted, #B0B8D9);
+  overflow-wrap: anywhere;
+}
+
+/* Prominent Next-Step Card First */
+.qt-portal-next-card {
+  background: linear-gradient(
+    145deg,
+    var(--accent-soft, rgba(124, 58, 237, 0.14)) 0%,
+    var(--gold-soft, rgba(245, 196, 81, 0.12)) 100%
+  );
+  border: 1px solid var(--accent-bright, #A78BFA);
+  border-radius: var(--radius-md, 16px);
+  padding: clamp(18px, 3vw, 24px);
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.qt-portal-next-body {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qt-portal-next-kicker,
+.qt-next-step-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-bright, #A78BFA);
+}
+
+.qt-portal-next-title {
+  margin: 0;
+  font-size: clamp(17px, 2vw, 20px);
+  font-weight: 800;
+  color: var(--ink, #F2F4FF);
+  line-height: 1.3;
+}
+
+.qt-portal-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Cabinet Grid */
+.qt-portal-shell .qt-cabinet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.qt-portal-team-card {
+  grid-column: 1 / -1;
+}
+
+.qt-portal-team-forms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Status Badges */
+.qt-portal-shell .qt-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: var(--ink, #F2F4FF);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+}
+
+.qt-portal-shell .qt-status-none {
+  background: var(--surface-2, #141B57);
+  color: var(--muted, #B0B8D9);
+}
+
+.qt-portal-shell .qt-status-pending {
+  background: var(--gold-soft, rgba(245, 196, 81, 0.12));
+  border-color: var(--accent-bright, #A78BFA);
+  color: var(--ink, #F2F4FF);
+}
+
+.qt-portal-shell .qt-status-confirmed {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: var(--ink, #F2F4FF);
+}
+
+/* Roster Table (desktop table -> mobile cards at <= 768px) */
+.qt-portal-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  border-radius: var(--radius-sm, 10px);
+  background: var(--surface, #0E1447);
+}
+
+.qt-portal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.qt-portal-table th {
+  text-align: left;
+  padding: 12px 14px;
+  background: var(--surface-2, #141B57);
+  color: var(--muted, #B0B8D9);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+}
+
+.qt-portal-table td {
+  padding: 12px 14px;
+  color: var(--ink, #F2F4FF);
+  border-bottom: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  vertical-align: middle;
+}
+
+.qt-portal-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Lobby Filters, Post Cards & Empty States */
+.qt-portal-shell .qt-lobby-form {
+  margin-bottom: 24px;
+}
+
+.qt-portal-filter-wrap {
+  background: var(--surface, #0E1447);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  border-radius: var(--radius-md, 16px);
+  padding: 16px;
+  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.qt-portal-filter-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.qt-portal-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.qt-portal-filter-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted, #B0B8D9);
+}
+
+.qt-portal-shell .qt-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.qt-portal-shell .qt-filter-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.qt-portal-shell .qt-filter-selects select {
+  min-width: 180px;
+}
+
+.qt-portal-shell .qt-pill {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong, rgba(167, 139, 250, 0.36));
+  background: var(--navy-mid, #0B1140);
+  color: var(--muted, #B0B8D9);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.qt-portal-shell .qt-pill:hover {
+  color: var(--ink, #F2F4FF);
+  background: var(--surface-2, #141B57);
+}
+
+.qt-portal-shell .qt-pill.is-active {
+  background: var(--accent-soft, rgba(124, 58, 237, 0.14));
+  color: var(--ink, #F2F4FF);
+  border-color: var(--accent-bright, #A78BFA);
+}
+
+.qt-portal-filter-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  font-size: 13.5px;
+  color: var(--muted, #B0B8D9);
+}
+
+.qt-portal-shell .qt-empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  border-radius: var(--radius-md, 16px);
+  background: var(--surface, #0E1447);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  color: var(--muted, #B0B8D9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.qt-portal-shell .qt-empty-state p {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--ink, #F2F4FF);
+  max-width: 460px;
+}
+
+.qt-portal-shell .qt-lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 18px;
+}
+
+.qt-portal-shell .qt-lobby-card {
+  padding: 20px;
+  gap: 12px;
+}
+
+.qt-portal-shell .qt-lobby-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.qt-portal-shell .qt-lobby-case {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted, #B0B8D9);
+}
+
+.qt-portal-shell .qt-lobby-author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  color: var(--ink, #F2F4FF);
+}
+
+.qt-portal-shell .qt-mine-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--gold-soft, rgba(245, 196, 81, 0.12));
+  border: 1px solid var(--line-strong, rgba(167, 139, 250, 0.36));
+  color: var(--ink, #F2F4FF);
+}
+
+.qt-portal-shell .qt-lobby-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink, #F2F4FF);
+  overflow-wrap: anywhere;
+}
+
+.qt-portal-shell .qt-lobby-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qt-portal-shell .qt-revealed-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink, #F2F4FF);
+  overflow-wrap: anywhere;
+}
+
+.qt-portal-shell .qt-revealed-contact svg {
+  color: var(--accent-bright, #A78BFA);
+  flex: none;
+}
+
+/* Submit Page: Deadline & Checklist */
+.qt-portal-deadline {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  margin: 16px 0 18px;
+  border-radius: var(--radius-sm, 10px);
+  background: var(--gold-soft, rgba(245, 196, 81, 0.12));
+  border: 1px solid var(--line-strong, rgba(167, 139, 250, 0.36));
+  color: var(--ink, #F2F4FF);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.qt-portal-deadline svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent-bright, #A78BFA);
+}
+
+.qt-portal-checklist {
+  background: var(--surface-2, #141B57);
+  border: 1px solid var(--line-strong, rgba(167, 139, 250, 0.36));
+  border-radius: var(--radius-md, 16px);
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qt-portal-checklist-head h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink, #F2F4FF);
+}
+
+.qt-portal-checklist-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qt-portal-checklist-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm, 10px);
+  background: var(--surface, #0E1447);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+}
+
+.qt-portal-checklist-item.is-done {
+  border-color: rgba(16, 185, 129, 0.55);
+}
+
+.qt-portal-checklist-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.qt-portal-checklist-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted, #B0B8D9);
+}
+
+.qt-portal-checklist-item.is-done .qt-portal-checklist-icon {
+  color: #10b981;
+}
+
+.qt-portal-checklist-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink, #F2F4FF);
+}
+
+.qt-portal-checklist-meta {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted, #B0B8D9);
+  line-height: 1.45;
+}
+
+.qt-portal-checklist-badge {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2, #141B57);
+  color: var(--muted, #B0B8D9);
+  border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+}
+
+.qt-portal-checklist-item.is-done .qt-portal-checklist-badge {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: var(--ink, #F2F4FF);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 980px) {
+  .qt-portal-summary {
+    grid-template-columns: 1fr;
+  }
+  .qt-portal-shell .qt-cabinet-grid,
+  .qt-portal-team-forms {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .qt-portal-table-wrap {
+    background: transparent;
+    border: 0;
+    overflow: visible;
+  }
+  .qt-portal-table thead {
+    display: none;
+  }
+  .qt-portal-table,
+  .qt-portal-table tbody,
+  .qt-portal-table tr,
+  .qt-portal-table td {
+    display: block;
+    width: 100%;
+  }
+  .qt-portal-table tr {
+    background: var(--surface, #0E1447);
+    border: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+    border-radius: var(--radius-sm, 10px);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .qt-portal-table tr:last-child {
+    margin-bottom: 0;
+  }
+  .qt-portal-table td {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line, rgba(167, 139, 250, 0.18));
+  }
+  .qt-portal-table td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .qt-portal-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted, #B0B8D9);
+    margin-bottom: 2px;
+  }
+}
+
+@media (max-width: 640px) {
+  .qt-portal-shell {
+    padding: 20px 14px 40px;
+  }
+  .qt-portal-shell .qt-container {
+    width: 100%;
+  }
+  .qt-portal-shell .qt-form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .qt-portal-shell .qt-dl > div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .qt-portal-shell .qt-dl dd {
+    text-align: left;
+    width: 100%;
+  }
+  .qt-portal-shell .qt-portal-head-actions {
+    width: 100%;
+  }
+  .qt-portal-shell .qt-portal-head-actions > a,
+  .qt-portal-shell .qt-portal-head-actions > button {
+    flex: 1 1 100%;
+  }
+  .qt-portal-next-actions,
+  .qt-portal-next-actions > a,
+  .qt-portal-next-actions > button {
+    width: 100%;
+  }
+  .qt-portal-shell .qt-filter-selects {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .qt-portal-filter-group {
+    width: 100%;
+  }
+  .qt-portal-shell .qt-copy-row > button {
+    width: 100%;
+  }
+  .qt-portal-shell .qt-lobby-footer > button,
+  .qt-portal-shell .qt-lobby-footer > a {
+    width: 100%;
+  }
+  .qt-portal-checklist-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .qt-portal-shell .qt-form-links {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .qt-portal-shell *,
+  .qt-portal-shell *::before,
+  .qt-portal-shell *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .qt-portal-shell :is(button, a, .qt-elevated-card):hover {
+    transform: none !important;
+  }
+}

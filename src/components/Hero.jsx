@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Calendar, ChevronRight, MapPin, Users, Zap } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Calendar, MapPin, Timer, Users } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
-import HeroEnergy from './HeroEnergy';
+import { BoltMark } from './Brand';
 
 const REG_OPEN_MS = Date.parse(CONFIG.REG_OPEN_ISO);
 const REG_CLOSE_MS = Date.parse(CONFIG.REG_CLOSE_ISO);
@@ -55,59 +55,57 @@ export default function Hero() {
 
   return (
     <section id="top" className="qt-hero" aria-labelledby="hero-title">
-      <HeroEnergy />
-      <div className="qt-hero-scrim" aria-hidden="true" />
-
-      <div className="qt-hero-inner">
-        <p className="qt-hero-eyebrow">{t.hero.eyebrow}</p>
-
-        <div className="qt-hero-wordmark-wrap">
-          <img
-            src="/wordmark.png"
-            alt="QUATATHON"
-            className="qt-hero-wordmark"
-            width="857"
-            height="183"
-          />
-          <span className="qt-hero-year">2026</span>
+      <div className="qt-container">
+        <div className="qt-hero-layout">
+          <div className="qt-hero-copy">
+            <h1 id="hero-title">
+              <span className="qt-event-name">QUATATHON</span>
+              <span className="qt-event-year">2026<span className="qt-stud-plate" aria-hidden="true" /></span>
+              <span className="qt-hero-title">{t.hero.title}</span>
+            </h1>
+            <p className="qt-hero-lead">{t.hero.lead}</p>
+            <div className="qt-hero-actions">
+              <a href="#register" className="qt-regbtn">
+                <span>{t.hero.registerBtn}</span>
+                <ArrowUpRight size={19} aria-hidden="true" />
+              </a>
+              <a href="#about" className="qt-hero-outline">
+                <span>{t.hero.aboutBtn}</span>
+                <ArrowDown size={16} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+          <figure className="qt-bolt-figure">
+            <div className="qt-bolt-photo">
+              <img
+                src="/quatathon-brick-bolt.webp"
+                srcSet="/quatathon-brick-bolt-520.webp 520w, /quatathon-brick-bolt.webp 960w"
+                sizes="(max-width: 739px) calc(100vw - 36px), (max-width: 1440px) 43vw, 580px"
+                alt="" width="960" height="960" fetchPriority="high"
+              />
+            </div>
+            <figcaption><BoltMark /><span>{t.hero.eyebrow}</span></figcaption>
+          </figure>
+          <div className="qt-cd-block">
+            <p className="qt-cd-label"><Timer size={19} aria-hidden="true" />{countdownLabel}</p>
+            {cd && (
+              <div className="qt-cd" role="timer" aria-live="off">
+                <div><b>{cd.d}</b><span>{t.hero.cdDays}</span></div>
+                <div><b>{cd.h}</b><span>{t.hero.cdHours}</span></div>
+                <div><b>{cd.m}</b><span>{t.hero.cdMinutes}</span></div>
+                <div><b>{cd.s}</b><span>{t.hero.cdSeconds}</span></div>
+              </div>
+            )}
+          </div>
         </div>
-
-        <h1 id="hero-title" className="qt-hero-title">{t.hero.title}</h1>
-        <p className="qt-hero-lead">{t.hero.lead}</p>
-
-        <ul className="qt-hero-chips" aria-label={t.hero.eyebrow}>
+        <ul className="qt-hero-facts" aria-label={t.hero.eyebrow}>
           {t.hero.chips.map((chip) => (
-            <li className="qt-hero-chip" key={chip.label}>
-              <span className="qt-hero-chip-icon">{renderChipIcon(chip.icon)}</span>
-              <span className="qt-hero-chip-text">
-                <strong>{chip.label}</strong> — {chip.value}
-              </span>
+            <li key={chip.label}>
+              {renderChipIcon(chip.icon)}
+              <div><strong>{chip.label}</strong><p>{chip.value}</p></div>
             </li>
           ))}
         </ul>
-
-        <div className="qt-cd-block">
-          <p className="qt-cd-label">{countdownLabel}</p>
-          {cd && (
-            <div className="qt-cd" role="timer" aria-live="off">
-              <div><b>{cd.d}</b><span>{t.hero.cdDays}</span></div>
-              <div><b>{cd.h}</b><span>{t.hero.cdHours}</span></div>
-              <div><b>{cd.m}</b><span>{t.hero.cdMinutes}</span></div>
-              <div><b>{cd.s}</b><span>{t.hero.cdSeconds}</span></div>
-            </div>
-          )}
-        </div>
-
-        <div className="qt-hero-actions">
-          <a href="#register" className="qt-regbtn qt-btn-zap">
-            <Zap size={19} aria-hidden="true" />
-            <span>{t.hero.registerBtn}</span>
-          </a>
-          <a href="#about" className="qt-hero-outline">
-            <span>{t.hero.aboutBtn}</span>
-            <ChevronRight size={17} aria-hidden="true" />
-          </a>
-        </div>
       </div>
     </section>
   );

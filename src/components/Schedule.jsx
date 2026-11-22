@@ -18,19 +18,14 @@ function getStageStatus(bounds, nowMs) {
 
 export default function Schedule() {
   const { t } = useLanguage();
-  const [headRef, headRevealed] = useReveal();
   const [timelineRef, timelineRevealed] = useReveal();
-  const [venueRef, venueRevealed] = useReveal();
 
   const [nowMs] = useState(() => Date.now());
 
   return (
     <section id="schedule" className="qt-section qt-section-tinted" aria-labelledby="schedule-title">
       <div className="qt-container">
-        <div
-          ref={headRef}
-          className={`qt-section-head qt-reveal ${headRevealed ? 'is-revealed' : ''}`}
-        >
+        <div className="qt-section-head">
           <p className="qt-eyebrow">{t.schedule.eyebrow}</p>
           <h2 id="schedule-title" className="qt-h2">{t.schedule.title}</h2>
           <p className="qt-lead">{t.schedule.subtitle}</p>
@@ -49,7 +44,7 @@ export default function Schedule() {
                 style={{ '--reveal-delay': `${idx * 70}ms` }}
               >
                 <div className="qt-timeline-node" aria-hidden="true">
-                  <Zap size={13} />
+                  {String(idx + 1).padStart(2, '0')}
                 </div>
                 <div className="qt-timeline-card">
                   <div className="qt-timeline-top">
@@ -69,10 +64,7 @@ export default function Schedule() {
           })}
         </ol>
 
-        <div
-          ref={venueRef}
-          className={`qt-venue-card qt-reveal ${venueRevealed ? 'is-revealed' : ''}`}
-        >
+        <div className="qt-venue-card">
           <div className="qt-venue-photo">
             <img
               src={CAMPUS_IMAGE}

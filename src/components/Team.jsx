@@ -1,12 +1,9 @@
-import { ArrowRight, Award, Handshake, School, Sprout, UserCheck } from 'lucide-react';
+import { ArrowRight, Award, Handshake, School, Sprout } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
-import { useReveal } from '../hooks/useReveal';
 
 export default function Team() {
   const { language, t } = useLanguage();
-  const [headRef, headRevealed] = useReveal();
-  const [gridRef, gridRevealed] = useReveal();
 
   const renderPartnerIcon = (index) => {
     if (index === 0) return <Sprout size={24} aria-hidden="true" />;
@@ -17,18 +14,12 @@ export default function Team() {
   return (
     <section id="team" className="qt-section" aria-labelledby="team-title">
       <div className="qt-container">
-        <div
-          ref={headRef}
-          className={`qt-section-head qt-reveal ${headRevealed ? 'is-revealed' : ''}`}
-        >
+        <div className="qt-section-head">
           <p className="qt-eyebrow">{t.team.eyebrow}</p>
           <h2 id="team-title" className="qt-h2">{t.team.title}</h2>
         </div>
 
-        <div
-          ref={gridRef}
-          className={`qt-team-stack qt-reveal ${gridRevealed ? 'is-revealed' : ''}`}
-        >
+        <div className="qt-team-stack">
           <div className="qt-team-top">
             <div>
               <h3 className="qt-subheading">{t.team.organizersTitle}</h3>
@@ -36,7 +27,7 @@ export default function Team() {
                 {CONFIG.CONTACTS.map((person) => (
                   <article className="qt-organizer-card" key={person.email}>
                     <div className="qt-organizer-avatar" aria-hidden="true">
-                      <UserCheck size={20} />
+                      {(person.name[language] || person.name.ru).split(' ').map((word) => word[0]).join('')}
                     </div>
                     <div className="qt-organizer-info">
                       <span className="qt-partner-tier">{t.team.organizerRole}</span>

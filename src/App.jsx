@@ -32,16 +32,13 @@ function HomePage() {
       <LightningDivider />
       <About />
       <Schedule />
-      <LightningDivider variant="tinted" />
       <Participants />
       <Cases />
-      <LightningDivider variant="tinted" />
       <Criteria />
       <Prizes />
-      <LightningDivider variant="tinted" />
       <Team />
       <FAQ />
-      <LightningDivider variant="tinted" />
+      <LightningDivider />
       <RegistrationSection />
       <Contacts />
     </>

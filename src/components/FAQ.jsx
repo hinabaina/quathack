@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { useReveal } from '../hooks/useReveal';
 
 const GROUP_KEYS = ['participation', 'registration', 'online', 'final'];
 
@@ -9,8 +8,6 @@ export default function FAQ() {
   const { t } = useLanguage();
   const [activeGroup, setActiveGroup] = useState('all');
   const [openId, setOpenId] = useState(t.faq.items[0]?.id || 'eligibility');
-  const [headRef, headRevealed] = useReveal();
-  const [bodyRef, bodyRevealed] = useReveal();
 
   const tabs = [
     { key: 'all', label: t.faq.allTab },
@@ -31,10 +28,7 @@ export default function FAQ() {
   return (
     <section id="faq" className="qt-section qt-section-tinted" aria-labelledby="faq-title">
       <div className="qt-container">
-        <div
-          ref={headRef}
-          className={`qt-section-head qt-reveal ${headRevealed ? 'is-revealed' : ''}`}
-        >
+        <div className="qt-section-head">
           <p className="qt-eyebrow">{t.faq.eyebrow}</p>
           <h2 id="faq-title" className="qt-h2">{t.faq.title}</h2>
         </div>
@@ -65,8 +59,7 @@ export default function FAQ() {
           id="faq-panel"
           role="tabpanel"
           aria-labelledby={`faq-tab-${activeGroup}`}
-          ref={bodyRef}
-          className={`qt-faq-groups qt-reveal ${bodyRevealed ? 'is-revealed' : ''}`}
+          className="qt-faq-groups"
         >
           {visibleGroups.map((groupKey) => {
             const groupItems = t.faq.items.filter((item) => item.group === groupKey);

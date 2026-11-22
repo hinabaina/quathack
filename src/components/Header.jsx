@@ -1,3 +1,4 @@
+import Brand from './Brand';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, Zap } from 'lucide-react';
@@ -99,7 +100,7 @@ export default function Header() {
             setActiveHref('');
           }}
         >
-          <img src="/wordmark.png" alt="QUATATHON" width="857" height="183" />
+          <Brand />
         </Link>
 
         <nav className="qt-nav" aria-label="Main navigation">

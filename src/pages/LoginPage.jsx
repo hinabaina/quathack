@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowRight, CheckCircle2, RefreshCw } from 'lucide-react';
+import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { authText } from '../i18n/auth';
+import '../styles/portal.css';
 
 function isNetworkFailure(err) {
   const msg = (err?.message || '').toLowerCase();
@@ -38,6 +39,7 @@ export default function LoginPage() {
   const mode = manualMode || (isResetParam ? 'reset' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [errorKind, setErrorKind] = useState(null); // null | 'network' | 'unconfirmed' | 'invalid_creds'
@@ -200,14 +202,14 @@ export default function LoginPage() {
   };
 
   return (
-    <section className="qt-page">
+    <section className="qt-page qt-portal-shell qt-portal-auth-page">
       <div className="qt-page-narrow">
         <div className="qt-portal-card">
           <div className="qt-card-tag">{t.portal.login.kicker}</div>
           <h1 className="qt-portal-h1">
             {mode === 'login' ? t.portal.login.title : t.portal.login.resetTitle}
           </h1>
-          <p className="qt-portal-sub">
+          <p className="qt-portal-sub" style={{ marginBottom: 20 }}>
             {mode === 'login' ? t.portal.login.subtitle : t.portal.login.resetDesc}
           </p>
 
@@ -304,14 +306,25 @@ export default function LoginPage() {
 
               <label className="qt-field">
                 <span>{t.portal.login.password}</span>
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={!isConfigured || submitting}
-                />
+                <div className="qt-portal-password-wrap">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={!isConfigured || submitting}
+                  />
+                  <button
+                    type="button"
+                    className="qt-portal-password-toggle"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? at.login.hidePassword : at.login.showPassword}
+                    aria-pressed={showPassword}
+                  >
+                    {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                  </button>
+                </div>
               </label>
 
               <button

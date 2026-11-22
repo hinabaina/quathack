@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, Phone, Plus, RefreshCw, Trash2, Users } from 'lucide-react';
+import { AlertCircle, Phone, Plus, RefreshCw, RotateCcw, Trash2, Users } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { authText } from '../i18n/auth';
+import '../styles/portal.css';
 
 export default function LobbyPage() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const at = authText[language] || authText.ru;
   const { isConfigured, user } = useAuth();
 
   const [posts, setPosts] = useState([]);
@@ -28,6 +31,8 @@ export default function LobbyPage() {
   const [revealedContacts, setRevealedContacts] = useState({}); // { [postId]: { author_name, phone, school_or_university } }
   const [contactLoadingId, setContactLoadingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+
+  const formTextareaRef = useRef(null);
 
   const [reloadTick, setReloadTick] = useState(0);
   const loadPosts = useCallback(() => {
@@ -92,6 +97,23 @@ export default function LobbyPage() {
       }),
     [posts, typeFilter, caseFilter, skillFilter],
   );
+
+  const hasActiveFilters =
+    typeFilter !== 'all' || caseFilter !== 'all' || skillFilter !== 'all';
+
+  const resetFilters = () => {
+    setTypeFilter('all');
+    setCaseFilter('all');
+    setSkillFilter('all');
+  };
+
+  const openPublishForm = () => {
+    setShowForm(true);
+    window.setTimeout(() => {
+      formTextareaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      formTextareaRef.current?.focus({ preventScroll: true });
+    }, 50);
+  };
 
   const handlePublish = async (event) => {
     event.preventDefault();
@@ -192,7 +214,7 @@ export default function LobbyPage() {
   };
 
   return (
-    <section className="qt-page">
+    <section className="qt-page qt-portal-shell">
       <div className="qt-container">
         <div className="qt-portal-head">
           <div>
@@ -206,7 +228,7 @@ export default function LobbyPage() {
               <button
                 type="button"
                 className={showForm ? 'qt-btn-secondary' : 'qt-regbtn qt-regbtn-sm'}
-                onClick={() => setShowForm((prev) => !prev)}
+                onClick={() => (showForm ? setShowForm(false) : openPublishForm())}
                 disabled={Boolean(myActivePost) && !showForm}
               >
                 <Plus size={16} aria-hidden="true" />
@@ -238,13 +260,13 @@ export default function LobbyPage() {
             <h2 className="qt-portal-h2">{t.portal.lobby.formTitle}</h2>
 
             {formError && (
-              <div className="qt-alert qt-alert-error" role="alert">
+              <div className="qt-alert qt-alert-error" role="alert" style={{ marginTop: 14 }}>
                 <AlertCircle size={18} aria-hidden="true" />
                 <span>{formError}</span>
               </div>
             )}
 
-            <div className="qt-form-grid-2">
+            <div className="qt-form-grid-2" style={{ marginTop: 14 }}>
               <label className="qt-field">
                 <span>{t.portal.lobby.formType}</span>
                 <select
@@ -270,7 +292,7 @@ export default function LobbyPage() {
               </label>
             </div>
 
-            <label className="qt-field">
+            <label className="qt-field" style={{ marginTop: 14 }}>
               <span>{t.portal.lobby.formSkills}</span>
               <input
                 type="text"
@@ -281,12 +303,13 @@ export default function LobbyPage() {
               />
             </label>
 
-            <label className="qt-field">
+            <label className="qt-field" style={{ marginTop: 14 }}>
               <div className="qt-field-head">
                 <span>{t.portal.lobby.formText} *</span>
                 <span className="qt-counter">{postText.length}/300</span>
               </div>
               <textarea
+                ref={formTextareaRef}
                 rows={3}
                 maxLength={300}
                 required
@@ -297,7 +320,7 @@ export default function LobbyPage() {
               />
             </label>
 
-            <div className="qt-form-actions">
+            <div className="qt-form-actions" style={{ marginTop: 16 }}>
               <button type="submit" className="qt-regbtn qt-regbtn-sm" disabled={submitting}>
                 {submitting ? t.portal.common.saving : t.portal.lobby.formSubmit}
               </button>
@@ -313,49 +336,81 @@ export default function LobbyPage() {
           </form>
         )}
 
-        {/* Фильтры */}
-        <div className="qt-filter-bar">
-          <div className="qt-filter-pills" role="group" aria-label={t.portal.lobby.formType}>
-            {[
-              { id: 'all', label: t.portal.lobby.filterTypeAll },
-              { id: 'need_team', label: t.portal.lobby.typeNeedTeam },
-              { id: 'need_member', label: t.portal.lobby.typeNeedMember },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`qt-pill ${typeFilter === item.id ? 'is-active' : ''}`}
-                onClick={() => setTypeFilter(item.id)}
-              >
-                {item.label}
-              </button>
-            ))}
+        {/* Clear Filters */}
+        <div className="qt-portal-filter-wrap">
+          <div className="qt-portal-filter-top">
+            <div className="qt-portal-filter-group">
+              <span className="qt-portal-filter-label">{t.portal.lobby.formType}</span>
+              <div className="qt-filter-pills" role="group" aria-label={t.portal.lobby.formType}>
+                {[
+                  { id: 'all', label: t.portal.lobby.filterTypeAll },
+                  { id: 'need_team', label: t.portal.lobby.typeNeedTeam },
+                  { id: 'need_member', label: t.portal.lobby.typeNeedMember },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={typeFilter === item.id}
+                    className={`qt-pill ${typeFilter === item.id ? 'is-active' : ''}`}
+                    onClick={() => setTypeFilter(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="qt-filter-selects">
+              <label className="qt-portal-filter-group">
+                <span className="qt-portal-filter-label">{at.lobby.filterCaseLabel}</span>
+                <select
+                  aria-label={t.portal.lobby.formCase}
+                  value={caseFilter}
+                  onChange={(e) => setCaseFilter(e.target.value)}
+                >
+                  <option value="all">{t.portal.common.allCases}</option>
+                  <option value="olzha">{t.portal.common.cases.olzha}</option>
+                  <option value="alur">{t.portal.common.cases.alur}</option>
+                </select>
+              </label>
+
+              <label className="qt-portal-filter-group">
+                <span className="qt-portal-filter-label">{at.lobby.filterSkillLabel}</span>
+                <select
+                  aria-label={t.portal.lobby.formSkills}
+                  value={skillFilter}
+                  onChange={(e) => setSkillFilter(e.target.value)}
+                >
+                  <option value="all">{t.portal.common.allSkills}</option>
+                  {allSkills.map((sk) => (
+                    <option key={sk} value={sk}>
+                      {sk}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           </div>
 
-          <div className="qt-filter-selects">
-            <select
-              aria-label={t.portal.lobby.formCase}
-              value={caseFilter}
-              onChange={(e) => setCaseFilter(e.target.value)}
-            >
-              <option value="all">{t.portal.common.allCases}</option>
-              <option value="olzha">{t.portal.common.cases.olzha}</option>
-              <option value="alur">{t.portal.common.cases.alur}</option>
-            </select>
-
-            <select
-              aria-label={t.portal.lobby.formSkills}
-              value={skillFilter}
-              onChange={(e) => setSkillFilter(e.target.value)}
-            >
-              <option value="all">{t.portal.common.allSkills}</option>
-              {allSkills.map((sk) => (
-                <option key={sk} value={sk}>
-                  {sk}
-                </option>
-              ))}
-            </select>
-          </div>
+          {!loading && posts.length > 0 && (
+            <div className="qt-portal-filter-meta">
+              <span>
+                {at.lobby.resultsCount
+                  .replace('{shown}', String(filteredPosts.length))
+                  .replace('{total}', String(posts.length))}
+              </span>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  className="qt-btn-ghost-sm"
+                  onClick={resetFilters}
+                >
+                  <RotateCcw size={14} aria-hidden="true" />
+                  {at.lobby.resetFilters}
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {error && (
@@ -377,8 +432,40 @@ export default function LobbyPage() {
           </div>
         ) : filteredPosts.length === 0 ? (
           <div className="qt-empty-state">
-            <Users size={28} aria-hidden="true" />
-            <p>{t.portal.lobby.empty}</p>
+            <Users size={30} aria-hidden="true" />
+            {hasActiveFilters && posts.length > 0 ? (
+              <>
+                <p>{at.lobby.emptyFiltered}</p>
+                <button type="button" className="qt-regbtn qt-regbtn-sm" onClick={resetFilters}>
+                  <RotateCcw size={15} aria-hidden="true" />
+                  {at.lobby.resetFilters}
+                </button>
+              </>
+            ) : (
+              <>
+                <p>{t.portal.lobby.empty}</p>
+                {user ? (
+                  myActivePost ? (
+                    <Link to="/cabinet" className="qt-regbtn qt-regbtn-sm">
+                      {at.lobby.emptyCtaCabinet}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className="qt-regbtn qt-regbtn-sm"
+                      onClick={openPublishForm}
+                    >
+                      <Plus size={16} aria-hidden="true" />
+                      {at.lobby.emptyCtaPublish}
+                    </button>
+                  )
+                ) : (
+                  <Link to="/login" className="qt-regbtn qt-regbtn-sm">
+                    {at.lobby.emptyCtaLogin}
+                  </Link>
+                )}
+              </>
+            )}
           </div>
         ) : (
           <div className="qt-lobby-grid">
@@ -437,7 +524,7 @@ export default function LobbyPage() {
                           : t.portal.lobby.showContact}
                       </button>
                     ) : (
-                      <Link to="/login" className="qt-inline-link">
+                      <Link to="/login" className="qt-portal-inline-cta qt-btn-secondary qt-btn-sm">
                         {t.portal.lobby.loginToSeeContact}
                       </Link>
                     )}

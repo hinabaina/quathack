@@ -1,13 +1,10 @@
 import { useState } from 'react';
 import { ChevronDown, Scale } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { useReveal } from '../hooks/useReveal';
 
 export default function Criteria() {
   const { t } = useLanguage();
   const [openMap, setOpenMap] = useState({ functionality: true });
-  const [headRef, headRevealed] = useReveal();
-  const [listRef, listRevealed] = useReveal();
 
   const items = t.criteria.items;
   const allExpanded = items.every((item) => Boolean(openMap[item.id]));
@@ -31,10 +28,7 @@ export default function Criteria() {
   return (
     <section id="criteria" className="qt-section" aria-labelledby="criteria-title">
       <div className="qt-container">
-        <div
-          ref={headRef}
-          className={`qt-section-head qt-reveal ${headRevealed ? 'is-revealed' : ''}`}
-        >
+        <div className="qt-section-head">
           <p className="qt-eyebrow">{t.criteria.eyebrow}</p>
           <h2 id="criteria-title" className="qt-h2">{t.criteria.title}</h2>
           <p className="qt-lead">{t.criteria.subtitle}</p>
@@ -51,18 +45,14 @@ export default function Criteria() {
           </button>
         </div>
 
-        <div
-          ref={listRef}
-          className={`qt-criteria-cards qt-reveal ${listRevealed ? 'is-revealed' : ''}`}
-        >
-          {items.map((item, idx) => {
+        <div className="qt-criteria-cards">
+          {items.map((item) => {
             const isOpen = Boolean(openMap[item.id]);
             const panelId = `crit-panel-${item.id}`;
             return (
               <article
                 className={`qt-criterion-card ${isOpen ? 'is-open' : ''}`}
                 key={item.id}
-                style={{ '--reveal-delay': `${idx * 55}ms` }}
               >
                 <div className="qt-criterion-summary">
                   <div className="qt-criterion-top">

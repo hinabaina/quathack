@@ -1,3 +1,4 @@
+import Brand from './Brand';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -9,7 +10,7 @@ export default function Footer() {
     <footer className="qt-footer">
       <div className="qt-footer-inner">
         <a href="#top" className="qt-footer-brand" aria-label="QUATATHON 2026">
-          <img src="/wordmark.png" alt="QUATATHON" width="857" height="183" />
+          <Brand />
         </a>
 
         <div className="qt-footer-mid">
