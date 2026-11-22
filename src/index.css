@@ -376,8 +376,16 @@ a { color: inherit; text-underline-offset: .2em; }
   .qt-hero-spark {
     animation: qt-spark-float var(--st, 6s) ease-in-out var(--sd, 0s) infinite;
   }
+  .qt-hero-prize {
+    animation: qt-prize-enter 520ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .qt-hero-prize-amount {
+    animation: qt-prize-glow 3s ease-in-out infinite alternate;
+  }
   .qt-hero.is-offscreen .qt-hero-scanline,
-  .qt-hero.is-offscreen .qt-hero-spark {
+  .qt-hero.is-offscreen .qt-hero-spark,
+  .qt-hero.is-offscreen .qt-hero-prize,
+  .qt-hero.is-offscreen .qt-hero-prize-amount {
     animation-play-state: paused;
   }
 }
@@ -388,6 +396,14 @@ a { color: inherit; text-underline-offset: .2em; }
 @keyframes qt-spark-float {
   0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.16; }
   50% { transform: translate3d(0, -14px, 0); opacity: 0.58; }
+}
+@keyframes qt-prize-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes qt-prize-glow {
+  0% { text-shadow: 0 0 16px rgba(167, 139, 250, 0.25); }
+  100% { text-shadow: 0 0 32px rgba(167, 139, 250, 0.65), 0 0 44px rgba(124, 58, 237, 0.35); }
 }
 
 .qt-hero-layout {
@@ -425,6 +441,68 @@ a { color: inherit; text-underline-offset: .2em; }
   letter-spacing: -.032em;
   text-wrap: balance;
   color: #FAFAFF;
+}
+.qt-hero-prize {
+  margin-top: clamp(14px, 1.8vw, 24px);
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 20px);
+  max-width: 100%;
+}
+.qt-hero-prize-amount {
+  font-size: clamp(2.25rem, 4.2vw, 4rem);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -.035em;
+  color: #FAFAFF;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 24px rgba(167, 139, 250, 0.35);
+  white-space: nowrap;
+}
+.qt-hero-prize-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.qt-hero-prize-label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.qt-hero-prize-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: rgba(124, 58, 237, 0.22);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  color: var(--purple-soft);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.qt-hero-prize-bolt {
+  width: 12px;
+  height: 12px;
+  color: var(--purple-soft);
+  flex: none;
+}
+.qt-hero-prize-stud {
+  display: inline-block;
+  width: 14px;
+  height: 6px;
+  color: var(--purple-glow);
+  background: radial-gradient(circle, currentColor 0 1.8px, transparent 2.2px) 0 0 / 7px 6px;
+  opacity: 0.8;
+  flex: none;
+}
+.qt-hero-prize-note {
+  font-size: clamp(13px, 1.05vw, 14px);
+  color: var(--muted);
+  line-height: 1.35;
 }
 .qt-hero-lead {
   margin: 12px 0 0;
@@ -1252,6 +1330,19 @@ a { color: inherit; text-underline-offset: .2em; }
   .qt-event-name, .qt-event-year { font-size: clamp(46px, 10vw, 76px); }
   .qt-event-year { gap: 13px; }
   .qt-hero-title { margin-top: 14px; font-size: clamp(21px, 4.5vw, 31px); }
+  .qt-hero-prize {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .qt-hero-prize-details {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
   .qt-hero-actions { gap: 6px 17px; }
   .qt-hero-actions .qt-regbtn, .qt-hero-outline { font-size: 14px; }
   .qt-hero-actions .qt-regbtn { min-height: 46px; padding-inline: 14px; gap: 8px; }
@@ -1313,10 +1404,14 @@ a { color: inherit; text-underline-offset: .2em; }
   .qt-hero { padding-top: 12px; }
   .qt-hero-copy { padding-top: 0; align-self: start; }
   .qt-event-name, .qt-event-year { font-size: clamp(39px, 4.8vw, 54px); }
-  .qt-hero-lead { font-size: 14px; }
+  .qt-hero-prize { margin-top: 6px; gap: 10px; }
+  .qt-hero-prize-amount { font-size: 1.75rem; }
+  .qt-hero-prize-badge { padding: 2px 6px; font-size: 12px; }
+  .qt-hero-prize-note { font-size: 12px; }
+  .qt-hero-lead { font-size: 14px; margin-top: 6px; }
   .qt-hero-actions .qt-regbtn, .qt-hero-outline { min-height: 44px; font-size: 13px; padding-block: 9px; }
   .qt-hero-title { margin-top: 12px; }
-  .qt-hero-actions { margin-top: 14px; }
+  .qt-hero-actions { margin-top: 12px; }
 }
 
 /* Portal Dark Theme (Black, Purple, White) */

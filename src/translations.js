@@ -18,6 +18,9 @@ export const translations = {
     hero: {
       eyebrow: 'Республиканский молодёжный AI-хакатон · Казахстан',
       title: 'AI-хакатон для школьников 7–12 классов Казахстана',
+      prizeAmount: '850\u00A0000\u00A0₸',
+      prizeLabel: 'призовой фонд',
+      prizeNote: 'призы в каждом кейсе',
       lead: 'Решите реальную задачу бизнеса с помощью ИИ, защитите прототип перед жюри и поборитесь за призовой фонд 850\u00A0000\u00A0₸.',
       chips: [
         { icon: 'users', label: 'Для кого', value: 'школьники 7–12 классов, команды 2–4 человека' },
@@ -656,6 +659,9 @@ export const translations = {
     hero: {
       eyebrow: 'Республикалық жастар AI-хакатоны · Қазақстан',
       title: 'Қазақстанның 7–12-сынып оқушыларына арналған AI-хакатон',
+      prizeAmount: '850\u00A0000\u00A0₸',
+      prizeLabel: 'жүлде қоры',
+      prizeNote: 'әр кейсте жүлделер',
       lead: 'ЖИ көмегімен бизнестің нақты міндетін шешіңіз, прототипті қазылар алдында қорғап, 850\u00A0000\u00A0₸ жүлде қоры үшін бақ сынаңыз.',
       chips: [
         { icon: 'users', label: 'Кімдерге', value: '7–12-сынып оқушылары, 2–4 адамдық командалар' },
@@ -1295,6 +1301,9 @@ export const translations = {
     hero: {
       eyebrow: 'National Youth AI Hackathon · Kazakhstan',
       title: 'AI Hackathon for School Students in Grades 7–12 of Kazakhstan',
+      prizeAmount: '850\u00A0000\u00A0₸',
+      prizeLabel: 'prize pool',
+      prizeNote: 'prizes in each case',
       lead: 'Solve a real business challenge with AI, pitch your working prototype to the jury, and compete for an 850,000\u00A0₸ prize pool.',
       chips: [
         { icon: 'users', label: 'Who', value: 'school students in grades 7–12, teams of 2–4' },

@@ -133,6 +133,19 @@ export default function Hero() {
               <span className="qt-event-year">2026<span className="qt-stud-plate" aria-hidden="true" /></span>
               <span className="qt-hero-title">{t.hero.title}</span>
             </h1>
+            <div className="qt-hero-prize">
+              <strong className="qt-hero-prize-amount">{t.hero.prizeAmount}</strong>
+              <div className="qt-hero-prize-details">
+                <div className="qt-hero-prize-label-row">
+                  <span className="qt-hero-prize-badge">
+                    <BoltMark className="qt-hero-prize-bolt" />
+                    <span>{t.hero.prizeLabel}</span>
+                  </span>
+                  <span className="qt-hero-prize-stud" aria-hidden="true" />
+                </div>
+                <span className="qt-hero-prize-note">{t.hero.prizeNote}</span>
+              </div>
+            </div>
             <p className="qt-hero-lead">{t.hero.lead}</p>
             <div className="qt-hero-actions">
               <a
