@@ -41,12 +41,24 @@ export const registrationText = {
         hint: 'Казахстанский номер, например +7 700 123 45 67',
       },
       school: {
-        label: 'Школа, колледж или вуз',
-        placeholder: 'НИШ ЕМН г. Актобе / КБТУ',
+        label: 'Школа',
+        placeholder: 'НИШ ЕМН г. Актобе',
+      },
+      grade: {
+        label: 'Класс',
+        placeholder: 'Выберите класс',
+        options: {
+          7: '7 класс',
+          8: '8 класс',
+          9: '9 класс',
+          10: '10 класс',
+          11: '11 класс',
+          12: '12 класс',
+        },
       },
       birthDate: {
         label: 'Дата рождения',
-        hint: 'Возраст 13–21 год на 1 декабря 2026',
+        hint: '',
       },
       participation: {
         label: 'Формат участия',
@@ -102,7 +114,7 @@ export const registrationText = {
       supabaseMissing: 'Регистрация временно недоступна: сервис авторизации не настроен.',
       networkError: 'Не удалось связаться с сервером. Проверьте соединение и попробуйте снова.',
       rateLimited: 'Слишком много попыток, попробуйте через минуту',
-      dbValidationFailed: 'Регистрация не прошла проверку: проверьте дату рождения (13–21 год) и сроки регистрации',
+      dbValidationFailed: 'Регистрация не прошла проверку: проверьте класс (7–12), дату рождения и сроки регистрации',
       genericError: 'Не удалось завершить регистрацию. Пожалуйста, попробуйте позже.',
     },
     errors: {
@@ -131,16 +143,20 @@ export const registrationText = {
         invalid: 'Введите казахстанский номер в формате +7 7XX XXX XX XX',
       },
       school: {
-        required: 'Укажите школу, колледж или вуз',
+        required: 'Укажите школу',
         too_short: 'Название слишком короткое (минимум 2 символа)',
         too_long: 'Название слишком длинное (максимум 120 символов)',
-        invalid: 'Укажите корректное название учебного заведения',
+        invalid: 'Укажите корректное название школы',
+      },
+      grade: {
+        required: 'Выберите класс',
+        invalid: 'Выберите класс от 7 до 12',
       },
       birthDate: {
         required: 'Укажите дату рождения',
         invalid: 'Введите корректную дату рождения',
-        too_young: 'Возраст должен быть не менее 13 лет на 1 декабря 2026',
-        too_old: 'Возраст должен быть не более 21 года на 1 декабря 2026',
+        too_young: 'Проверьте дату рождения',
+        too_old: 'Проверьте дату рождения',
       },
       participation: {
         required: 'Выберите формат участия',
@@ -198,12 +214,24 @@ export const registrationText = {
         hint: 'Қазақстандық нөмір, мысалы +7 700 123 45 67',
       },
       school: {
-        label: 'Мектеп, колледж немесе ЖОО',
-        placeholder: 'Ақтөбе НЗМ / ҚБТУ',
+        label: 'Мектеп',
+        placeholder: 'Ақтөбе қ. ЖМБ НЗМ',
+      },
+      grade: {
+        label: 'Сынып',
+        placeholder: 'Сыныпты таңдаңыз',
+        options: {
+          7: '7-сынып',
+          8: '8-сынып',
+          9: '9-сынып',
+          10: '10-сынып',
+          11: '11-сынып',
+          12: '12-сынып',
+        },
       },
       birthDate: {
         label: 'Туған күні',
-        hint: '2026 жылғы 1 желтоқсанда 13–21 жас',
+        hint: '',
       },
       participation: {
         label: 'Қатысу форматы',
@@ -259,7 +287,7 @@ export const registrationText = {
       supabaseMissing: 'Тіркелу уақытша қолжетімсіз: авторизация қызметі бапталмаған.',
       networkError: 'Сервермен байланысу мүмкін болмады. Байланысты тексеріп, қайталап көріңіз.',
       rateLimited: 'Тым көп әрекет, бір минуттан кейін қайталап көріңіз',
-      dbValidationFailed: 'Тіркелу тексерістен өтпеді: туған күніңізді (13–21 жас) және тіркелу мерзімін тексеріңіз',
+      dbValidationFailed: 'Тіркелу тексерістен өтпеді: сыныбыңызды (7–12), туған күніңізді және тіркелу мерзімін тексеріңіз',
       genericError: 'Тіркелуді аяқтау мүмкін болмады. Кейінірек қайталап көріңіз.',
     },
     errors: {
@@ -288,16 +316,20 @@ export const registrationText = {
         invalid: 'Қазақстандық нөмірді +7 7XX XXX XX XX форматында енгізіңіз',
       },
       school: {
-        required: 'Мектеп, колледж немесе ЖОО атауын көрсетіңіз',
+        required: 'Мектеп атауын көрсетіңіз',
         too_short: 'Атау тым қысқа (кемінде 2 таңба)',
         too_long: 'Атау тым ұзын (ең көбі 120 таңба)',
-        invalid: 'Оқу орнының дұрыс атауын енгізіңіз',
+        invalid: 'Мектептің дұрыс атауын енгізіңіз',
+      },
+      grade: {
+        required: 'Сыныпты таңдаңыз',
+        invalid: '7 мен 12 аралығындағы сыныпты таңдаңыз',
       },
       birthDate: {
         required: 'Туған күніңізді көрсетіңіз',
         invalid: 'Дұрыс туған күнді енгізіңіз',
-        too_young: 'Қатысушы 2026 жылғы 1 желтоқсанда кемінде 13 жаста болуы тиіс',
-        too_old: 'Қатысушы 2026 жылғы 1 желтоқсанда 21 жастан аспауы тиіс',
+        too_young: 'Туған күніңізді тексеріңіз',
+        too_old: 'Туған күніңізді тексеріңіз',
       },
       participation: {
         required: 'Қатысу форматын таңдаңыз',
@@ -355,12 +387,24 @@ export const registrationText = {
         hint: 'Kazakhstan number, e.g. +7 700 123 45 67',
       },
       school: {
-        label: 'School, college or university',
-        placeholder: 'NIS Aktobe / KBTU',
+        label: 'School',
+        placeholder: 'NIS Aktobe',
+      },
+      grade: {
+        label: 'Grade',
+        placeholder: 'Select grade',
+        options: {
+          7: 'Grade 7',
+          8: 'Grade 8',
+          9: 'Grade 9',
+          10: 'Grade 10',
+          11: 'Grade 11',
+          12: 'Grade 12',
+        },
       },
       birthDate: {
         label: 'Date of birth',
-        hint: 'Age 13–21 on 1 December 2026',
+        hint: '',
       },
       participation: {
         label: 'Participation format',
@@ -416,7 +460,7 @@ export const registrationText = {
       supabaseMissing: 'Registration is temporarily unavailable: authentication service is not configured.',
       networkError: 'Could not reach the server. Check your connection and try again.',
       rateLimited: 'Too many attempts, please try again in a minute',
-      dbValidationFailed: 'Registration check failed: check your date of birth (age 13–21) and registration dates',
+      dbValidationFailed: 'Registration check failed: check your grade (7–12), date of birth, and registration dates',
       genericError: 'Could not complete registration. Please try again later.',
     },
     errors: {
@@ -445,16 +489,20 @@ export const registrationText = {
         invalid: 'Enter a Kazakhstan phone number like +7 7XX XXX XX XX',
       },
       school: {
-        required: 'Enter your school, college or university',
+        required: 'Enter your school',
         too_short: 'Name is too short (min 2 characters)',
         too_long: 'Name is too long (max 120 characters)',
-        invalid: 'Enter a valid educational institution name',
+        invalid: 'Enter a valid school name',
+      },
+      grade: {
+        required: 'Select your grade',
+        invalid: 'Select a grade from 7 to 12',
       },
       birthDate: {
         required: 'Enter your date of birth',
         invalid: 'Enter a valid date of birth',
-        too_young: 'Participant must be at least 13 years old on 1 December 2026',
-        too_old: 'Participant must be at most 21 years old on 1 December 2026',
+        too_young: 'Check your date of birth',
+        too_old: 'Check your date of birth',
       },
       participation: {
         required: 'Select participation format',

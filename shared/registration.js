@@ -3,10 +3,12 @@
 
 export const REGISTRATION_OPENS_AT = '2026-11-23T00:00:00+05:00';
 export const REGISTRATION_CLOSES_AT = '2026-12-03T23:59:59+05:00';
-// Age is counted on this date (hackathon rules: 13–21 inclusive on 1 December 2026).
+// Eligibility: school students of grades 7–12. Birth date is kept only as a sanity check
+// (age on AGE_REFERENCE_DATE must be plausible), not as an eligibility rule.
 export const AGE_REFERENCE_DATE = '2026-12-01';
-export const MIN_AGE = 13;
-export const MAX_AGE = 21;
+export const MIN_AGE = 8;
+export const MAX_AGE = 25;
+export const GRADES = [7, 8, 9, 10, 11, 12];
 
 // captain: creates a team in the cabinet; member: joins a team by its ID; solo: looks for a team.
 export const PARTICIPATION = ['captain', 'member', 'solo'];
@@ -124,6 +126,10 @@ export function validateRegistration(input) {
   else if (age < MIN_AGE) errors.birthDate = 'too_young';
   else if (age > MAX_AGE) errors.birthDate = 'too_old';
 
+  const grade = Number(raw.grade);
+  if (raw.grade === undefined || raw.grade === null || raw.grade === '') errors.grade = 'required';
+  else if (!GRADES.includes(grade)) errors.grade = 'invalid';
+
   const participation = raw.participation;
   if (!participation) errors.participation = 'required';
   else if (!PARTICIPATION.includes(participation)) errors.participation = 'invalid';
@@ -139,7 +145,7 @@ export function validateRegistration(input) {
   return {
     ok: true,
     errors: {},
-    data: { fullName, email, password, phone, school, birthDate, participation, role, consent: true },
+    data: { fullName, email, password, phone, school, birthDate, grade, participation, role, consent: true },
   };
 }
 
@@ -150,6 +156,7 @@ export function toSignUpMetadata(data, lang = 'ru') {
     birth_date: data.birthDate,
     phone: data.phone,
     school_or_university: data.school,
+    grade: data.grade,
     participation: data.participation,
     preferred_role: data.role,
     consent_at: new Date().toISOString(),

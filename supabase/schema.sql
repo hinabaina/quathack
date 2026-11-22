@@ -34,6 +34,7 @@ create table if not exists public.profiles (
   birth_date date not null,
   phone text not null check (length(trim(phone)) >= 6),
   school_or_university text not null check (length(trim(school_or_university)) >= 2),
+  grade smallint check (grade between 7 and 12),
   role text not null default 'participant'
     check (role in ('participant', 'captain', 'judge', 'admin')),
   judge_case_id text
@@ -268,9 +269,13 @@ begin
     raise exception 'registration_closed';
   end if;
 
+  if new.grade is null or new.grade not between 7 and 12 then
+    raise exception 'grade_required';
+  end if;
+
   if new.birth_date is null or
-     extract(year from age(date '2026-12-01', new.birth_date)) not between 13 and 21 then
-    raise exception 'age_out_of_range';
+     extract(year from age(date '2026-12-01', new.birth_date)) not between 8 and 25 then
+    raise exception 'invalid_birth_date';
   end if;
 
   if new.consent_at is null then
@@ -307,14 +312,15 @@ declare
 begin
   -- Учётным записям без регистрационных полей (например, созданным в Dashboard)
   -- профиль назначается отдельно. Неполную анкету проверяем как обычную регистрацию.
-  if v_meta ?| array['full_name', 'birth_date', 'phone', 'school_or_university',
+  if v_meta ?| array['full_name', 'birth_date', 'phone', 'school_or_university', 'grade',
                      'participation', 'preferred_role', 'consent_at', 'registration_lang'] then
     insert into public.profiles (
-      id, full_name, birth_date, phone, school_or_university, role,
+      id, full_name, birth_date, phone, school_or_university, grade, role,
       participation, preferred_role, consent_at
     ) values (
       new.id, trim(v_meta->>'full_name'), nullif(trim(v_meta->>'birth_date'), '')::date,
-      trim(v_meta->>'phone'), trim(v_meta->>'school_or_university'), 'participant',
+      trim(v_meta->>'phone'), trim(v_meta->>'school_or_university'),
+      nullif(trim(v_meta->>'grade'), '')::smallint, 'participant',
       nullif(v_meta->>'participation', ''), nullif(v_meta->>'preferred_role', ''),
       nullif(v_meta->>'consent_at', '')::timestamptz
     );

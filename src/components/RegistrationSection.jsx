@@ -21,6 +21,7 @@ import {
   registrationState,
   normalizePhone,
   LIMITS,
+  GRADES,
   ROLES,
   PARTICIPATION,
   REGISTRATION_OPENS_AT,
@@ -51,6 +52,7 @@ const INITIAL_FORM = {
   password: '',
   phone: '',
   school: '',
+  grade: '',
   birthDate: '',
   participation: '',
   role: '',
@@ -100,7 +102,9 @@ function classifySignUpError(err) {
     msg.includes('database error saving new user') ||
     msg.includes('registration_closed') ||
     msg.includes('age_out_of_range') ||
-    msg.includes('consent_required')
+    msg.includes('consent_required') ||
+    msg.includes('grade_required') ||
+    msg.includes('invalid_birth_date')
   ) {
     return { alertKey: 'dbValidationFailed' };
   }
@@ -149,6 +153,7 @@ export default function RegistrationSection() {
   const passwordRef = useRef(null);
   const phoneRef = useRef(null);
   const schoolRef = useRef(null);
+  const gradeRef = useRef(null);
   const birthDateRef = useRef(null);
   const participationRef = useRef(null);
   const roleRef = useRef(null);
@@ -270,6 +275,7 @@ export default function RegistrationSection() {
       { name: 'password', ref: passwordRef },
       { name: 'phone', ref: phoneRef },
       { name: 'school', ref: schoolRef },
+      { name: 'grade', ref: gradeRef },
       { name: 'birthDate', ref: birthDateRef },
       { name: 'participation', ref: participationRef },
       { name: 'role', ref: roleRef },
@@ -302,6 +308,7 @@ export default function RegistrationSection() {
       password: true,
       phone: true,
       school: true,
+      grade: true,
       birthDate: true,
       participation: true,
       role: true,
@@ -458,6 +465,7 @@ export default function RegistrationSection() {
   const passwordErrorText = getTranslatedError('password', errorCodes.password);
   const phoneErrorText = getTranslatedError('phone', errorCodes.phone);
   const schoolErrorText = getTranslatedError('school', errorCodes.school);
+  const gradeErrorText = getTranslatedError('grade', errorCodes.grade);
   const birthDateErrorText = getTranslatedError('birthDate', errorCodes.birthDate);
   const participationErrorText = getTranslatedError('participation', errorCodes.participation);
   const roleErrorText = getTranslatedError('role', errorCodes.role);
@@ -766,7 +774,7 @@ export default function RegistrationSection() {
                     )}
                   </div>
 
-                  {/* 5. School / college / university */}
+                  {/* 5. School */}
                   <div className="qt-reg-field">
                     <label htmlFor="reg-school" className="qt-reg-label">
                       <span>{t.fields.school.label}</span>
@@ -796,6 +804,39 @@ export default function RegistrationSection() {
                     )}
                   </div>
 
+                  {/* Grade */}
+                  <div className="qt-reg-field">
+                    <label htmlFor="reg-grade" className="qt-reg-label">
+                      <span>{t.fields.grade.label}</span>
+                      <span className="qt-req" aria-hidden="true">*</span>
+                    </label>
+                    <select
+                      id="reg-grade"
+                      ref={gradeRef}
+                      name="grade"
+                      value={form.grade}
+                      onChange={handleChange}
+                      onBlur={() => handleBlur('grade')}
+                      aria-required="true"
+                      aria-invalid={Boolean(gradeErrorText)}
+                      aria-describedby={gradeErrorText ? 'reg-grade-err' : undefined}
+                      className={`qt-reg-input qt-reg-select ${gradeErrorText ? 'is-invalid' : ''}`}
+                    >
+                      <option value="">{t.fields.grade.placeholder}</option>
+                      {GRADES.map((g) => (
+                        <option key={g} value={g}>
+                          {t.fields.grade.options[g]}
+                        </option>
+                      ))}
+                    </select>
+                    {gradeErrorText && (
+                      <div id="reg-grade-err" className="qt-reg-error">
+                        <AlertCircle size={14} aria-hidden="true" />
+                        <span>{gradeErrorText}</span>
+                      </div>
+                    )}
+                  </div>
+
                   {/* 6. Date of birth */}
                   <div className="qt-reg-field">
                     <label htmlFor="reg-birthdate" className="qt-reg-label">
@@ -816,14 +857,16 @@ export default function RegistrationSection() {
                       aria-invalid={Boolean(birthDateErrorText)}
                       aria-describedby={
                         birthDateErrorText
-                          ? 'reg-birthdate-err reg-birthdate-hint'
-                          : 'reg-birthdate-hint'
+                          ? (t.fields.birthDate.hint ? 'reg-birthdate-err reg-birthdate-hint' : 'reg-birthdate-err')
+                          : (t.fields.birthDate.hint ? 'reg-birthdate-hint' : undefined)
                       }
                       className={`qt-reg-input ${birthDateErrorText ? 'is-invalid' : ''}`}
                     />
-                    <span id="reg-birthdate-hint" className="qt-reg-hint">
-                      {t.fields.birthDate.hint}
-                    </span>
+                    {t.fields.birthDate.hint ? (
+                      <span id="reg-birthdate-hint" className="qt-reg-hint">
+                        {t.fields.birthDate.hint}
+                      </span>
+                    ) : null}
                     {birthDateErrorText && (
                       <div id="reg-birthdate-err" className="qt-reg-error">
                         <AlertCircle size={14} aria-hidden="true" />

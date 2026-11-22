@@ -49,7 +49,7 @@ function getWindow() {
 function metadata() {
   return toSignUpMetadata({
     fullName: 'Test Participant', birthDate: '2008-12-01', phone: '+77001234567',
-    school: 'Test School', participation: 'captain', role: 'backend',
+    school: 'Test School', grade: 10, participation: 'captain', role: 'backend',
   }, 'en');
 }
 
@@ -178,6 +178,7 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
       assert.equal(profile.full_name, data.full_name);
       assert.equal(profile.birth_date, data.birth_date);
       assert.equal(profile.school_or_university, data.school_or_university);
+      assert.equal(profile.grade, data.grade);
       assert.equal(profile.participation, 'captain');
       assert.equal(profile.preferred_role, data.preferred_role);
       assert.equal(profile.phone, data.phone);
@@ -283,9 +284,28 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
     });
   });
 
+  it('allows grade 7 with age 12 and stores grade on the profile', async () => {
+    const email = emailFor('grade7-age12');
+    const data = toSignUpMetadata({
+      fullName: 'Young Student', birthDate: '2014-12-01', phone: '+77001234567',
+      school: 'School 7', grade: 7, participation: 'solo', role: 'frontend',
+    }, 'en');
+    const created = await signup(email, data);
+    assert.equal(created.status, 200);
+    assert.equal(userCount(email), 1);
+    const profile = JSON.parse(sql(`select row_to_json(p) from public.profiles p where id = '${created.data.id}'`));
+    assert.equal(profile.grade, 7);
+    assert.equal(profile.birth_date, '2014-12-01');
+  });
+
   for (const [name, changes, message] of [
-    ['age-12', { birth_date: '2013-12-02' }, 'age_out_of_range'],
-    ['age-22', { birth_date: '2004-12-01' }, 'age_out_of_range'],
+    ['missing-grade', { grade: undefined }, 'grade_required'],
+    ['grade-13', { grade: 13 }, 'grade_required'],
+    ['grade-6', { grade: 6 }, 'grade_required'],
+    ['age-30', { birth_date: '1996-12-01' }, 'invalid_birth_date'],
+    ['age-7', { birth_date: '2019-12-01' }, 'invalid_birth_date'],
+    ['age-26', { birth_date: '2000-12-01' }, 'invalid_birth_date'],
+    ['missing-birth-date', { birth_date: undefined }, 'invalid_birth_date'],
     ['missing-consent', { consent_at: undefined }, 'consent_required'],
     ['bad-phone', { phone: '87001234567' }, 'invalid_phone'],
     ['missing-phone', { phone: undefined }, 'invalid_phone'],

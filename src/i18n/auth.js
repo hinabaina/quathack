@@ -62,6 +62,7 @@ export const authText = {
       browseLobbyHint: 'Нужна команда или участник?',
       emailLabel: 'Email',
       participationLabel: 'Формат участия',
+      gradeLabel: 'Класс',
     },
     lobby: {
       filterCaseLabel: 'Кейс',
@@ -159,6 +160,7 @@ export const authText = {
       browseLobbyHint: 'Команда немесе қатысушы іздеп жүрсіз бе?',
       emailLabel: 'Email',
       participationLabel: 'Қатысу форматы',
+      gradeLabel: 'Сынып',
     },
     lobby: {
       filterCaseLabel: 'Кейс',
@@ -256,6 +258,7 @@ export const authText = {
       browseLobbyHint: 'Need a team or teammate?',
       emailLabel: 'Email',
       participationLabel: 'Participation mode',
+      gradeLabel: 'Grade',
     },
     lobby: {
       filterCaseLabel: 'Case',

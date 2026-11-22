@@ -16,11 +16,12 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { adminText } from '../i18n/admin';
 import { downloadCsv } from '../lib/csv';
+import { GRADES } from '../../shared/registration.js';
 import '../styles/admin.css';
 
 const BASE_PROFILE_COLUMNS =
   'id, full_name, birth_date, phone, school_or_university, role, created_at';
-const EXTENDED_PROFILE_COLUMNS = `${BASE_PROFILE_COLUMNS}, participation, preferred_role`;
+const EXTENDED_PROFILE_COLUMNS = `${BASE_PROFILE_COLUMNS}, participation, preferred_role, grade`;
 
 function currentIsoTimestamp() {
   return new Date().toISOString();
@@ -49,6 +50,7 @@ export default function AdminPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [participationFilter, setParticipationFilter] = useState('all');
   const [roleFilter, setRoleFilter] = useState('all');
+  const [gradeFilter, setGradeFilter] = useState('all');
 
   const [txEdits, setTxEdits] = useState({});
   const [busyId, setBusyId] = useState(null);
@@ -251,6 +253,10 @@ export default function AdminPage() {
       if (userRole !== roleFilter) return false;
     }
 
+    if (gradeFilter !== 'all') {
+      if (String(reg.grade ?? '') !== gradeFilter) return false;
+    }
+
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
       const nameMatch = (reg.full_name || '').toLowerCase().includes(q);
@@ -280,6 +286,7 @@ export default function AdminPage() {
       h.participation,
       h.preferredRole,
       h.school,
+      h.grade,
       h.phone,
       h.birthDate,
       h.createdAt,
@@ -296,6 +303,7 @@ export default function AdminPage() {
           reg.role ||
           at.csv.none,
         reg.school_or_university || '',
+        reg.grade != null ? String(reg.grade) : '',
         reg.phone || '',
         reg.birth_date || '',
         reg.created_at || '',
@@ -715,6 +723,20 @@ export default function AdminPage() {
                   <option value="design">{at.roles.design}</option>
                   <option value="pm">{at.roles.pm}</option>
                 </select>
+
+                <select
+                  className="qt-admin-select"
+                  value={gradeFilter}
+                  onChange={(e) => setGradeFilter(e.target.value)}
+                  aria-label={at.filters.gradeLabel}
+                >
+                  <option value="all">{at.filters.allGrades}</option>
+                  {GRADES.map((g) => (
+                    <option key={g} value={String(g)}>
+                      {at.grades?.[g] || `${g} класс`}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="qt-admin-toolbar-right">
@@ -731,7 +753,7 @@ export default function AdminPage() {
             </div>
 
             {/* Информация о фильтрации */}
-            {(searchQuery || participationFilter !== 'all' || roleFilter !== 'all') && (
+            {(searchQuery || participationFilter !== 'all' || roleFilter !== 'all' || gradeFilter !== 'all') && (
               <div className="qt-admin-results-info">
                 <span>
                   {at.filters.showing
@@ -745,6 +767,7 @@ export default function AdminPage() {
                     setSearchQuery('');
                     setParticipationFilter('all');
                     setRoleFilter('all');
+                    setGradeFilter('all');
                   }}
                 >
                   {at.filters.reset}
@@ -769,6 +792,7 @@ export default function AdminPage() {
                       <th>{at.table.participation}</th>
                       <th>{at.table.preferredRole}</th>
                       <th>{at.table.school}</th>
+                      <th>{at.table.grade}</th>
                       <th>{at.table.phone}</th>
                       <th>{at.table.birthDate}</th>
                       <th>{at.table.actions}</th>
@@ -814,6 +838,9 @@ export default function AdminPage() {
                           </td>
                           <td data-label={at.table.school}>
                             {reg.school_or_university || '—'}
+                          </td>
+                          <td data-label={at.table.grade}>
+                            {reg.grade ? (at.grades?.[reg.grade] || `${reg.grade} класс`) : '—'}
                           </td>
                           <td data-label={at.table.phone}>{reg.phone || '—'}</td>
                           <td data-label={at.table.birthDate}>{reg.birth_date || '—'}</td>

@@ -7,7 +7,7 @@ export { useAuth } from '../hooks/useAuth';
 
 const BASE_PROFILE_COLUMNS =
   'id, full_name, birth_date, phone, school_or_university, role, judge_case_id, created_at';
-const EXTENDED_PROFILE_COLUMNS = `${BASE_PROFILE_COLUMNS}, participation, preferred_role, consent_at`;
+const EXTENDED_PROFILE_COLUMNS = `${BASE_PROFILE_COLUMNS}, participation, preferred_role, consent_at, grade`;
 
 let supabasePromise = null;
 

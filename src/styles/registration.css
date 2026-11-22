@@ -820,6 +820,10 @@
 .qt-reg-card-input:checked + .qt-reg-card-content .qt-reg-card-head { color: #512d5f; }
 .qt-reg-summary, .qt-reg-checkbox-label, .qt-reg-chip-content { min-height: 44px; align-content: center; }
 .qt-reg-password-toggle { min-width: 44px; min-height: 44px; }
+
+select.qt-reg-select {
+  cursor: pointer;
+}
 .qt-reg-submit-btn, .qt-reg-login-btn { color: var(--graphite); background: var(--orange); border-radius: 6px; box-shadow: none; }
 .qt-reg-submit-btn:hover:not(:disabled), .qt-reg-login-btn:hover { background: #ff8a54; box-shadow: none; }
 .qt-reg-submit-btn:disabled { color: #52534c; background: #dedfd5; opacity: 1; }

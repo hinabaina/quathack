@@ -901,6 +901,12 @@ export default function CabinetPage() {
                 <dt>{t.portal.cabinet.schoolLabel}</dt>
                 <dd>{profile?.school_or_university || '—'}</dd>
               </div>
+              {profile?.grade ? (
+                <div>
+                  <dt>{at.cabinet.gradeLabel || t.portal.cabinet?.gradeLabel || 'Класс'}</dt>
+                  <dd>{profile.grade}</dd>
+                </div>
+              ) : null}
               <div>
                 <dt>{t.portal.cabinet.phoneLabel}</dt>
                 <dd>{profile?.phone || '—'}</dd>

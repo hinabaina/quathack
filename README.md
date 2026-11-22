@@ -56,7 +56,7 @@ Configure `PORT` (default `4173`) and `HOST` (defaults to `0.0.0.0` in productio
 Registration directly creates a Supabase Auth user account (email + password) via the landing form (`supabase.auth.signUp`).
 Server-side validation rules are strictly enforced inside the database via migration `supabase/migrations/20261122_registration_v2.sql` (and `supabase/schema.sql`):
 - **Registration Window:** Window bounds are defined in the `public.registration_settings` table (`opens_at`: 2026-11-23 00:00:00+05:00, `closes_at`: 2026-12-03 23:59:59+05:00). A `before insert` trigger on `public.profiles` checks the current timestamp and raises `registration_closed` if outside the window.
-- **Age Restriction:** Participant must be aged 13–21 on `2026-12-01` (trigger raises `age_out_of_range`).
+- **Eligibility & Grades:** Participants are school students in grades 7–12. Grade is required (7–12). Birth date is kept as a sanity check (ages 8–25).
 - **Phone Format:** Must match Kazakhstan phone format `^\+7\d{10}$` (trigger raises `invalid_phone`).
 - **Consent:** Mandatory personal data processing consent timestamp `consent_at` (trigger raises `consent_required`).
 - **No Parental Consent:** Parental consent is not required for anyone.
