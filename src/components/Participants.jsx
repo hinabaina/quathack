@@ -1,8 +1,10 @@
 import { CheckSquare, Users, Zap } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useReveal } from '../hooks/useReveal';
 
 export default function Participants() {
   const { t } = useLanguage();
+  const [layoutRef, layoutRevealed] = useReveal();
 
   return (
     <section id="participants" className="qt-section" aria-labelledby="participants-title">
@@ -13,12 +15,16 @@ export default function Participants() {
           <p className="qt-lead">{t.participants.subtitle}</p>
         </div>
 
-        <div className="qt-participants-layout">
+        <div
+          ref={layoutRef}
+          className={`qt-participants-layout qt-reveal ${layoutRevealed ? 'is-revealed' : ''}`}
+        >
           <ol className="qt-steps-grid">
             {t.participants.steps.map((text, idx) => (
               <li
                 className="qt-step-card"
                 key={text}
+                style={{ '--reveal-delay': `${idx * 45}ms` }}
               >
                 <span className="qt-step-num">{String(idx + 1).padStart(2, '0')}</span>
                 <p>{text}</p>
@@ -27,7 +33,7 @@ export default function Participants() {
           </ol>
 
           <div className="qt-participants-side">
-            <div className="qt-elevated-card">
+            <div className="qt-elevated-card qt-brick-card">
               <div className="qt-card-head-row">
                 <CheckSquare size={18} className="qt-accent-icon" aria-hidden="true" />
                 <h3 className="qt-card-title">{t.participants.checklistTitle}</h3>
@@ -47,7 +53,7 @@ export default function Participants() {
               </ol>
             </div>
 
-            <div className="qt-elevated-card qt-roles-card">
+            <div className="qt-elevated-card qt-roles-card qt-brick-card">
               <div className="qt-card-head-row">
                 <Users size={18} className="qt-accent-icon" aria-hidden="true" />
                 <h3 className="qt-card-title">{t.participants.rolesTitle}</h3>

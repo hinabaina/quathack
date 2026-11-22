@@ -1,10 +1,16 @@
 import { useLanguage } from '../context/LanguageContext';
+import { useReveal } from '../hooks/useReveal';
 
-function CaseCard({ data, labels, variant, image }) {
+function CaseCard({ data, labels, variant, image, idx }) {
   return (
-    <article className={`qt-elevated-card qt-case-card ${variant}`}>
+    <article
+      className={`qt-elevated-card qt-case-card qt-brick-card ${variant}`}
+      style={{ '--reveal-delay': `${idx * 90}ms` }}
+    >
       {image && (
-        <img className="qt-case-photo" src={image} alt="" loading="lazy" decoding="async" width="960" height="480" />
+        <div className="qt-case-media">
+          <img className="qt-case-photo" src={image} alt="" loading="lazy" decoding="async" width="960" height="480" />
+        </div>
       )}
       <div className="qt-case-head">
         <div className="qt-card-tag">{data.tag}</div>
@@ -41,6 +47,7 @@ function CaseCard({ data, labels, variant, image }) {
 
 export default function Cases() {
   const { t } = useLanguage();
+  const [gridRef, gridRevealed] = useReveal();
 
   return (
     <section id="cases" className="qt-section qt-section-tinted" aria-labelledby="cases-title">
@@ -51,17 +58,22 @@ export default function Cases() {
           <p className="qt-lead">{t.cases.subtitle}</p>
         </div>
 
-        <div className="qt-two-col">
+        <div
+          ref={gridRef}
+          className={`qt-two-col qt-reveal ${gridRevealed ? 'is-revealed' : ''}`}
+        >
           <CaseCard
             data={t.cases.case1}
             labels={t.cases.labels}
             image="/quatathon-crop-fields.webp"
             variant="qt-case-card-primary"
+            idx={0}
           />
           <CaseCard
             data={t.cases.case2}
             labels={t.cases.labels}
             variant="qt-case-card-secondary"
+            idx={1}
           />
         </div>
       </div>

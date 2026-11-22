@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, Phone, Plus, RefreshCw, RotateCcw, Trash2, Users } from 'lucide-react';
+import { AlertCircle, Phone, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { authText } from '../i18n/auth';
+import BrickBuddy from '../components/BrickBuddy';
 import '../styles/portal.css';
 
 export default function LobbyPage() {
@@ -432,7 +433,7 @@ export default function LobbyPage() {
           </div>
         ) : filteredPosts.length === 0 ? (
           <div className="qt-empty-state">
-            <Users size={30} aria-hidden="true" />
+            <BrickBuddy pose="laptop" size={108} className="qt-empty-buddy" />
             {hasActiveFilters && posts.length > 0 ? (
               <>
                 <p>{at.lobby.emptyFiltered}</p>

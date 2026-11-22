@@ -19,6 +19,7 @@ function getStageStatus(bounds, nowMs) {
 export default function Schedule() {
   const { t } = useLanguage();
   const [timelineRef, timelineRevealed] = useReveal();
+  const [venueRef, venueRevealed] = useReveal();
 
   const [nowMs] = useState(() => Date.now());
 
@@ -64,7 +65,10 @@ export default function Schedule() {
           })}
         </ol>
 
-        <div className="qt-venue-card">
+        <div
+          ref={venueRef}
+          className={`qt-venue-card qt-brick-card qt-reveal ${venueRevealed ? 'is-revealed' : ''}`}
+        >
           <div className="qt-venue-photo">
             <img
               src={CAMPUS_IMAGE}

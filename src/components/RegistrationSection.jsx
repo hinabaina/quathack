@@ -33,6 +33,7 @@ import {
 import { isSupabaseConfigured } from '../lib/supabaseConfig';
 import { useLanguage } from '../context/LanguageContext';
 import { registrationText } from '../i18n/registration';
+import BrickBuddy from './BrickBuddy';
 import '../styles/registration.css';
 
 const BIRTH_DATE_BOUNDS = (() => {
@@ -493,6 +494,9 @@ export default function RegistrationSection() {
                 ref={successPanelRef}
               >
                 <div className="qt-reg-success-head">
+                  <div className="qt-reg-success-buddy-wrap" aria-hidden="true">
+                    <BrickBuddy pose="wave" size={96} className="qt-reg-success-buddy" />
+                  </div>
                   <div className="qt-reg-success-icon" aria-hidden="true">
                     <CheckCircle2 size={32} />
                   </div>
@@ -513,6 +517,9 @@ export default function RegistrationSection() {
                 ref={successPanelRef}
               >
                 <div className="qt-reg-success-head">
+                  <div className="qt-reg-success-buddy-wrap" aria-hidden="true">
+                    <BrickBuddy pose="wave" size={96} className="qt-reg-success-buddy" />
+                  </div>
                   <div className="qt-reg-success-icon" aria-hidden="true">
                     <Mail size={30} />
                   </div>
@@ -1040,7 +1047,12 @@ export default function RegistrationSection() {
 
           {/* Right Column: Information Aside */}
           <div className="qt-reg-aside-card">
-            <h3 className="qt-reg-aside-title">{t.aside.title}</h3>
+            <div className="qt-reg-aside-head">
+              <h3 className="qt-reg-aside-title">{t.aside.title}</h3>
+              <div className="qt-reg-aside-buddy-wrap" aria-hidden="true">
+                <BrickBuddy pose="wave" size={80} className="qt-reg-aside-buddy" />
+              </div>
+            </div>
             <ol className="qt-reg-steps">
               <li className="qt-reg-step-item">
                 <span className="qt-reg-step-num" aria-hidden="true">1</span>

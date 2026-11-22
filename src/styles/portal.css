@@ -5,9 +5,9 @@
 .qt-portal-shell {
   min-height: calc(100vh - 200px);
   padding: clamp(24px, 4.5vw, 56px) clamp(16px, 4vw, 48px);
-  background: var(--navy, #050A24);
-  color: var(--ink, #F2F4FF);
-  font-family: var(--font-sans, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  background: var(--navy, #09090D);
+  color: var(--ink, #FAFAFF);
+  font-family: var(--font-sans, "Golos Text", sans-serif);
 }
 
 .qt-portal-shell *,
@@ -36,7 +36,7 @@
 
 /* Visible focus across all interactive portal elements */
 .qt-portal-shell :is(a, button, input, textarea, select):focus-visible {
-  outline: 2px solid var(--gold, #F5C451);
+  outline: 2px solid var(--accent-bright, #C4B5FD);
   outline-offset: 2px;
 }
 
@@ -401,9 +401,10 @@
 }
 
 .qt-portal-shell .qt-alert-warn {
-  background: var(--gold-soft, rgba(245, 196, 81, 0.12));
-  border: 1px solid rgba(217, 119, 6, 0.45);
-  border-left: 4px solid var(--gold, #F5C451);
+  background: var(--accent-soft, #261D42);
+  border: 1px solid var(--line-strong, #675C91);
+  border-left: 4px solid var(--accent-bright, #C4B5FD);
+  color: #EDE9FE;
 }
 
 .qt-portal-shell .qt-alert-warn svg {

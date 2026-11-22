@@ -147,9 +147,9 @@
   gap: 7px;
   padding: 9px 14px;
   border-radius: var(--radius-sm, 10px);
-  border: 1px solid var(--line-strong, rgba(167, 139, 250, 0.36));
-  background: var(--navy-mid, #0B1140);
-  color: var(--gold, #F5C451);
+  border: 1px solid var(--line-strong, #675C91);
+  background: var(--navy-mid, #171523);
+  color: var(--accent-bright, #C4B5FD);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -158,9 +158,9 @@
 }
 
 .qt-admin-btn-csv:hover:not(:disabled) {
-  background: var(--surface-2, #141B57);
-  border-color: var(--gold, #F5C451);
-  color: var(--gold-hover, #FFD166);
+  background: var(--surface-2, #1E1A2D);
+  border-color: var(--accent-bright, #C4B5FD);
+  color: #FFFFFF;
 }
 
 .qt-admin-btn-csv:focus-visible {
@@ -224,9 +224,9 @@
 }
 
 .qt-badge-captain {
-  background: var(--gold-soft, rgba(245, 196, 81, 0.12));
-  color: var(--gold, #F5C451);
-  border-color: rgba(245, 196, 81, 0.3);
+  background: var(--accent-soft, #261D42);
+  color: var(--accent-bright, #C4B5FD);
+  border-color: var(--line-strong, #675C91);
 }
 
 .qt-badge-member {

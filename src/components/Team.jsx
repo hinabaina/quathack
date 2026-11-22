@@ -1,9 +1,11 @@
 import { ArrowRight, Award, Handshake, School, Sprout } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
+import { useReveal } from '../hooks/useReveal';
 
 export default function Team() {
   const { language, t } = useLanguage();
+  const [teamRef, teamRevealed] = useReveal();
 
   const renderPartnerIcon = (index) => {
     if (index === 0) return <Sprout size={24} aria-hidden="true" />;
@@ -19,13 +21,20 @@ export default function Team() {
           <h2 id="team-title" className="qt-h2">{t.team.title}</h2>
         </div>
 
-        <div className="qt-team-stack">
+        <div
+          ref={teamRef}
+          className={`qt-team-stack qt-reveal ${teamRevealed ? 'is-revealed' : ''}`}
+        >
           <div className="qt-team-top">
             <div>
               <h3 className="qt-subheading">{t.team.organizersTitle}</h3>
               <div className="qt-organizers-grid">
-                {CONFIG.CONTACTS.map((person) => (
-                  <article className="qt-organizer-card" key={person.email}>
+                {CONFIG.CONTACTS.map((person, idx) => (
+                  <article
+                    className="qt-organizer-card"
+                    key={person.email}
+                    style={{ '--reveal-delay': `${idx * 65}ms` }}
+                  >
                     <div className="qt-organizer-avatar" aria-hidden="true">
                       {(person.name[language] || person.name.ru).split(' ').map((word) => word[0]).join('')}
                     </div>
@@ -42,7 +51,7 @@ export default function Team() {
               </div>
             </div>
 
-            <article className="qt-jury-card">
+            <article className="qt-jury-card qt-brick-card">
               <div className="qt-partner-icon">
                 <Award size={24} aria-hidden="true" />
               </div>
@@ -70,7 +79,8 @@ export default function Team() {
                     <a
                       key={item.name}
                       href="#contacts"
-                      className="qt-partner-card qt-partner-cta"
+                      className="qt-partner-card qt-partner-cta qt-brick-card"
+                      style={{ '--reveal-delay': `${idx * 75}ms` }}
                     >
                       {cardBody}
                     </a>
@@ -78,7 +88,11 @@ export default function Team() {
                 }
 
                 return (
-                  <article key={item.name} className="qt-partner-card">
+                  <article
+                    key={item.name}
+                    className="qt-partner-card qt-brick-card"
+                    style={{ '--reveal-delay': `${idx * 75}ms` }}
+                  >
                     {cardBody}
                   </article>
                 );

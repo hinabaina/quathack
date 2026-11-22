@@ -1,22 +1,20 @@
 /* ============================================================================
    QUATATHON 2026 — Registration Section Styles (#register)
-   Uses root theme tokens: --navy, --surface, --surface-2, --accent,
-   --accent-bright, --gold, --ink, --muted, --line, --line-strong, --mono
+   Purple / Black / White clean reading surface
    ============================================================================ */
 
 .qt-reg {
   position: relative;
-  background: var(--navy);
+  background: var(--white);
   color: var(--ink);
-  scroll-margin-top: 76px;
+  scroll-margin-top: calc(var(--header-h) + 12px);
 }
 
 .qt-reg-container {
-  max-width: 1120px;
+  max-width: var(--max-w);
   margin: 0 auto;
 }
 
-/* Accessibility: Visually hidden utility (clip pattern) */
 .qt-visually-hidden {
   position: absolute;
   width: 1px;
@@ -29,29 +27,43 @@
   border: 0;
 }
 
-/* Two-column layout: Form left (~60%), Aside right (~40%) */
 .qt-reg-layout {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   gap: clamp(24px, 4vw, 44px);
   align-items: start;
 }
 
 @media (max-width: 900px) {
   .qt-reg-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* Card wrappers */
 .qt-reg-form-card,
 .qt-reg-aside-card,
 .qt-reg-success-card {
-  background: var(--surface);
+  background: var(--white);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 10px;
   padding: clamp(20px, 3.5vw, 36px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.qt-reg-aside-card {
+  background: var(--lilac);
+  border-color: #CFC6F2;
+}
+
+.qt-reg-aside-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.qt-reg-aside-buddy-wrap {
+  flex: none;
 }
 
 /* Status Banner (Upcoming / Closed) */
@@ -60,7 +72,7 @@
   align-items: center;
   gap: 12px;
   padding: 14px 18px;
-  border-radius: 12px;
+  border-radius: 8px;
   font-size: 14.5px;
   line-height: 1.5;
   font-weight: 600;
@@ -68,15 +80,15 @@
 }
 
 .qt-reg-status-upcoming {
-  background: var(--gold-soft);
-  border: 1px solid rgba(245, 196, 81, 0.38);
-  color: var(--gold);
+  background: var(--lilac);
+  border: 1px solid #C4B5FD;
+  color: var(--purple-deep);
 }
 
 .qt-reg-status-closed {
-  background: rgba(239, 68, 68, 0.14);
-  border: 1px solid rgba(248, 113, 113, 0.38);
-  color: #FECACA;
+  color: #7F1D1D;
+  background: #FEE2E2;
+  border: 1px solid #FCA5A5;
 }
 
 .qt-reg-status-banner svg {
@@ -98,7 +110,7 @@
 
 .qt-reg-label {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--ink);
   display: flex;
   align-items: center;
@@ -106,7 +118,7 @@
 }
 
 .qt-req {
-  color: var(--gold);
+  color: var(--purple);
   font-weight: 700;
 }
 
@@ -114,35 +126,33 @@
   width: 100%;
   padding: 12px 14px;
   min-height: 44px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--navy-mid);
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--white);
   color: var(--ink);
-  font-size: 16px; /* 16px prevents iOS zoom */
+  font-size: 16px;
   font-family: inherit;
   box-sizing: border-box;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .qt-reg-input {
-    transition: border-color 200ms ease, background 200ms ease;
-  }
+select.qt-reg-select {
+  cursor: pointer;
 }
 
 .qt-reg-input::placeholder {
-  color: var(--muted);
-  opacity: 0.8;
+  color: #5C5770;
+  opacity: 1;
 }
 
 .qt-reg-input:focus {
-  border-color: var(--accent-bright);
-  background: var(--surface-2);
-  outline: 2px solid var(--accent-bright);
+  border-color: var(--purple);
+  background: var(--surface-tint);
+  outline: 2px solid var(--purple);
   outline-offset: 2px;
 }
 
 .qt-reg-input.is-invalid {
-  border-color: #F87171;
+  border-color: #B91C1C;
 }
 
 .qt-reg-password-wrap {
@@ -157,16 +167,16 @@
 
 .qt-reg-password-toggle {
   position: absolute;
-  right: 4px;
+  right: 2px;
   top: 50%;
   transform: translateY(-50%);
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -174,11 +184,11 @@
 
 .qt-reg-password-toggle:hover {
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--surface-2);
 }
 
 .qt-reg-password-toggle:focus-visible {
-  outline: 2px solid var(--accent-bright);
+  outline: 2px solid var(--purple);
   outline-offset: 2px;
 }
 
@@ -195,7 +205,7 @@
   gap: 6px;
   font-size: 13.5px;
   font-weight: 600;
-  color: #FF9AA8; /* Light red with >7:1 contrast on --surface */
+  color: #991B1B;
   line-height: 1.4;
   margin-top: 3px;
 }
@@ -225,7 +235,7 @@
 
 .qt-reg-legend {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--ink);
   padding: 0;
   margin-bottom: 2px;
@@ -270,44 +280,38 @@
   width: 100%;
   min-height: 44px;
   padding: 13px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--navy-mid);
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--white);
   color: var(--ink);
   text-align: left;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .qt-reg-card-content {
-    transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
-  }
-}
-
 .qt-reg-card:hover .qt-reg-card-content {
-  border-color: var(--line-strong);
-  background: var(--surface-2);
+  border-color: var(--purple);
+  background: var(--surface-tint);
 }
 
 .qt-reg-card-input:focus-visible + .qt-reg-card-content {
-  outline: 2px solid var(--accent-bright);
+  outline: 2px solid var(--purple);
   outline-offset: 2px;
 }
 
 .qt-reg-card-input:checked + .qt-reg-card-content {
-  background: rgba(124, 58, 237, 0.18);
-  border-color: var(--accent-bright);
-  box-shadow: 0 0 0 1px var(--accent-bright);
+  background: var(--lilac);
+  border-color: var(--purple);
+  box-shadow: inset 0 0 0 1px var(--purple);
 }
 
 .qt-reg-card-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--accent-bright);
+  color: var(--purple);
 }
 
 .qt-reg-card-input:checked + .qt-reg-card-content .qt-reg-card-head {
-  color: var(--gold);
+  color: var(--purple-deep);
 }
 
 .qt-reg-card-title {
@@ -329,18 +333,8 @@
   gap: 8px;
 }
 
-.qt-reg-chips-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .qt-reg-chips-roles {
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-}
-
-.qt-reg-chips-vertical {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 .qt-reg-chip {
@@ -367,40 +361,29 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--navy-mid);
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--white);
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
   text-align: center;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .qt-reg-chip-content {
-    transition: background 200ms ease, border-color 200ms ease, color 200ms ease;
-  }
-}
-
 .qt-reg-chip:hover .qt-reg-chip-content {
-  border-color: var(--line-strong);
-  background: var(--surface-2);
+  border-color: var(--purple);
+  background: var(--surface-tint);
 }
 
 .qt-reg-chip-input:focus-visible + .qt-reg-chip-content {
-  outline: 2px solid var(--accent-bright);
+  outline: 2px solid var(--purple);
   outline-offset: 2px;
 }
 
 .qt-reg-chip-input:checked + .qt-reg-chip-content {
-  background: var(--accent);
-  border-color: var(--accent-bright);
+  background: var(--black);
+  border-color: var(--black);
   color: #FFFFFF;
-}
-
-.qt-reg-chips-vertical .qt-reg-chip-content {
-  justify-content: flex-start;
-  text-align: left;
 }
 
 /* Checkbox fields */
@@ -421,12 +404,12 @@
   height: 20px;
   margin-top: 2px;
   flex: none;
-  accent-color: var(--accent);
+  accent-color: var(--purple);
   cursor: pointer;
 }
 
 .qt-reg-checkbox-input:focus-visible {
-  outline: 2px solid var(--accent-bright);
+  outline: 2px solid var(--purple);
   outline-offset: 2px;
 }
 
@@ -440,7 +423,7 @@
   cursor: pointer;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--accent-bright);
+  color: var(--purple);
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -448,18 +431,12 @@
   user-select: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .qt-reg-summary {
-    transition: color 200ms ease;
-  }
-}
-
 .qt-reg-summary:hover {
-  color: var(--gold);
+  color: var(--purple-deep);
 }
 
 .qt-reg-summary:focus-visible {
-  outline: 2px solid var(--accent-bright);
+  outline: 2px solid var(--purple);
   outline-offset: 2px;
 }
 
@@ -467,14 +444,14 @@
   margin-top: 6px;
   padding: 12px 14px;
   border-radius: 8px;
-  background: var(--surface-2);
+  background: var(--surface-tint);
   border: 1px solid var(--line);
   font-size: 13.5px;
   line-height: 1.6;
   color: var(--muted);
 }
 
-/* Form Submit Button with Charge Glow */
+/* Submit Button */
 .qt-reg-submit-btn {
   display: inline-flex;
   align-items: center;
@@ -483,39 +460,44 @@
   width: 100%;
   min-height: 48px;
   padding: 14px 28px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 0;
-  background: var(--gold);
-  color: #050A24;
+  background: var(--purple-bright);
+  color: #FFFFFF;
   font-size: 16px;
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
 }
 
+.qt-reg-submit-btn:hover:not(:disabled),
+.qt-reg-login-btn:hover {
+  background: var(--purple);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .qt-reg-submit-btn {
-    transition: background 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+    transition: transform 200ms cubic-bezier(.22, 1, .36, 1), opacity 180ms ease;
   }
-
   .qt-reg-submit-btn:hover:not(:disabled) {
-    background: #FFD166;
-    transform: translateY(-1px);
-    /* Subtle charge glow */
-    box-shadow: 0 0 16px rgba(245, 196, 81, 0.45), 0 0 28px rgba(124, 58, 237, 0.35);
+    transform: translateY(-2px);
+  }
+  .qt-reg-submit-btn:active:not(:disabled) {
+    transform: translateY(1px);
   }
 }
 
 .qt-reg-submit-btn:focus-visible {
-  outline: 2px solid var(--accent-bright);
+  outline: 2px solid var(--purple);
   outline-offset: 2px;
 }
 
 .qt-reg-submit-btn:disabled {
-  opacity: 0.6;
+  color: #4A465C;
+  background: #E4E1EE;
+  opacity: 1;
   cursor: not-allowed;
   transform: none;
-  box-shadow: none;
 }
 
 .qt-reg-spinner {
@@ -523,32 +505,25 @@
 }
 
 @keyframes qt-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .qt-reg-spinner {
-    animation: none;
-  }
+  .qt-reg-spinner { animation: none; }
 }
 
-/* Form Alert Box */
 .qt-reg-form-alert {
   display: flex;
   align-items: flex-start;
   gap: 12px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   font-size: 14px;
   line-height: 1.55;
-  background: rgba(239, 68, 68, 0.14);
-  border: 1px solid rgba(248, 113, 113, 0.38);
-  color: #FECACA;
+  color: #7F1D1D;
+  background: #FEE2E2;
+  border: 1px solid #FCA5A5;
 }
 
 .qt-reg-form-alert svg {
@@ -556,12 +531,9 @@
   margin-top: 2px;
 }
 
-/* ============================================================================
-   Aside Column (Info & Next steps)
-   ============================================================================ */
-
+/* Aside Column */
 .qt-reg-aside-title {
-  margin: 0 0 20px;
+  margin: 0;
   font-size: 18px;
   font-weight: 800;
   line-height: 1.3;
@@ -593,9 +565,9 @@
 .qt-reg-step-num {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  background: var(--accent-soft);
-  color: var(--accent-bright);
+  border-radius: 7px;
+  background: var(--purple);
+  color: #FFFFFF;
   font-family: var(--mono);
   font-size: 13px;
   font-weight: 700;
@@ -608,7 +580,7 @@
 .qt-reg-aside-privacy {
   margin-top: 28px;
   padding-top: 20px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid #C8BEEB;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -624,7 +596,7 @@
 }
 
 .qt-reg-aside-privacy-head svg {
-  color: var(--accent-bright);
+  color: var(--purple);
 }
 
 .qt-reg-aside-privacy p {
@@ -634,10 +606,7 @@
   color: var(--muted);
 }
 
-/* ============================================================================
-   Success Panel
-   ============================================================================ */
-
+/* Success Panel */
 .qt-reg-success-panel {
   display: flex;
   flex-direction: column;
@@ -653,13 +622,17 @@
   gap: 12px;
 }
 
+.qt-reg-success-buddy-wrap {
+  margin-bottom: 2px;
+}
+
 .qt-reg-success-icon {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: rgba(52, 211, 153, 0.14);
-  border: 1px solid rgba(52, 211, 153, 0.35);
-  color: #34D399;
+  background: var(--lilac);
+  border: 1px solid #C4B5FD;
+  color: var(--purple);
   display: grid;
   place-items: center;
 }
@@ -680,9 +653,9 @@
 }
 
 .qt-reg-confirm-box {
-  background: var(--navy-mid);
-  border: 1px solid var(--line-strong);
-  border-radius: 14px;
+  background: var(--surface-tint);
+  border: 1px solid var(--line);
+  border-radius: 10px;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -701,10 +674,10 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(52, 211, 153, 0.14);
-  border: 1px solid rgba(52, 211, 153, 0.35);
-  color: #6EE7B7;
+  border-radius: 8px;
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #065F46;
   font-size: 13.5px;
   font-weight: 600;
 }
@@ -723,9 +696,9 @@
   flex: 1 1 200px;
   min-height: 44px;
   padding: 10px 18px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid var(--line-strong);
-  background: var(--surface-2);
+  background: var(--white);
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
@@ -734,9 +707,9 @@
 }
 
 .qt-reg-resend-btn:hover:not(:disabled) {
-  background: var(--accent);
-  border-color: var(--accent-bright);
-  color: #FFFFFF;
+  background: var(--lilac);
+  border-color: var(--purple);
+  color: var(--purple-deep);
 }
 
 .qt-reg-resend-btn:disabled {
@@ -752,16 +725,12 @@
   flex: 1 1 140px;
   min-height: 44px;
   padding: 10px 20px;
-  border-radius: 10px;
-  background: var(--gold);
-  color: #050A24;
+  border-radius: 8px;
+  background: var(--purple-bright);
+  color: #FFFFFF;
   font-size: 14.5px;
   font-weight: 700;
   text-decoration: none;
-}
-
-.qt-reg-login-btn:hover {
-  background: #FFD166;
 }
 
 .qt-reg-reset-btn {
@@ -772,7 +741,7 @@
   width: 100%;
   min-height: 48px;
   padding: 12px 24px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--ink);
@@ -781,54 +750,22 @@
   cursor: pointer;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .qt-reg-reset-btn {
-    transition: background 200ms ease, border-color 200ms ease, color 200ms ease;
-  }
-
-  .qt-reg-reset-btn:hover {
-    background: var(--surface-2);
-    border-color: var(--accent-bright);
-    color: var(--accent-bright);
-  }
+.qt-reg-reset-btn:hover {
+  background: var(--surface-tint);
+  border-color: var(--purple);
+  color: var(--purple);
 }
 
 .qt-reg-reset-btn:focus-visible {
-  outline: 2px solid var(--accent-bright);
+  outline: 2px solid var(--purple);
   outline-offset: 2px;
 }
 
-/* Registration uses the same paper and graphite surfaces as the event guide. */
-#register { scroll-margin-top: 0; }
-.qt-reg-container { max-width: var(--max-w); }
-.qt-reg .qt-inline-link { min-width: 44px; }
-.qt-reg-layout { grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); }
-.qt-reg-form-card, .qt-reg-aside-card, .qt-reg-success-card {
-  border-radius: 8px;
-  box-shadow: none;
+.qt-reg .qt-inline-link {
+  min-width: 44px;
+  color: var(--purple);
 }
-.qt-reg-aside-card { background: #eae6ed; }
-.qt-reg-input, .qt-reg-card-content, .qt-reg-chip-content { border-color: var(--line-strong); border-radius: 5px; }
-.qt-reg-input::placeholder { color: #616358; opacity: 1; }
-.qt-reg-status-banner, .qt-reg-confirm-box { border-radius: 6px; }
-.qt-reg-status-upcoming { background: #ffe5ce; color: #672b0a; border-color: #d7a380; }
-.qt-reg-status-closed, .qt-reg-form-alert { color: #7a2629; background: #ffebea; border-color: #d59d9d; }
-.qt-reg-error { color: #942a30; }
-.qt-reg-input.is-invalid { border-color: #a8373e; }
-.qt-reg-card-input:checked + .qt-reg-card-content { background: #eae0f1; border-color: #695478; box-shadow: inset 0 0 0 1px #695478; }
-.qt-reg-chip-input:checked + .qt-reg-chip-content { background: var(--graphite); border-color: var(--graphite); }
-.qt-reg-card-input:checked + .qt-reg-card-content .qt-reg-card-head { color: #512d5f; }
-.qt-reg-summary, .qt-reg-checkbox-label, .qt-reg-chip-content { min-height: 44px; align-content: center; }
-.qt-reg-password-toggle { min-width: 44px; min-height: 44px; }
 
-select.qt-reg-select {
-  cursor: pointer;
+.qt-reg :is(button, input, summary, a) {
+  transition-property: transform, opacity;
 }
-.qt-reg-submit-btn, .qt-reg-login-btn { color: var(--graphite); background: var(--orange); border-radius: 6px; box-shadow: none; }
-.qt-reg-submit-btn:hover:not(:disabled), .qt-reg-login-btn:hover { background: #ff8a54; box-shadow: none; }
-.qt-reg-submit-btn:disabled { color: #52534c; background: #dedfd5; opacity: 1; }
-.qt-reg-success-icon, .qt-reg-resend-ok { color: #275637; background: #e3eddc; }
-.qt-reg-step-num { background: #d8cee0; color: #4d3757; }
-.qt-reg :is(button, input, summary, a) { transition-property: transform, opacity; }
-.qt-reg-card-content, .qt-reg-chip-content { transition: none; }
-@media (max-width: 900px) { .qt-reg-layout { grid-template-columns: minmax(0,1fr); } }

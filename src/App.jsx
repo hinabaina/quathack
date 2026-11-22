@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Hero from './components/Hero';
@@ -49,15 +49,38 @@ function ScrollHandler() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (hash) {
       const target = document.querySelector(hash);
       if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
         return;
       }
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname, hash]);
+
+  useEffect(() => {
+    const handleAnchorClick = (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      const link = event.target?.closest?.('a[href^="#"]');
+      if (!link) return;
+      const href = link.getAttribute('href');
+      if (!href || href === '#') return;
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      if (window.location.hash !== href) {
+        window.history.pushState(null, '', href);
+      }
+    };
+    document.addEventListener('click', handleAnchorClick);
+    return () => document.removeEventListener('click', handleAnchorClick);
+  }, []);
 
   return null;
 }
@@ -89,32 +112,59 @@ function SkipLink() {
   );
 }
 
+function AppShell() {
+  const { language } = useLanguage();
+  const { pathname } = useLocation();
+  const prevLangRef = useRef(language);
+  const mainRef = useRef(null);
+
+  useEffect(() => {
+    if (prevLangRef.current === language) return undefined;
+    prevLangRef.current = language;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const el = mainRef.current;
+    if (!el) return undefined;
+    el.classList.remove('is-lang-fading');
+    // Restart single-shot opacity crossfade without unmounting form/section state
+    void el.offsetWidth;
+    el.classList.add('is-lang-fading');
+    const id = window.setTimeout(() => el.classList.remove('is-lang-fading'), 240);
+    return () => window.clearTimeout(id);
+  }, [language]);
+
+  return (
+    <div className="qt-app">
+      <SkipLink />
+      <Header />
+      <main id="main-content" ref={mainRef} tabIndex={-1} className="qt-main-stage">
+        <div key={pathname} className="qt-route-view">
+          <Suspense fallback={<PageFallback />}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/lobby" element={<LobbyPage />} />
+              <Route path="/cabinet" element={<CabinetPage />} />
+              <Route path="/cabinet/submit" element={<SubmitPage />} />
+              <Route path="/admin" element={<AdminPage />} />
+              <Route path="*" element={<HomePage />} />
+            </Routes>
+          </Suspense>
+        </div>
+      </main>
+      <Footer />
+      <ChatBotLauncher />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <LanguageProvider>
       <AuthProvider>
         <BrowserRouter>
           <ScrollHandler />
-          <div className="qt-app">
-            <SkipLink />
-            <Header />
-            <main id="main-content" tabIndex={-1}>
-              <Suspense fallback={<PageFallback />}>
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/login" element={<LoginPage />} />
-                  <Route path="/register" element={<RegisterPage />} />
-                  <Route path="/lobby" element={<LobbyPage />} />
-                  <Route path="/cabinet" element={<CabinetPage />} />
-                  <Route path="/cabinet/submit" element={<SubmitPage />} />
-                  <Route path="/admin" element={<AdminPage />} />
-                  <Route path="*" element={<HomePage />} />
-                </Routes>
-              </Suspense>
-            </main>
-            <Footer />
-            <ChatBotLauncher />
-          </div>
+          <AppShell />
         </BrowserRouter>
       </AuthProvider>
     </LanguageProvider>

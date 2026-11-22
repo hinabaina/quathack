@@ -2,11 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 
 let revealInitialized = false;
 
+function isReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  );
+}
+
 function ensureRevealClass() {
   if (revealInitialized || typeof document === 'undefined') return;
   revealInitialized = true;
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (!reduced && typeof IntersectionObserver !== 'undefined') {
+  if (!isReducedMotion() && typeof IntersectionObserver !== 'undefined') {
     document.documentElement.classList.add('js-reveal');
   }
 }
@@ -16,12 +22,11 @@ function ensureRevealClass() {
  * Content remains visible if IntersectionObserver is unavailable or reduced motion is enabled.
  */
 export function useReveal(options = {}) {
-  const { threshold = 0.08, rootMargin = '0px 0px -40px 0px' } = options;
+  const { threshold = 0.02, rootMargin = '0px 0px -16px 0px' } = options;
   const ref = useRef(null);
   const [isRevealed, setIsRevealed] = useState(() => {
     if (typeof window === 'undefined') return true;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    return Boolean(reduced || typeof IntersectionObserver === 'undefined');
+    return Boolean(isReducedMotion() || typeof IntersectionObserver === 'undefined');
   });
 
   useEffect(() => {
@@ -34,10 +39,16 @@ export function useReveal(options = {}) {
       return undefined;
     }
 
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= window.innerHeight && rect.bottom >= 0) {
+      setIsRevealed(true);
+      return undefined;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
             setIsRevealed(true);
             observer.disconnect();
             break;
@@ -52,4 +63,34 @@ export function useReveal(options = {}) {
   }, [isRevealed, rootMargin, threshold]);
 
   return [ref, isRevealed];
+}
+
+/**
+ * Tracks whether the referenced element is currently in/near the viewport
+ * so offscreen ambient animations can pause cleanly.
+ */
+export function useInViewport(options = {}) {
+  const { threshold = 0.01, rootMargin = '100px 0px 100px 0px' } = options;
+  const ref = useRef(null);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setInView(entry.isIntersecting);
+        }
+      },
+      { threshold, rootMargin },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [rootMargin, threshold]);
+
+  return [ref, inView];
 }

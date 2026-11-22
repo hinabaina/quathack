@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { ChevronDown, Scale } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useReveal } from '../hooks/useReveal';
 
 export default function Criteria() {
   const { t } = useLanguage();
   const [openMap, setOpenMap] = useState({ functionality: true });
+  const [cardsRef, cardsRevealed] = useReveal();
 
   const items = t.criteria.items;
   const allExpanded = items.every((item) => Boolean(openMap[item.id]));
@@ -45,14 +47,18 @@ export default function Criteria() {
           </button>
         </div>
 
-        <div className="qt-criteria-cards">
-          {items.map((item) => {
+        <div
+          ref={cardsRef}
+          className={`qt-criteria-cards qt-reveal ${cardsRevealed ? 'is-revealed' : ''}`}
+        >
+          {items.map((item, idx) => {
             const isOpen = Boolean(openMap[item.id]);
             const panelId = `crit-panel-${item.id}`;
             return (
               <article
                 className={`qt-criterion-card ${isOpen ? 'is-open' : ''}`}
                 key={item.id}
+                style={{ '--reveal-delay': `${idx * 60}ms` }}
               >
                 <div className="qt-criterion-summary">
                   <div className="qt-criterion-top">
@@ -65,7 +71,7 @@ export default function Criteria() {
                   <div className="qt-bar-track" aria-hidden="true">
                     <div
                       className="qt-bar-fill"
-                      style={{ width: `${item.percent}%` }}
+                      style={{ '--bar-scale': item.percent / 100 }}
                     />
                   </div>
                 </div>

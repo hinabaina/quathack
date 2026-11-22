@@ -1,12 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Calendar, MapPin, Timer, Users } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
+import { useInViewport } from '../hooks/useReveal';
 import { BoltMark } from './Brand';
+import BrickBoltHero from './BrickBoltHero';
+import BrickBuddy from './BrickBuddy';
 
 const REG_OPEN_MS = Date.parse(CONFIG.REG_OPEN_ISO);
 const REG_CLOSE_MS = Date.parse(CONFIG.REG_CLOSE_ISO);
 const FINAL_DATE_MS = Date.parse(CONFIG.FINAL_DATE_ISO);
+
+const HERO_SPARKS = [
+  { x: '12%', y: '22%', s: 4, d: '0s', t: '5.4s' },
+  { x: '28%', y: '68%', s: 3, d: '-1.8s', t: '6.2s' },
+  { x: '44%', y: '18%', s: 5, d: '-2.6s', t: '5.8s' },
+  { x: '62%', y: '78%', s: 3, d: '-0.9s', t: '6.6s' },
+  { x: '78%', y: '15%', s: 4, d: '-3.1s', t: '5.2s' },
+  { x: '88%', y: '56%', s: 3, d: '-4.0s', t: '6.4s' },
+  { x: '19%', y: '44%', s: 3, d: '-2.2s', t: '7.0s' },
+  { x: '54%', y: '42%', s: 4, d: '-1.1s', t: '5.6s' },
+  { x: '71%', y: '34%', s: 3, d: '-3.6s', t: '6.1s' },
+  { x: '36%', y: '84%', s: 4, d: '-0.5s', t: '5.9s' },
+];
 
 function splitDuration(ms) {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
@@ -31,10 +47,39 @@ function renderChipIcon(type) {
 export default function Hero() {
   const { t } = useLanguage();
   const [now, setNow] = useState(() => Date.now());
+  const [heroRef, heroInView] = useInViewport();
+  const magRef = useRef(null);
+  const magRafRef = useRef(0);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => () => {
+    if (magRafRef.current) cancelAnimationFrame(magRafRef.current);
+  }, []);
+
+  const handleMagneticMove = useCallback((event) => {
+    if (event.pointerType !== 'mouse') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const el = magRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const dx = ((event.clientX - rect.left) / rect.width - 0.5) * 7;
+    const dy = ((event.clientY - rect.top) / rect.height - 0.5) * 5;
+    if (magRafRef.current) cancelAnimationFrame(magRafRef.current);
+    magRafRef.current = requestAnimationFrame(() => {
+      el.style.setProperty('--mx', `${dx.toFixed(2)}px`);
+      el.style.setProperty('--my', `${dy.toFixed(2)}px`);
+    });
+  }, []);
+
+  const handleMagneticLeave = useCallback(() => {
+    const el = magRef.current;
+    if (!el) return;
+    el.style.setProperty('--mx', '0px');
+    el.style.setProperty('--my', '0px');
   }, []);
 
   let countdownTarget = null;
@@ -54,7 +99,32 @@ export default function Hero() {
   const cd = countdownTarget ? splitDuration(countdownTarget - now) : null;
 
   return (
-    <section id="top" className="qt-hero" aria-labelledby="hero-title">
+    <section
+      id="top"
+      ref={heroRef}
+      className={`qt-hero ${heroInView ? '' : 'is-offscreen'}`}
+      aria-labelledby="hero-title"
+    >
+      <div className="qt-hero-bg" aria-hidden="true">
+        <div className="qt-hero-grid" />
+        <div className="qt-hero-scanline" />
+        <div className="qt-hero-sparks">
+          {HERO_SPARKS.map((spark, idx) => (
+            <span
+              key={idx}
+              className="qt-hero-spark"
+              style={{
+                '--sx': spark.x,
+                '--sy': spark.y,
+                '--ss': `${spark.s}px`,
+                '--sd': spark.d,
+                '--st': spark.t,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
       <div className="qt-container">
         <div className="qt-hero-layout">
           <div className="qt-hero-copy">
@@ -65,7 +135,13 @@ export default function Hero() {
             </h1>
             <p className="qt-hero-lead">{t.hero.lead}</p>
             <div className="qt-hero-actions">
-              <a href="#register" className="qt-regbtn">
+              <a
+                ref={magRef}
+                href="#register"
+                className="qt-regbtn qt-magnetic"
+                onPointerMove={handleMagneticMove}
+                onPointerLeave={handleMagneticLeave}
+              >
                 <span>{t.hero.registerBtn}</span>
                 <ArrowUpRight size={19} aria-hidden="true" />
               </a>
@@ -75,17 +151,17 @@ export default function Hero() {
               </a>
             </div>
           </div>
+
           <figure className="qt-bolt-figure">
             <div className="qt-bolt-photo">
-              <img
-                src="/quatathon-brick-bolt.webp"
-                srcSet="/quatathon-brick-bolt-520.webp 520w, /quatathon-brick-bolt.webp 960w"
-                sizes="(max-width: 739px) calc(100vw - 36px), (max-width: 1440px) 43vw, 580px"
-                alt="" width="960" height="960" fetchPriority="high"
-              />
+              <BrickBoltHero paused={!heroInView} />
+              <div className="qt-hero-buddy-wrap" aria-hidden="true">
+                <BrickBuddy pose="bolt" size={112} className="qt-hero-buddy" />
+              </div>
             </div>
             <figcaption><BoltMark /><span>{t.hero.eyebrow}</span></figcaption>
           </figure>
+
           <div className="qt-cd-block">
             <p className="qt-cd-label"><Timer size={19} aria-hidden="true" />{countdownLabel}</p>
             {cd && (
@@ -98,6 +174,7 @@ export default function Hero() {
             )}
           </div>
         </div>
+
         <ul className="qt-hero-facts" aria-label={t.hero.eyebrow}>
           {t.hero.chips.map((chip) => (
             <li key={chip.label}>

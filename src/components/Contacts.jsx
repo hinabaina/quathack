@@ -1,9 +1,11 @@
 import { ArrowUpRight, Mail, MessageCircle, Phone, Send } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
+import { useReveal } from '../hooks/useReveal';
 
 export default function Contacts() {
   const { language, t } = useLanguage();
+  const [gridRef, gridRevealed] = useReveal();
 
   const hasTelegram = Boolean(CONFIG.TELEGRAM_URL);
 
@@ -16,9 +18,16 @@ export default function Contacts() {
           <p className="qt-lead">{t.contacts.subtitle}</p>
         </div>
 
-        <div className="qt-contacts-grid">
-          {CONFIG.CONTACTS.map((person) => (
-            <article className="qt-contact-card" key={person.email}>
+        <div
+          ref={gridRef}
+          className={`qt-contacts-grid qt-reveal ${gridRevealed ? 'is-revealed' : ''}`}
+        >
+          {CONFIG.CONTACTS.map((person, idx) => (
+            <article
+              className="qt-contact-card qt-brick-card"
+              key={person.email}
+              style={{ '--reveal-delay': `${idx * 70}ms` }}
+            >
               <span className="qt-partner-tier">{t.contacts.roleLabel}</span>
               <h3>{person.name[language] || person.name.ru}</h3>
 
@@ -51,7 +60,7 @@ export default function Contacts() {
         </div>
 
         {hasTelegram && (
-          <div className="qt-tg-banner">
+          <div className="qt-tg-banner qt-brick-card">
             <div>
               <h3>{t.contacts.tgTitle}</h3>
               <p>{t.contacts.tgDesc}</p>

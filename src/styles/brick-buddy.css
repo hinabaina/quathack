@@ -1,0 +1,200 @@
+/* Quatathon 2026 Brick Buddy Styles */
+
+.qt-brick-buddy {
+  display: inline-block;
+  line-height: 0;
+  vertical-align: middle;
+  user-select: none;
+  cursor: pointer;
+  transform: translateZ(0);
+}
+
+.qt-buddy-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  /* Dual subtle outline + shadow: electric violet rim on dark backgrounds, soft shadow on light */
+  filter: drop-shadow(0 0 1.2px rgba(139, 92, 246, 0.6)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Playful jump on hover */
+.qt-brick-buddy:hover .qt-buddy-character {
+  animation: qt-buddy-jump 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes qt-buddy-jump {
+  0% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-10px) scale(1.02);
+  }
+  60% {
+    transform: translateY(2px) scale(0.99);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Idle breathing bob (2.5 s) */
+.buddy-upper-body {
+  transform-origin: 90px 148px;
+  animation: qt-buddy-breathe 2.5s ease-in-out infinite;
+}
+
+@keyframes qt-buddy-breathe {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+/* Eyes blinking every few seconds */
+.buddy-eyes {
+  transform-origin: 90px 71px;
+  animation: qt-buddy-blink 4.2s infinite;
+}
+
+@keyframes qt-buddy-blink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+
+/* Waving arm motion for pose='wave' */
+.buddy-waving-arm {
+  transform-origin: 122px 105px;
+  animation: qt-buddy-wave 1.6s ease-in-out infinite;
+}
+
+@keyframes qt-buddy-wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-16deg);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+}
+
+.buddy-wave-lines {
+  animation: qt-buddy-wave-spark 1.6s ease-in-out infinite;
+}
+
+@keyframes qt-buddy-wave-spark {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* Pulsing lightning bolt glow for pose='bolt' */
+.buddy-held-bolt {
+  transform-origin: 90px 26px;
+  animation: qt-buddy-bolt-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes qt-buddy-bolt-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 5px rgba(168, 85, 247, 0.85)) drop-shadow(0 0 12px rgba(56, 189, 248, 0.7));
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 12px rgba(192, 132, 252, 1)) drop-shadow(0 0 24px rgba(56, 189, 248, 0.95));
+    transform: translateY(-2px) scale(1.03);
+  }
+}
+
+.buddy-spark {
+  animation: qt-buddy-sparkle 1.2s ease-in-out infinite alternate;
+}
+
+.buddy-spark-2 {
+  animation-delay: 0.4s;
+}
+
+.buddy-spark-3 {
+  animation-delay: 0.8s;
+}
+
+@keyframes qt-buddy-sparkle {
+  0% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+/* Typing hands for pose='laptop' */
+.buddy-hand-left {
+  animation: qt-buddy-type-left 0.28s ease-in-out infinite;
+}
+
+.buddy-hand-right {
+  animation: qt-buddy-type-right 0.28s ease-in-out infinite;
+}
+
+@keyframes qt-buddy-type-left {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes qt-buddy-type-right {
+  0%, 100% {
+    transform: translateY(-3px);
+  }
+  50% {
+    transform: translateY(0);
+  }
+}
+
+.buddy-screen-glow {
+  animation: qt-buddy-screen-pulse 2s ease-in-out infinite;
+}
+
+@keyframes qt-buddy-screen-pulse {
+  0%, 100% {
+    opacity: 0.88;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Pause animations when element is not visible in viewport to conserve CPU */
+.qt-brick-buddy:not(.is-visible) *,
+.qt-brick-buddy.is-paused * {
+  animation-play-state: paused !important;
+}
+
+/* Accessibility: disable all motion when user prefers reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .qt-brick-buddy,
+  .qt-brick-buddy *,
+  .qt-brick-buddy *::before,
+  .qt-brick-buddy *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
