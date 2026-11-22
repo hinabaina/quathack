@@ -1,0 +1,42 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Agent work files and local registration database
+.work/
+data/
+
+# Files in this folder that are not part of the site
+Quatathon_2026_Site_Backup/
+Quatathon_2026_Site_Backup 2/
+*.zip
+12345678.png
+KMG-Digital-logo-transparent.png
+ПланАрт.md
+ArtTech-план-на-3-дня.md

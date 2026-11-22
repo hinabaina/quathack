@@ -1,0 +1,231 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { after, before, describe, it } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
+import { parseEnv } from 'node:util';
+import { toSignUpMetadata } from '../shared/registration.js';
+
+async function localConfig() {
+  let config;
+  try {
+    config = parseEnv(await readFile(new URL('../.work/local-supabase.env', import.meta.url), 'utf8'));
+  } catch (error) {
+    if (error.code === 'ENOENT') return { skip: 'Local Supabase config .work/local-supabase.env is missing' };
+    throw error;
+  }
+
+  const { VITE_SUPABASE_URL: api, VITE_SUPABASE_ANON_KEY: key, MAILPIT_URL: mailpit } = config;
+  assert.equal(api, 'http://127.0.0.1:54321');
+  assert.equal(mailpit, 'http://127.0.0.1:54324');
+  assert.ok(key, 'Set the local anon key in .work/local-supabase.env');
+  try {
+    const health = await fetch(api + '/auth/v1/health', {
+      headers: { apikey: key }, redirect: 'error', signal: AbortSignal.timeout(3000),
+    });
+    if (!health.ok) return { skip: `Local Supabase health check returned HTTP ${health.status}` };
+  } catch {
+    return { skip: 'Local Supabase is unreachable at ' + api };
+  }
+  return { api, key, mailpit };
+}
+
+const { api, key, mailpit, skip } = await localConfig();
+const password = 'LocalTest-' + randomUUID();
+const run = randomUUID();
+const emailFor = (name) => `qt-${run}-${name}@example.kz`;
+
+function sql(query) {
+  return execFileSync('docker', [
+    'exec', '-i', 'supabase_db_qt-supa', 'psql', '-U', 'postgres', '-X', '-v', 'ON_ERROR_STOP=1', '-tAc', query,
+  ], { encoding: 'utf8' }).trim();
+}
+
+function getWindow() {
+  return JSON.parse(sql('select row_to_json(s) from public.registration_settings s where id'));
+}
+
+function metadata() {
+  return toSignUpMetadata({
+    fullName: 'Test Participant', birthDate: '2008-12-01', phone: '+77001234567',
+    school: 'Test School', participation: 'captain', role: 'backend',
+  }, 'en');
+}
+
+async function request(path, { method = 'GET', body, token } = {}) {
+  const response = await fetch(api + path, {
+    method,
+    headers: {
+      apikey: key, ...(token && { Authorization: 'Bearer ' + token }),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(10000),
+  });
+  const text = await response.text();
+  return { status: response.status, data: text ? JSON.parse(text) : null };
+}
+
+function signup(email, data) {
+  return request('/auth/v1/signup', { method: 'POST', body: { email, password, data } });
+}
+
+function login(email) {
+  return request('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
+}
+
+function userCount(email) {
+  return Number(sql(`select count(*) from auth.users where lower(email) = '${email.toLowerCase()}'`));
+}
+
+async function mailJson(path) {
+  const response = await fetch(mailpit + path, { redirect: 'error', signal: AbortSignal.timeout(5000) });
+  assert.equal(response.status, 200);
+  return response.json();
+}
+
+async function confirmEmail(email) {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const { messages } = await mailJson('/api/v1/messages');
+    const message = messages.find(({ To }) => To.some(({ Address }) => Address === email));
+    if (message) {
+      const { HTML, Text } = await mailJson('/api/v1/message/' + encodeURIComponent(message.ID));
+      const urls = `${HTML}\n${Text}`.match(/https?:\/\/[^\s"'<>]+/g) ?? [];
+      const link = urls.map((url) => new URL(url.replaceAll('&amp;', '&')))
+        .find((url) => url.origin === api && url.pathname === '/auth/v1/verify');
+      assert.ok(link, 'Expected a local GoTrue confirmation link in Mailpit');
+      const response = await fetch(link, { redirect: 'manual', signal: AbortSignal.timeout(5000) });
+      assert.ok([302, 303].includes(response.status), `Email confirmation returned ${response.status}`);
+      return;
+    }
+    await delay(250);
+  }
+  assert.fail('No confirmation email received in local Mailpit');
+}
+
+async function assertRejected(email, data, message) {
+  const result = await signup(email, data);
+  assert.equal(result.status, 500);
+  assert.equal(result.data.code, 'P0001');
+  assert.equal(result.data.message, message);
+  assert.equal(userCount(email), 0);
+}
+
+describe('Supabase participant registration', { skip, concurrency: false }, () => {
+  let originalWindow;
+
+  before(() => {
+    originalWindow = getWindow();
+    sql("update public.registration_settings set opens_at = now() - interval '1 day', closes_at = now() + interval '1 day' where id");
+  });
+
+  after(() => {
+    if (originalWindow) {
+      sql(`update public.registration_settings set opens_at = '${originalWindow.opens_at}',
+           closes_at = '${originalWindow.closes_at}' where id`);
+    }
+    sql(`delete from auth.users where email like 'qt-${run}-%@example.kz'`);
+  });
+
+  describe('captain signup', () => {
+    const email = emailFor('captain');
+    const data = metadata();
+    let id, token, unconfirmed;
+
+    before(async () => {
+      const created = await signup(email, data);
+      assert.equal(created.status, 200);
+      assert.ok(created.data.identities.length > 0);
+      id = created.data.id;
+      unconfirmed = await login(email);
+      await confirmEmail(email);
+      const confirmed = await login(email);
+      assert.equal(confirmed.status, 200);
+      assert.equal(confirmed.data.user.id, id);
+      assert.ok(confirmed.data.access_token && confirmed.data.refresh_token);
+      token = confirmed.data.access_token;
+    });
+
+    it('creates the participant profile and grants portal access after email confirmation', async () => {
+      assert.equal(userCount(email), 1);
+      const profile = JSON.parse(sql(`select row_to_json(p) from public.profiles p where id = '${id}'`));
+      assert.equal(profile.full_name, data.full_name);
+      assert.equal(profile.birth_date, data.birth_date);
+      assert.equal(profile.school_or_university, data.school_or_university);
+      assert.equal(profile.participation, 'captain');
+      assert.equal(profile.preferred_role, data.preferred_role);
+      assert.equal(profile.phone, data.phone);
+      assert.equal(Date.parse(profile.consent_at), Date.parse(data.consent_at));
+      assert.equal(profile.role, 'participant');
+      assert.equal(unconfirmed.status, 400);
+      assert.equal(unconfirmed.data.error_code, 'email_not_confirmed');
+      const own = await request('/rest/v1/profiles?id=eq.' + id, { token });
+      assert.equal(own.status, 200);
+      assert.deepEqual(own.data.map((row) => row.id), [id]);
+    });
+
+    // GoTrue reports a duplicate in one of two ways depending on project settings:
+    // 200 with empty identities (email+phone confirmation on) or 422 user_already_exists. The form handles both.
+    it('confirmed email in another case is reported as duplicate and leaves one auth user', async () => {
+      const duplicate = await signup(email.toUpperCase(), data);
+      assert.equal(userCount(email), 1);
+      const obfuscated = duplicate.status === 200 && Array.isArray(duplicate.data.identities) && duplicate.data.identities.length === 0;
+      const explicit = duplicate.status === 422 && duplicate.data.error_code === 'user_already_exists';
+      assert.ok(obfuscated || explicit, `Unexpected duplicate response: HTTP ${duplicate.status} (${duplicate.data.error_code})`);
+    });
+
+    it('a 15-year-old can register without parent fields and their profile is private', async () => {
+      const minor = await signup(emailFor('minor'), { ...metadata(), birth_date: '2011-12-01' });
+      assert.equal(minor.status, 200);
+      assert.equal(sql(`select count(*) from public.profiles where id = '${minor.data.id}'`), '1');
+      assert.equal(sql(`select count(*) from public.parental_consents where profile_id = '${minor.data.id}'`), '0');
+      const other = await request('/rest/v1/profiles?id=eq.' + minor.data.id, { token });
+      assert.equal(other.status, 200);
+      assert.deepEqual(other.data, []);
+    });
+  });
+
+  for (const [name, changes, message] of [
+    ['age-12', { birth_date: '2013-12-02' }, 'age_out_of_range'],
+    ['age-22', { birth_date: '2004-12-01' }, 'age_out_of_range'],
+    ['missing-consent', { consent_at: undefined }, 'consent_required'],
+    ['bad-phone', { phone: '87001234567' }, 'invalid_phone'],
+    ['missing-phone', { phone: undefined }, 'invalid_phone'],
+    ['missing-participation', { participation: undefined }, 'participation_required'],
+    ['missing-role', { preferred_role: undefined }, 'participation_required'],
+  ]) {
+    it(`rejects ${name} and rolls back the auth user`, async () => {
+      await assertRejected(emailFor(name), { ...metadata(), ...changes }, message);
+    });
+  }
+
+  it('rejects signup after closing and rolls back the auth user', async () => {
+    const { closes_at } = getWindow();
+    try {
+      sql("update public.registration_settings set closes_at = now() - interval '1 minute' where id");
+      await assertRejected(emailFor('closed'), metadata(), 'registration_closed');
+    } finally {
+      sql(`update public.registration_settings set closes_at = '${closes_at}' where id`);
+    }
+  });
+
+  it('allows a dashboard-style account without registration metadata or a profile', async () => {
+    const email = emailFor('dashboard');
+    const created = await signup(email);
+    assert.equal(created.status, 200);
+    assert.equal(userCount(email), 1);
+    assert.equal(sql(`select count(*) from public.profiles where id = '${created.data.id}'`), '0');
+  });
+
+  it('publishes the registration window and rejects anonymous changes', async () => {
+    const original = getWindow();
+    const read = await request('/rest/v1/registration_settings');
+    assert.equal(read.status, 200);
+    assert.deepEqual(read.data, [original]);
+    const write = await request('/rest/v1/registration_settings?id=eq.true', {
+      method: 'PATCH', body: { closes_at: '2000-01-01T00:00:00Z' },
+    });
+    assert.ok([401, 403].includes(write.status), `Anonymous update returned ${write.status}`);
+    assert.deepEqual(getWindow(), original);
+  });
+});
