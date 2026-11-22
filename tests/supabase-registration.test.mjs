@@ -130,7 +130,8 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
   describe('captain signup', () => {
     const email = emailFor('captain');
     const data = metadata();
-    let id, token, unconfirmed;
+    const teamId = randomUUID();
+    let id, token, unconfirmed, teamRequest;
 
     before(async () => {
       const created = await signup(email, data);
@@ -144,6 +145,31 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
       assert.equal(confirmed.data.user.id, id);
       assert.ok(confirmed.data.access_token && confirmed.data.refresh_token);
       token = confirmed.data.access_token;
+      teamRequest = {
+        method: 'POST', token, body: { id: teamId, name: 'Grants test', captain_id: id, case_id: 'alur' },
+      };
+
+      // Local Supabase normally grants CRUD automatically. Exercise the migration
+      // from the production baseline, limiting this reset to the portal tables.
+      const migration = await readFile(new URL('../supabase/migrations/20261122_grants.sql', import.meta.url), 'utf8');
+      sql(`revoke select, insert, update, delete on public.profiles, public.teams, public.team_members,
+           public.payments, public.submissions, public.lobby_posts, public.parental_consents,
+           public.registration_settings from anon, authenticated;
+           grant select on public.registration_settings to anon, authenticated`);
+      try {
+        const denied = await request('/rest/v1/teams', teamRequest);
+        assert.equal(denied.status, 403);
+        assert.equal(denied.data.code, '42501');
+        assert.match(denied.data.message, /permission denied for table teams/);
+      } finally {
+        sql(migration);
+      }
+      sql(migration);
+    });
+
+    after(() => {
+      // teams.captain_id restricts deletion of the test captain.
+      sql(`delete from public.teams where id = '${teamId}'`);
     });
 
     it('creates the participant profile and grants portal access after email confirmation', async () => {
@@ -182,6 +208,78 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
       const other = await request('/rest/v1/profiles?id=eq.' + minor.data.id, { token });
       assert.equal(other.status, 200);
       assert.deepEqual(other.data, []);
+    });
+
+    it('restores captain team creation, member roster access and payment registration', async (t) => {
+      const created = await request('/rest/v1/teams', teamRequest);
+      assert.equal(created.status, 201);
+      const team = await request('/rest/v1/teams?select=id,captain_id&id=eq.' + teamId, { token });
+      assert.equal(team.status, 200);
+      assert.deepEqual(team.data, [{ id: teamId, captain_id: id }]);
+      const captain = await request('/rest/v1/profiles?select=role&id=eq.' + id, { token });
+      assert.equal(captain.status, 200);
+      assert.deepEqual(captain.data, [{ role: 'captain' }]);
+
+      await t.test('a second user joins and reads the roster', async () => {
+        const email = emailFor('member');
+        const member = await signup(email, { ...metadata(), participation: 'member' });
+        assert.equal(member.status, 200);
+        await confirmEmail(email);
+        const signedIn = await login(email);
+        assert.equal(signedIn.status, 200);
+        const token = signedIn.data.access_token;
+        const joined = await request('/rest/v1/rpc/join_team_by_id', {
+          method: 'POST', token, body: { p_team_id: teamId, p_role_in_team: 'backend' },
+        });
+        assert.equal(joined.status, 200);
+        assert.equal(joined.data.team_id, teamId);
+        const roster = await request('/rest/v1/rpc/get_team_roster?select=profile_id,role_in_team,is_captain&order=is_captain.desc', {
+          method: 'POST', token, body: { p_team_id: teamId },
+        });
+        assert.equal(roster.status, 200);
+        assert.deepEqual(roster.data, [
+          { profile_id: id, role_in_team: 'pm', is_captain: true },
+          { profile_id: member.data.id, role_in_team: 'backend', is_captain: false },
+        ]);
+        const privateProfile = await request('/rest/v1/profiles?id=eq.' + id, { token });
+        assert.equal(privateProfile.status, 200);
+        assert.deepEqual(privateProfile.data, []);
+      });
+
+      await t.test('the captain records and reads a pending payment', async () => {
+        const payment = { team_id: teamId, kaspi_transaction_id: 'test-' + run };
+        const created = await request('/rest/v1/payments', { method: 'POST', token, body: payment });
+        assert.equal(created.status, 201);
+        const saved = await request('/rest/v1/payments?select=team_id,kaspi_transaction_id,status&team_id=eq.' + teamId, { token });
+        assert.equal(saved.status, 200);
+        assert.deepEqual(saved.data, [{ ...payment, status: 'pending' }]);
+      });
+    });
+
+    it('lets a user publish, list and delete their own lobby post', async () => {
+      const post = { id: randomUUID(), author_id: id, type: 'need_member', case_id: 'alur', text: 'Looking for a teammate' };
+      const created = await request('/rest/v1/lobby_posts', { method: 'POST', token, body: post });
+      assert.equal(created.status, 201);
+      const feed = '/rest/v1/rpc/list_active_lobby_posts?select=id,text&id=eq.' + post.id;
+      const read = await request(feed, { token });
+      assert.equal(read.status, 200);
+      assert.deepEqual(read.data, [{ id: post.id, text: post.text }]);
+      const removed = await request('/rest/v1/lobby_posts?id=eq.' + post.id, { method: 'DELETE', token });
+      assert.equal(removed.status, 204);
+      const afterDelete = await request(feed, { token });
+      assert.equal(afterDelete.status, 200);
+      assert.deepEqual(afterDelete.data, []);
+    });
+
+    it('denies anonymous profile reads and team creation', async () => {
+      const profiles = await request('/rest/v1/profiles');
+      assert.ok([401, 403].includes(profiles.status));
+      assert.equal(profiles.data.code, '42501');
+      const denied = await request('/rest/v1/teams', {
+        method: 'POST', body: { ...teamRequest.body, id: randomUUID() },
+      });
+      assert.ok([401, 403].includes(denied.status));
+      assert.equal(denied.data.code, '42501');
     });
   });
 

@@ -65,7 +65,7 @@ Server-side validation rules are strictly enforced inside the database via migra
 
 ## 6. Supabase Dashboard Checklist (Owner)
 1. **Run Database Migration:**
-   Execute `supabase/migrations/20261122_registration_v2.sql` in the Supabase SQL Editor.
+   Execute `supabase/migrations/20261122_registration_v2.sql`, then `supabase/migrations/20261122_grants.sql` in the Supabase SQL Editor (new Supabase projects do not grant table privileges to `authenticated` automatically; without the second file the cabinet cannot create teams). For a brand-new project run `supabase/schema.sql` instead: it already contains both.
 2. **Authentication → Sign In / Providers → Email:**
    - Either turn **OFF** "Confirm email" (participants can log in immediately after registering), or
    - Keep it **ON** and configure custom SMTP (**Authentication → Emails → SMTP**), because the built-in Supabase mailer sends only to project team members and is limited to a few emails per hour.

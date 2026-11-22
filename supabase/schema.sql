@@ -620,8 +620,6 @@ alter table public.parental_consents enable row level security;
 -- ---- registration_settings ----
 alter table public.registration_settings enable row level security;
 revoke all on public.registration_settings from public, anon, authenticated;
-grant select on public.registration_settings to anon, authenticated;
-grant update (opens_at, closes_at) on public.registration_settings to authenticated;
 
 drop policy if exists "registration_settings_select_all" on public.registration_settings;
 create policy "registration_settings_select_all"
@@ -809,3 +807,20 @@ create policy "parental_consents_update_admin_only"
 -- where id = (
 --   select id from auth.users where email = 'judge@example.com' limit 1
 -- );
+
+-- Table privileges for the portal API. RLS policies decide which rows are accessible.
+revoke select, insert, update, delete on
+  public.profiles, public.teams, public.team_members, public.payments,
+  public.submissions, public.lobby_posts, public.parental_consents, public.registration_settings
+  from anon, authenticated;
+
+grant select, insert, update on
+  public.profiles, public.teams, public.payments, public.submissions, public.parental_consents
+  to authenticated;
+grant select, insert, delete on public.team_members to authenticated;
+grant select, insert, update, delete on public.lobby_posts to authenticated;
+
+grant select on public.registration_settings to anon, authenticated;
+grant update (opens_at, closes_at) on public.registration_settings to authenticated;
+
+notify pgrst, 'reload schema';
