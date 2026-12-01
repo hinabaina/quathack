@@ -5,6 +5,9 @@ export const CONFIG = {
   // set the real channel URL before launch
   TELEGRAM_URL: '',
 
+  // The AI chat service on Render is suspended; set to true to show the chat button again.
+  CHAT_ENABLED: false,
+
   // Контакты организаторов
   CONTACTS: [
     {

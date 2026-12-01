@@ -15,6 +15,7 @@ import Contacts from './components/Contacts';
 import Footer from './components/Footer';
 import LightningDivider from './components/LightningDivider';
 import ChatBotLauncher from './components/ChatBotLauncher';
+import { CONFIG } from './config';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 
@@ -153,7 +154,7 @@ function AppShell() {
         </div>
       </main>
       <Footer />
-      <ChatBotLauncher />
+      {CONFIG.CHAT_ENABLED && <ChatBotLauncher />}
     </div>
   );
 }
