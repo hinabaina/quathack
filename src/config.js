@@ -8,6 +8,16 @@ export const CONFIG = {
   // The AI chat service on Render is suspended; set to true to show the chat button again.
   CHAT_ENABLED: false,
 
+  // Organizing team shown in the Team section (roles are kept in English in every language).
+  ORGANIZERS: [
+    { name: { ru: 'Ислам', kz: 'Ислам', en: 'Islam' }, role: 'Head of Organization' },
+    { name: { ru: 'Чингиз', kz: 'Чингиз', en: 'Chingiz' }, role: 'Head of Product & Tech' },
+    { name: { ru: 'Рус', kz: 'Рус', en: 'Rus' }, role: 'Head of Operations' },
+    { name: { ru: 'Муслима', kz: 'Муслима', en: 'Muslima' }, role: 'Head of Marketing & Media' },
+    { name: { ru: 'Хасен', kz: 'Хасен', en: 'Khasen' }, role: 'Head of Partnerships' },
+    { name: { ru: 'Мирас', kz: 'Мирас', en: 'Miras' }, role: 'Head of Access & Event Production' },
+  ],
+
   // Контакты организаторов
   CONTACTS: [
     {

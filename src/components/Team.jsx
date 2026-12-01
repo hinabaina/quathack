@@ -29,17 +29,17 @@ export default function Team() {
             <div>
               <h3 className="qt-subheading">{t.team.organizersTitle}</h3>
               <div className="qt-organizers-grid">
-                {CONFIG.CONTACTS.map((person, idx) => (
+                {CONFIG.ORGANIZERS.map((person, idx) => (
                   <article
                     className="qt-organizer-card"
-                    key={person.email}
+                    key={person.name.en}
                     style={{ '--reveal-delay': `${idx * 65}ms` }}
                   >
                     <div className="qt-organizer-avatar" aria-hidden="true">
                       {(person.name[language] || person.name.ru).split(' ').map((word) => word[0]).join('')}
                     </div>
                     <div className="qt-organizer-info">
-                      <span className="qt-partner-tier">{t.team.organizerRole}</span>
+                      <span className="qt-partner-tier">{person.role}</span>
                       <h4>{person.name[language] || person.name.ru}</h4>
                       <a href="#contacts" className="qt-inline-link">
                         <span>{t.team.contactLink}</span>
