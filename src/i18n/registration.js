@@ -2,7 +2,7 @@ export const registrationText = {
   ru: {
     eyebrow: 'Регистрация',
     title: 'Регистрация на QUATATHON 2027',
-    subtitle: 'Приём заявок до 25 декабря 2026, 23:59 (UTC+5). До 18 декабря включительно — бесплатно.',
+    subtitle: 'Для школьников 7–12 классов. Приём заявок до 25 декабря 2026, 23:59 (UTC+5). До 18 декабря включительно — бесплатно.',
     required: '(обязательно)',
     optional: 'необязательно',
     already: {
@@ -48,17 +48,8 @@ export const registrationText = {
         hint: 'Казахстанский номер, например +7 700 123 45 67',
       },
       school: {
-        label: 'Учебное заведение',
-        placeholder: 'Школа, колледж или вуз',
-      },
-      educationLevel: {
-        label: 'Где вы учитесь',
-        options: { school: 'Школа', college: 'Колледж', university: 'Вуз' },
-      },
-      course: {
-        label: 'Курс',
-        placeholder: 'Выберите курс',
-        options: { 1: '1 курс', 2: '2 курс', 3: '3 курс', 4: '4 курс' },
+        label: 'Школа',
+        placeholder: 'Название школы',
       },
       grade: {
         label: 'Класс',
@@ -131,7 +122,7 @@ export const registrationText = {
       supabaseMissing: 'Регистрация временно недоступна: сервис авторизации не настроен.',
       networkError: 'Не удалось связаться с сервером. Проверьте соединение и попробуйте снова.',
       rateLimited: 'Слишком много попыток, попробуйте через минуту',
-      dbValidationFailed: 'Регистрация не прошла проверку: участвовать могут те, кому 13–18 лет на 26 декабря 2026; проверьте дату рождения, класс или курс и сроки регистрации',
+      dbValidationFailed: 'Проверьте дату рождения, класс (7–12), согласие и сроки регистрации',
       genericError: 'Не удалось завершить регистрацию. Пожалуйста, попробуйте позже.',
     },
     errors: {
@@ -159,28 +150,22 @@ export const registrationText = {
         required: 'Введите номер телефона',
         invalid: 'Введите казахстанский номер в формате +7 7XX XXX XX XX',
       },
-      course: {
-        required: 'Выберите курс',
-        invalid: 'Выберите курс от 1 до 4',
-      },
-      educationLevel: {
-        invalid: 'Выберите школу, колледж или вуз',
-      },
       school: {
-        required: 'Укажите учебное заведение',
+        required: 'Укажите школу',
         too_short: 'Название слишком короткое (минимум 2 символа)',
         too_long: 'Название слишком длинное (максимум 120 символов)',
-        invalid: 'Укажите корректное название учебного заведения',
+        invalid: 'Укажите корректное название школы',
       },
       grade: {
         required: 'Выберите класс',
+        education_not_allowed: 'Участвовать могут только школьники 7–12 классов',
         invalid: 'Выберите класс от 7 до 12',
       },
       birthDate: {
         required: 'Укажите дату рождения',
         invalid: 'Введите корректную дату рождения',
-        too_young: 'Участвовать можно с 13 лет (возраст на 26 декабря 2026)',
-        too_old: 'Участвовать можно до 18 лет включительно (возраст на 26 декабря 2026)',
+        too_young: 'Проверьте дату рождения. Возможно, вы ошиблись в годе',
+        too_old: 'Проверьте дату рождения. Возможно, вы ошиблись в годе',
       },
       participation: {
         required: 'Выберите формат участия',
@@ -199,7 +184,7 @@ export const registrationText = {
   kz: {
     eyebrow: 'Тіркелу',
     title: 'QUATATHON 2027-ге тіркелу',
-    subtitle: 'Өтінімдер 2026 жылғы 25 желтоқсан, 23:59-ға дейін қабылданады (UTC+5). 18 желтоқсанды қоса алғанда — тегін.',
+    subtitle: '7–12-сынып оқушыларына арналған. Өтінімдер 2026 жылғы 25 желтоқсан, 23:59-ға дейін қабылданады (UTC+5). 18 желтоқсанды қоса алғанда — тегін.',
     required: '(міндетті)',
     optional: 'міндетті емес',
     already: {
@@ -244,17 +229,8 @@ export const registrationText = {
         placeholder: '+7 7__ ___ __ __',
         hint: 'Қазақстандық нөмір, мысалы +7 700 123 45 67',
       },
-      educationLevel: {
-        label: 'Қайда оқисыз',
-        options: { school: 'Мектеп', college: 'Колледж', university: 'ЖОО' },
-      },
-      course: {
-        label: 'Курс',
-        placeholder: 'Курсты таңдаңыз',
-        options: { 1: '1-курс', 2: '2-курс', 3: '3-курс', 4: '4-курс' },
-      },
       school: {
-        label: 'Оқу орны',
+        label: 'Мектеп',
         placeholder: 'Ақтөбе қ. ЖМБ НЗМ',
       },
       grade: {
@@ -328,7 +304,7 @@ export const registrationText = {
       supabaseMissing: 'Тіркелу уақытша қолжетімсіз: авторизация қызметі бапталмаған.',
       networkError: 'Сервермен байланысу мүмкін болмады. Байланысты тексеріп, қайталап көріңіз.',
       rateLimited: 'Тым көп әрекет, бір минуттан кейін қайталап көріңіз',
-      dbValidationFailed: 'Тіркелу тексерістен өтпеді: 2026 жылғы 26 желтоқсанда 13–18 жастағылар қатыса алады; туған күніңізді, сыныбыңызды немесе курсыңызды және тіркелу мерзімін тексеріңіз',
+      dbValidationFailed: 'Туған күніңізді, сыныбыңызды (7–12), келісіміңізді және тіркелу мерзімін тексеріңіз',
       genericError: 'Тіркелуді аяқтау мүмкін болмады. Кейінірек қайталап көріңіз.',
     },
     errors: {
@@ -356,28 +332,22 @@ export const registrationText = {
         required: 'Телефон нөмірін енгізіңіз',
         invalid: 'Қазақстандық нөмірді +7 7XX XXX XX XX форматында енгізіңіз',
       },
-      course: {
-        required: 'Курсты таңдаңыз',
-        invalid: '1-ден 4-ке дейінгі курсты таңдаңыз',
-      },
-      educationLevel: {
-        invalid: 'Мектепті, колледжді немесе ЖОО-ны таңдаңыз',
-      },
       school: {
-        required: 'Оқу орнын көрсетіңіз',
+        required: 'Мектебіңізді көрсетіңіз',
         too_short: 'Атау тым қысқа (кемінде 2 таңба)',
         too_long: 'Атау тым ұзын (ең көбі 120 таңба)',
-        invalid: 'Оқу орнының дұрыс атауын енгізіңіз',
+        invalid: 'Мектептің дұрыс атауын енгізіңіз',
       },
       grade: {
         required: 'Сыныпты таңдаңыз',
+        education_not_allowed: 'Тек 7–12-сынып оқушылары қатыса алады',
         invalid: '7 мен 12 аралығындағы сыныпты таңдаңыз',
       },
       birthDate: {
         required: 'Туған күніңізді көрсетіңіз',
         invalid: 'Дұрыс туған күнді енгізіңіз',
-        too_young: '13 жастан бастап қатысуға болады (2026 жылғы 26 желтоқсандағы жас)',
-        too_old: '18 жасқа дейін қоса алғанда қатысуға болады (2026 жылғы 26 желтоқсандағы жас)',
+        too_young: 'Туған күніңізді тексеріңіз. Жылды қате енгізген болуыңыз мүмкін',
+        too_old: 'Туған күніңізді тексеріңіз. Жылды қате енгізген болуыңыз мүмкін',
       },
       participation: {
         required: 'Қатысу форматын таңдаңыз',
@@ -396,7 +366,7 @@ export const registrationText = {
   en: {
     eyebrow: 'Registration',
     title: 'Registration for QUATATHON 2027',
-    subtitle: 'Applications until 25 December 2026, 23:59 (UTC+5). Free through 18 December.',
+    subtitle: 'For school students in grades 7–12. Applications until 25 December 2026, 23:59 (UTC+5). Free through 18 December.',
     required: '(required)',
     optional: 'optional',
     already: {
@@ -441,17 +411,8 @@ export const registrationText = {
         placeholder: '+7 7__ ___ __ __',
         hint: 'Kazakhstan number, e.g. +7 700 123 45 67',
       },
-      educationLevel: {
-        label: 'Where you study',
-        options: { school: 'School', college: 'College', university: 'University' },
-      },
-      course: {
-        label: 'Year of study',
-        placeholder: 'Select year',
-        options: { 1: 'Year 1', 2: 'Year 2', 3: 'Year 3', 4: 'Year 4' },
-      },
       school: {
-        label: 'School, college or university',
+        label: 'School',
         placeholder: 'NIS Aktobe',
       },
       grade: {
@@ -525,7 +486,7 @@ export const registrationText = {
       supabaseMissing: 'Registration is temporarily unavailable: authentication service is not configured.',
       networkError: 'Could not reach the server. Check your connection and try again.',
       rateLimited: 'Too many attempts, please try again in a minute',
-      dbValidationFailed: 'Registration check failed: participants must be 13–18 years old on 26 December 2026; check your date of birth, grade or year of study, and the registration dates',
+      dbValidationFailed: 'Check your date of birth, grade (7–12), consent and registration dates',
       genericError: 'Could not complete registration. Please try again later.',
     },
     errors: {
@@ -553,28 +514,22 @@ export const registrationText = {
         required: 'Enter your phone number',
         invalid: 'Enter a Kazakhstan phone number like +7 7XX XXX XX XX',
       },
-      course: {
-        required: 'Select your year of study',
-        invalid: 'Select a year from 1 to 4',
-      },
-      educationLevel: {
-        invalid: 'Select school, college or university',
-      },
       school: {
-        required: 'Enter your school, college or university',
+        required: 'Enter your school',
         too_short: 'Name is too short (min 2 characters)',
         too_long: 'Name is too long (max 120 characters)',
         invalid: 'Enter a valid name',
       },
       grade: {
         required: 'Select your grade',
+        education_not_allowed: 'Only school students in grades 7–12 can take part',
         invalid: 'Select a grade from 7 to 12',
       },
       birthDate: {
         required: 'Enter your date of birth',
         invalid: 'Enter a valid date of birth',
-        too_young: 'Participants must be at least 13 (age on 26 December 2026)',
-        too_old: 'Participants must be 18 or younger (age on 26 December 2026)',
+        too_young: 'Check your date of birth. You may have mistyped the year',
+        too_old: 'Check your date of birth. You may have mistyped the year',
       },
       participation: {
         required: 'Select participation format',

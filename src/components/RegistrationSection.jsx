@@ -23,15 +23,11 @@ import {
   normalizePhone,
   LIMITS,
   GRADES,
-  COURSES,
-  EDUCATION_LEVELS,
   ROLES,
   PARTICIPATION,
   REGISTRATION_OPENS_AT,
   REGISTRATION_CLOSES_AT,
-  AGE_REFERENCE_DATE,
-  MIN_AGE,
-  MAX_AGE,
+  BIRTH_DATE_BOUNDS,
 } from '../../shared/registration.js';
 import { isSupabaseConfigured } from '../lib/supabaseConfig';
 import { useLanguage } from '../context/LanguageContext';
@@ -40,26 +36,13 @@ import { registrationText } from '../i18n/registration';
 import BrickBuddy from './BrickBuddy';
 import '../styles/registration.css';
 
-const BIRTH_DATE_BOUNDS = (() => {
-  const [refYear, refMonth, refDay] = AGE_REFERENCE_DATE.split('-').map(Number);
-  const minYear = refYear - MAX_AGE - 1;
-  const maxYear = refYear - MIN_AGE;
-  const pad = (n) => String(n).padStart(2, '0');
-  const max = `${maxYear}-${pad(refMonth)}-${pad(refDay)}`;
-  const minD = new Date(Date.UTC(minYear, refMonth - 1, refDay + 1));
-  const min = minD.toISOString().slice(0, 10);
-  return { min, max };
-})();
-
 const INITIAL_FORM = {
   fullName: '',
   email: '',
   password: '',
   phone: '',
   school: '',
-  educationLevel: 'school',
   grade: '',
-  course: '',
   birthDate: '',
   participation: '',
   role: '',
@@ -105,14 +88,20 @@ function classifySignUpError(err) {
     return { fieldErrors: { password: 'weak_password' } };
   }
 
+  if (code === 'invalid_birth_date' || msg.includes('invalid_birth_date')) {
+    return { fieldErrors: { birthDate: 'invalid' } };
+  }
+  if (code === 'education_not_allowed' || msg.includes('education_not_allowed')) {
+    return { fieldErrors: { grade: 'education_not_allowed' } };
+  }
+  if (code === 'grade_required' || msg.includes('grade_required')) {
+    return { fieldErrors: { grade: 'required' } };
+  }
+
   if (
     msg.includes('database error saving new user') ||
     msg.includes('registration_closed') ||
-    msg.includes('age_out_of_range') ||
-    msg.includes('consent_required') ||
-    msg.includes('grade_required') ||
-    msg.includes('course_required') ||
-    msg.includes('invalid_birth_date')
+    msg.includes('consent_required')
   ) {
     return { alertKey: 'dbValidationFailed' };
   }
@@ -166,7 +155,6 @@ export default function RegistrationSection() {
   const phoneRef = useRef(null);
   const schoolRef = useRef(null);
   const gradeRef = useRef(null);
-  const courseRef = useRef(null);
   const birthDateRef = useRef(null);
   const participationRef = useRef(null);
   const roleRef = useRef(null);
@@ -285,17 +273,6 @@ export default function RegistrationSection() {
     const nextForm = { ...form, [name]: val };
     setForm(nextForm);
 
-    if (name === 'educationLevel') {
-      setErrorCodes((prev) => {
-        const updated = { ...prev };
-        delete updated.grade;
-        delete updated.course;
-        return updated;
-      });
-      setTouched((prev) => ({ ...prev, grade: false, course: false }));
-      return;
-    }
-
     if (touched[name]) {
       const validation = validateRegistration(nextForm);
       const code = validation.errors[name];
@@ -325,7 +302,6 @@ export default function RegistrationSection() {
       { name: 'phone', ref: phoneRef },
       { name: 'school', ref: schoolRef },
       { name: 'grade', ref: gradeRef },
-      { name: 'course', ref: courseRef },
       { name: 'birthDate', ref: birthDateRef },
       { name: 'participation', ref: participationRef },
       { name: 'role', ref: roleRef },
@@ -359,7 +335,6 @@ export default function RegistrationSection() {
       phone: true,
       school: true,
       grade: true,
-      course: true,
       birthDate: true,
       participation: true,
       role: true,
@@ -517,8 +492,6 @@ export default function RegistrationSection() {
   const phoneErrorText = getTranslatedError('phone', errorCodes.phone);
   const schoolErrorText = getTranslatedError('school', errorCodes.school);
   const gradeErrorText = getTranslatedError('grade', errorCodes.grade);
-  const courseErrorText = getTranslatedError('course', errorCodes.course);
-  const isSchool = form.educationLevel === 'school';
   const birthDateErrorText = getTranslatedError('birthDate', errorCodes.birthDate);
   const participationErrorText = getTranslatedError('participation', errorCodes.participation);
   const roleErrorText = getTranslatedError('role', errorCodes.role);
@@ -883,93 +856,38 @@ export default function RegistrationSection() {
                     )}
                   </div>
 
-                  {/* Education level */}
+                  {/* 5b. School grade */}
                   <div className="qt-reg-field">
-                    <label htmlFor="reg-education" className="qt-reg-label">
-                      <span>{t.fields.educationLevel.label}</span>
+                    <label htmlFor="reg-grade" className="qt-reg-label">
+                      <span>{t.fields.grade.label}</span>
                       <span className="qt-req" aria-hidden="true">*</span>
                     </label>
                     <select
-                      id="reg-education"
-                      name="educationLevel"
-                      value={form.educationLevel}
+                      id="reg-grade"
+                      ref={gradeRef}
+                      name="grade"
+                      value={form.grade}
                       onChange={handleChange}
+                      onBlur={() => handleBlur('grade')}
                       aria-required="true"
-                      className="qt-reg-input qt-reg-select"
+                      aria-invalid={Boolean(gradeErrorText)}
+                      aria-describedby={gradeErrorText ? 'reg-grade-err' : undefined}
+                      className={`qt-reg-input qt-reg-select ${gradeErrorText ? 'is-invalid' : ''}`}
                     >
-                      {EDUCATION_LEVELS.map((level) => (
-                        <option key={level} value={level}>
-                          {t.fields.educationLevel.options[level]}
+                      <option value="">{t.fields.grade.placeholder}</option>
+                      {GRADES.map((g) => (
+                        <option key={g} value={g}>
+                          {t.fields.grade.options[g]}
                         </option>
                       ))}
                     </select>
+                    {gradeErrorText && (
+                      <div id="reg-grade-err" className="qt-reg-error">
+                        <AlertCircle size={14} aria-hidden="true" />
+                        <span>{gradeErrorText}</span>
+                      </div>
+                    )}
                   </div>
-
-                  {isSchool ? (
-                    <div className="qt-reg-field">
-                      <label htmlFor="reg-grade" className="qt-reg-label">
-                        <span>{t.fields.grade.label}</span>
-                        <span className="qt-req" aria-hidden="true">*</span>
-                      </label>
-                      <select
-                        id="reg-grade"
-                        ref={gradeRef}
-                        name="grade"
-                        value={form.grade}
-                        onChange={handleChange}
-                        onBlur={() => handleBlur('grade')}
-                        aria-required="true"
-                        aria-invalid={Boolean(gradeErrorText)}
-                        aria-describedby={gradeErrorText ? 'reg-grade-err' : undefined}
-                        className={`qt-reg-input qt-reg-select ${gradeErrorText ? 'is-invalid' : ''}`}
-                      >
-                        <option value="">{t.fields.grade.placeholder}</option>
-                        {GRADES.map((g) => (
-                          <option key={g} value={g}>
-                            {t.fields.grade.options[g]}
-                          </option>
-                        ))}
-                      </select>
-                      {gradeErrorText && (
-                        <div id="reg-grade-err" className="qt-reg-error">
-                          <AlertCircle size={14} aria-hidden="true" />
-                          <span>{gradeErrorText}</span>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="qt-reg-field">
-                      <label htmlFor="reg-course" className="qt-reg-label">
-                        <span>{t.fields.course.label}</span>
-                        <span className="qt-req" aria-hidden="true">*</span>
-                      </label>
-                      <select
-                        id="reg-course"
-                        ref={courseRef}
-                        name="course"
-                        value={form.course}
-                        onChange={handleChange}
-                        onBlur={() => handleBlur('course')}
-                        aria-required="true"
-                        aria-invalid={Boolean(courseErrorText)}
-                        aria-describedby={courseErrorText ? 'reg-course-err' : undefined}
-                        className={`qt-reg-input qt-reg-select ${courseErrorText ? 'is-invalid' : ''}`}
-                      >
-                        <option value="">{t.fields.course.placeholder}</option>
-                        {COURSES.map((c) => (
-                          <option key={c} value={c}>
-                            {t.fields.course.options[c]}
-                          </option>
-                        ))}
-                      </select>
-                      {courseErrorText && (
-                        <div id="reg-course-err" className="qt-reg-error">
-                          <AlertCircle size={14} aria-hidden="true" />
-                          <span>{courseErrorText}</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
 
                   {/* 6. Date of birth */}
                   <div className="qt-reg-field">

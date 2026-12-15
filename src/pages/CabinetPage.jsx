@@ -31,7 +31,6 @@ import {
 } from '../../shared/registration.js';
 import {
   cancelJoinRequest,
-  getTeamPublic,
   joinTeamByCode,
   leaveTeam,
   listMyRequests,
@@ -42,9 +41,10 @@ import { useAuth } from '../context/AuthContext';
 import { usePortalLanguage } from '../hooks/usePortalLanguage';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { authText } from '../i18n/auth';
-import { communityText, errorText, fill, formatDateTime } from '../i18n/community';
-import { asRow, normalizeRequests, useRegistrationSettings } from './communityHooks';
+import { communityText, educationText, errorText, fill, formatDateTime } from '../i18n/community';
+import { getTeamForViewer, normalizeRequests, useRegistrationSettings } from './communityHooks';
 import { ConfirmButton, JoinCodeBox, LiveStatus, RequestItem } from './communityShared';
+import { CaptainNotice, TeamNameForm } from './TeamNameForm';
 import CompleteProfileCard from './CompleteProfileCard';
 import '../styles/portal.css';
 
@@ -223,7 +223,7 @@ export default function CabinetPage() {
             .eq('team_id', membership.team_id)
             .order('position'),
           // The join code is not readable from the teams table; the RPC returns it to team members only.
-          getTeamPublic(membership.team_id),
+          getTeamForViewer(membership.team_id, user.id),
         ]);
 
         if (!active) return;
@@ -233,8 +233,12 @@ export default function CabinetPage() {
           return;
         }
 
-        setError('');
-        setTeam(teamRes.data ? { ...teamRes.data, join_code: asRow(publicRes.data)?.join_code || null } : null);
+        setError(publicRes.error ? errorText(ct, publicRes.error) : '');
+        setTeam(teamRes.data ? {
+          ...teamRes.data,
+          join_code: publicRes.data?.join_code || null,
+          admin_notice: publicRes.data?.admin_notice || null,
+        } : null);
         setRoster(Array.isArray(rosterRes.data) ? rosterRes.data : []);
         setPayment(payRes.data || null);
         setSubmission(subRes.data || null);
@@ -250,7 +254,7 @@ export default function CabinetPage() {
     return () => {
       active = false;
     };
-  }, [authLoading, user, reloadTick, t.portal.common.networkError]);
+  }, [authLoading, user, reloadTick, ct, t.portal.common.networkError]);
 
   useEffect(() => {
     if (authLoading || !user) return undefined;
@@ -816,6 +820,7 @@ export default function CabinetPage() {
   return (
     <section className="qt-page qt-portal-shell">
       <div className="qt-container">
+        {isCaptain && <CaptainNotice ct={ct} message={team.admin_notice} />}
         <div className="qt-portal-head">
           <div>
             <div className="qt-card-tag">{t.portal.cabinet.kicker}</div>
@@ -1061,6 +1066,15 @@ export default function CabinetPage() {
                     <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </div>
+
+                {isCaptain && (
+                  <TeamNameForm
+                    key={team.id}
+                    ct={ct}
+                    team={team}
+                    onSaved={(row) => setTeam((prev) => prev?.id === row.id ? { ...prev, ...row } : prev)}
+                  />
+                )}
 
                 {team.join_code && (
                   <JoinCodeBox
@@ -1510,12 +1524,12 @@ export default function CabinetPage() {
                 <dt>{t.portal.cabinet.schoolLabel}</dt>
                 <dd>{profile?.school_or_university || '—'}</dd>
               </div>
-              {profile?.grade ? (
+              {educationText(ct, profile) && (
                 <div>
-                  <dt>{at.cabinet.gradeLabel || t.portal.cabinet?.gradeLabel || 'Класс'}</dt>
-                  <dd>{profile.grade}</dd>
+                  <dt>{profile.grade ? at.cabinet.gradeLabel : ct.person.education}</dt>
+                  <dd>{profile.grade || educationText(ct, profile)}</dd>
                 </div>
-              ) : null}
+              )}
               <div>
                 <dt>{t.portal.cabinet.phoneLabel}</dt>
                 <dd>{profile?.phone || '—'}</dd>

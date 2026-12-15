@@ -112,7 +112,7 @@ export default function AdminPage() {
             .order('created_at', { ascending: false }),
           supabase
             .from('teams')
-            .select(`${TEAM_COLUMNS}, source`)
+            .select(`${TEAM_COLUMNS}, source, admin_notice`)
             .order('created_at', { ascending: false }),
           supabase
             .from('submissions')
@@ -868,10 +868,21 @@ export default function AdminPage() {
                         <tr key={tm.id}>
                           <td data-label={t.portal.admin.teamCol}>
                             <strong>{tm.name}</strong>
+                            <div className="qt-small-muted">
+                              {at.participation.captain} · {captainForTeam(tm)?.full_name || tm.captain_id}
+                            </div>
                             {tm.source === 'google_form' && (
                               <span className="qt-badge-source" title={at.source.teamHint}>
                                 {at.source.badge}
                               </span>
+                            )}
+                            {tm.admin_notice !== undefined && (
+                              <NoticeEditor
+                                team={tm}
+                                labels={at.notice}
+                                onSaved={(row) => setTeams((prev) => prev.map((item) =>
+                                  item.id === row.id ? { ...item, ...row } : item))}
+                              />
                             )}
                           </td>
                           <td data-label={t.portal.admin.caseCol}>
@@ -1006,8 +1017,9 @@ export default function AdminPage() {
                       {at.grades?.[g] || `${g} класс`}
                     </option>
                   ))}
-                  <option value="college">{at.education.college}</option>
-                  <option value="university">{at.education.university}</option>
+                  {['college', 'university'].map((level) => registrations.some((reg) => reg.education_level === level) && (
+                    <option key={level} value={level}>{at.education[level]}</option>
+                  ))}
                 </select>
 
                 <select
@@ -1184,5 +1196,72 @@ export default function AdminPage() {
         )}
       </div>
     </section>
+  );
+}
+
+function NoticeEditor({ team, labels, onSaved }) {
+  const [draft, setDraft] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [status, setStatus] = useState('');
+  const original = team.admin_notice || '';
+  const message = (draft ?? original).trim();
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (saving || message === original) return;
+    setSaving(true);
+    setStatus('');
+    try {
+      const { data, error } = await supabase
+        .from('teams')
+        .update({ admin_notice: message || null })
+        .eq('id', team.id)
+        .eq('name', team.name)
+        .select('id, admin_notice')
+        .single();
+      if (error) {
+        setStatus('error');
+        return;
+      }
+      onSaved(data);
+      setDraft(null);
+      setStatus(data.admin_notice ? 'saved' : 'cleared');
+    } catch {
+      setStatus('error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <details className="qt-notice-editor">
+      <summary>{labels.label}{team.admin_notice && ' •'}</summary>
+      <form onSubmit={submit} className="qt-form">
+        <label className="qt-field">
+          <span className="qt-field-head">
+            {team.name}
+            <span className="qt-counter">{(draft ?? original).length}/500</span>
+          </span>
+          <textarea
+            id={`team-notice-${team.id}`}
+            aria-label={`${labels.label} · ${team.name}`}
+            value={draft ?? original}
+            maxLength={500}
+            rows={4}
+            disabled={saving}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              setStatus('');
+            }}
+          />
+        </label>
+        <div className="qt-form-actions">
+          <button type="submit" className="qt-btn-primary" disabled={saving || message === original}>
+            {message || !original ? labels.save : labels.clear}
+          </button>
+        </div>
+        {status && <span role={status === 'error' ? 'alert' : 'status'}>{labels[status]}</span>}
+      </form>
+    </details>
   );
 }

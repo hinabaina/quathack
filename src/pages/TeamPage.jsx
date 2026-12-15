@@ -3,18 +3,18 @@ import { Link, useParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Crown, Send, Settings, UserMinus } from 'lucide-react';
 import { ROLES } from '../../shared/registration.js';
 import {
-  getTeamPublic,
   listMyRequests,
   removeTeamMember,
   requestToJoin,
   respondJoinRequest,
   updateTeamProfile,
 } from '../lib/community.js';
+import { CaptainNotice, TeamNameForm } from './TeamNameForm';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { PROFILE_LIMITS, TEAM_MAX_MEMBERS, communityText, errorText, fill } from '../i18n/community';
-import { asRow, normalizeRequests, teamCaptainId, teamMemberCount, teamMembers, useMyTeam } from './communityHooks';
+import { getTeamForViewer, normalizeRequests, teamCaptainId, teamMemberCount, teamMembers, useMyTeam } from './communityHooks';
 import {
   AuthGate,
   Avatar,
@@ -169,29 +169,28 @@ export default function TeamPage() {
   const [tick, setTick] = useState(0);
   const [notice, setNotice] = useState({ text: '', tone: 'ok' });
   const [busyId, setBusyId] = useState(null);
-  const key = `${id}#${tick}`;
+  const key = `${user?.id}:${id}#${tick}`;
 
   const reload = useCallback(() => setTick((n) => n + 1), []);
 
   useEffect(() => {
     if (!user) return undefined;
     let active = true;
-    const thisKey = `${id}#${tick}`;
     Promise.all([
-      getTeamPublic(id).catch(() => ({ data: null, error: { code: 'network' } })),
+      getTeamForViewer(id, user.id).catch(() => ({ data: null, error: { code: 'network' } })),
       listMyRequests().catch(() => ({ data: [], error: { code: 'network' } })),
     ]).then(([teamRes, reqRes]) => {
       if (!active) return;
-      setResult({ key: thisKey, team: teamRes.error ? null : asRow(teamRes.data), error: teamRes.error || null });
-      setRequests({ key: thisKey, rows: reqRes.error ? [] : normalizeRequests(reqRes.data, user.id) });
+      setResult({ key, team: teamRes.data, error: teamRes.error });
+      setRequests({ key, rows: reqRes.error ? [] : normalizeRequests(reqRes.data, user.id) });
     });
     return () => {
       active = false;
     };
-  }, [id, tick, user]);
+  }, [id, key, user]);
 
-  const loading = authLoading || (Boolean(user) && result.key !== key && !result.team);
-  const team = result.team;
+  const team = result.key?.startsWith(`${user?.id}:${id}#`) ? result.team : null;
+  const loading = authLoading || (Boolean(user) && result.key !== key && !team);
   useDocumentTitle('team', team?.name);
   const members = teamMembers(team);
   const count = teamMemberCount(team);
@@ -300,6 +299,7 @@ export default function TeamPage() {
     const open = team.looking_for_members && count < TEAM_MAX_MEMBERS;
     body = (
       <>
+        {isCaptain && <CaptainNotice ct={ct} message={team.admin_notice} />}
         <div className="qt-portal-head">
           <div>
             <div className="qt-card-tag">{isMember ? ct.team.yourTeam : ct.teams.kicker}</div>
@@ -434,6 +434,14 @@ export default function TeamPage() {
                   <h2 id="team-manage" className="qt-portal-h2">
                     <Settings size={18} aria-hidden="true" /> {ct.team.manage.title}
                   </h2>
+                  <TeamNameForm
+                    key={team.id}
+                    ct={ct}
+                    team={team}
+                    onSaved={(row) => setResult((prev) => prev.team?.id === row.id
+                      ? { ...prev, team: { ...prev.team, ...row } }
+                      : prev)}
+                  />
                   <ManageForm
                     key={`${team.description}|${team.looking_for_members}|${roles.join(',')}`}
                     ct={ct}

@@ -66,6 +66,21 @@ export function teamCaptainId(team) {
   return teamMembers(team).find((m) => m.is_captain)?.id || null;
 }
 
+// The RPC supplies the join code. Only the captain's views request the organizer notice.
+export async function getTeamForViewer(id, userId) {
+  const { data, error } = await getTeamPublic(id);
+  const team = asRow(data);
+  if (error || !userId || teamCaptainId(team) !== userId) return { data: team, error };
+
+  const notice = await supabase
+    .from('teams')
+    .select('admin_notice')
+    .eq('id', id)
+    .eq('captain_id', userId)
+    .maybeSingle();
+  return { data: { ...team, admin_notice: notice.data?.admin_notice }, error: notice.error };
+}
+
 export function teamMemberCount(team) {
   if (!team) return 0;
   const members = teamMembers(team);

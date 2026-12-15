@@ -50,7 +50,9 @@ function authUser() {
   return id;
 }
 // Acts as the signed-in user `id` inside the current transaction.
-const asUser = (id) => `set local role authenticated; select set_config('request.jwt.claims', '{"sub":"${id}","role":"authenticated"}', true)`;
+const asUser = (id) => `set local role authenticated;
+  select set_config('request.jwt.claim.sub', '${id}', true),
+         set_config('request.jwt.claims', '{"sub":"${id}","role":"authenticated"}', true)`;
 const importedProfile = (id, extra = '') => `insert into public.profiles (id, full_name, school_or_university, role, participation, consent_at, source${extra ? ', ' + extra.split('=')[0] : ''})
   values ('${id}', 'Импорт Тест', 'Школа №1', 'participant', 'captain', now(), 'google_form'${extra ? ', ' + extra.split('=')[1] : ''})`;
 
@@ -88,12 +90,17 @@ describe('Supabase Google Forms import', { skip, concurrency: false }, () => {
     const id = authUser();
     psql(importedProfile(id));
     const update = (set) => errorOf(`${asUser(id)}; update public.profiles set ${set} where id = '${id}'`);
-    assert.match(update(`birth_date = '2014-12-27'`), /age_out_of_range/);
-    assert.match(update(`birth_date = '2007-12-25'`), /age_out_of_range/);
+    assert.match(update(`birth_date = '2018-12-27'`), /invalid_birth_date/);
+    assert.match(update(`birth_date = '2000-12-26'`), /invalid_birth_date/);
     assert.match(update(`education_level = 'school'`), /grade_required/);
-    assert.match(update(`education_level = 'college', course = 7`), /course_required|profiles_course_check/);
+    assert.match(update(`education_level = 'college', course = 2`), /education_not_allowed/);
     assert.match(update(`phone = '87001234567'`), /invalid_phone/);
-    assert.equal(update(`birth_date = '2010-05-05', education_level = 'school', grade = 10, phone = '+77001234567', preferred_role = 'ml'`), null);
+    psql(`begin; ${asUser(id)}; update public.profiles set birth_date = '2014-12-26', education_level = 'school',
+      grade = 7, phone = '+77001234567', preferred_role = 'ml' where id = '${id}'; commit;`);
+    assert.equal(psql(`select birth_date, grade, phone, preferred_role from public.profiles where id = '${id}'`),
+      '2014-12-26|7|+77001234567|ml');
+    assert.equal(update('birth_date = null'), 'invalid_birth_date');
+    assert.equal(update('grade = null, education_level = null'), 'grade_required');
   });
 
   it('users cannot change their own source or create imported profiles', () => {

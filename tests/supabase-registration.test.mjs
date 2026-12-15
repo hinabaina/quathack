@@ -294,27 +294,34 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
     });
   });
 
-  it('allows grade 7 with age 13 and stores grade on the profile', async () => {
-    const email = emailFor('grade7-age13');
-    const data = toSignUpMetadata({
-      fullName: 'Young Student', birthDate: '2013-12-01', phone: '+77001234567',
-      school: 'School 7', grade: 7, participation: 'solo', role: 'frontend',
-    }, 'en');
-    const created = await signup(email, data);
-    assert.equal(created.status, 200);
-    assert.equal(userCount(email), 1);
-    const profile = JSON.parse(sql(`select row_to_json(p) from public.profiles p where id = '${created.data.id}'`));
-    assert.equal(profile.grade, 7);
-    assert.equal(profile.birth_date, '2013-12-01');
-  });
+  for (const [grade, age, birthDate] of [
+    [7, 12, '2014-12-26'], [7, 13, '2013-12-01'], [12, 19, '2007-12-26'],
+  ]) {
+    it(`allows grade ${grade} at age ${age} and stores school education`, async () => {
+      const email = emailFor(`grade${grade}-age${age}`);
+      const data = toSignUpMetadata({
+        fullName: 'Test Student', birthDate, phone: '+77001234567',
+        school: 'School 7', grade, participation: 'solo', role: 'frontend',
+      }, 'en');
+      const created = await signup(email, data);
+      assert.equal(created.status, 200);
+      assert.equal(userCount(email), 1);
+      const profile = JSON.parse(sql(`select row_to_json(p) from public.profiles p where id = '${created.data.id}'`));
+      assert.equal(profile.education_level, 'school');
+      assert.equal(profile.grade, grade);
+      assert.equal(profile.birth_date, birthDate);
+    });
+  }
 
   for (const [name, changes, message] of [
     ['missing-grade', { grade: undefined }, 'grade_required'],
     ['grade-13', { grade: 13 }, 'grade_required'],
     ['grade-6', { grade: 6 }, 'grade_required'],
-    ['age-19', { birth_date: '2007-12-01' }, 'age_out_of_range'],
-    ['age-12', { birth_date: '2014-12-01' }, 'age_out_of_range'],
-    ['age-30', { birth_date: '1996-12-01' }, 'age_out_of_range'],
+    ['age-7', { birth_date: '2018-12-27' }, 'invalid_birth_date'],
+    ['age-26', { birth_date: '2000-12-26' }, 'invalid_birth_date'],
+    ['age-30', { birth_date: '1996-12-01' }, 'invalid_birth_date'],
+    ['college', { education_level: 'college', grade: null, course: 2 }, 'education_not_allowed'],
+    ['university', { education_level: 'university', grade: null, course: 1 }, 'education_not_allowed'],
     ['missing-birth-date', { birth_date: undefined }, 'invalid_birth_date'],
     ['missing-consent', { consent_at: undefined }, 'consent_required'],
     ['bad-phone', { phone: '87001234567' }, 'invalid_phone'],

@@ -237,7 +237,7 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
   });
 
   it('creates teams without a case and generates a join code visible only to members', async () => {
-    const created = await request('/rest/v1/teams', {
+    const created = await request('/rest/v1/teams?select=id,name,case_id,status,looking_for_members', {
       method: 'POST', token: users.cap.token, headers: { Prefer: 'return=representation' },
       body: { name: 'Community A ' + run.slice(0, 6), captain_id: users.cap.id, status: 'paid', join_code: 'AAAAAA' },
     });
@@ -245,6 +245,10 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
     teams.a = created.data[0];
     assert.equal(teams.a.case_id, null);
     assert.equal(teams.a.status, 'draft');
+    const asCaptain = await rpc('get_team_public', { p_id: teams.a.id }, users.cap.token);
+    assert.equal(asCaptain.status, 200);
+    assert.equal(asCaptain.data[0].is_captain, true);
+    teams.a.join_code = asCaptain.data[0].join_code;
     assert.match(teams.a.join_code, /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/);
     assert.notEqual(teams.a.join_code, 'AAAAAA');
     assert.equal(teams.a.looking_for_members, true);
@@ -255,7 +259,7 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
     });
     assertRpcError(withCase, 'not_eligible');
 
-    const second = await request('/rest/v1/teams', {
+    const second = await request('/rest/v1/teams?select=id', {
       method: 'POST', token: users.cap2.token, headers: { Prefer: 'return=representation' },
       body: { name: 'Community B ' + run.slice(0, 6), captain_id: users.cap2.id },
     });
@@ -270,9 +274,6 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
     assert.deepEqual(asOutsider.data[0].members, [
       { id: users.cap.id, full_name: users.cap.name, role_in_team: 'pm', is_captain: true },
     ]);
-    const asCaptain = await rpc('get_team_public', { p_id: teams.a.id }, users.cap.token);
-    assert.equal(asCaptain.data[0].join_code, teams.a.join_code);
-    assert.equal(asCaptain.data[0].is_captain, true);
 
     const list = await rpc('list_teams', { p_query: run.slice(0, 6) }, users.outsider.token);
     assert.equal(list.status, 200);
@@ -284,14 +285,21 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
     assert.deepEqual(captain.data, [{ role: 'captain', looking_for_team: false }]);
   });
 
+  it('denies direct reads of the join code even to the captain', async () => {
+    const direct = await request('/rest/v1/teams?select=join_code&id=eq.' + teams.a.id, { token: users.cap.token });
+    assertDenied(direct);
+    assert.match(direct.data.message, /permission denied for table teams/);
+  });
+
   it('captains cannot change protected team fields or insert members directly', async () => {
-    const patch = await request('/rest/v1/teams?id=eq.' + teams.a.id, {
+    const patch = await request('/rest/v1/teams?select=status,description&id=eq.' + teams.a.id, {
       method: 'PATCH', token: users.cap.token, headers: { Prefer: 'return=representation' },
       body: { status: 'paid', join_code: 'BBBBBB', description: '  Building an AI helper  ' },
     });
     assert.equal(patch.status, 200);
     assert.equal(patch.data[0].status, 'draft');
-    assert.equal(patch.data[0].join_code, teams.a.join_code);
+    const team = await rpc('get_team_public', { p_id: teams.a.id }, users.cap.token);
+    assert.equal(team.data[0].join_code, teams.a.join_code);
     assert.equal(patch.data[0].description, 'Building an AI helper');
 
     const caseBeforePublication = await request('/rest/v1/teams?id=eq.' + teams.a.id, {
@@ -519,7 +527,7 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
       method: 'PATCH', token: users.solo.token, headers: { Prefer: 'return=representation' },
       body: {
         telegram: '@solo_player', github: 'solo-dev', instagram: 'solo.player', city: '  Актобе  ',
-        skills: [' React ', 'react', 'SQL', ''], bio: ' Hello ', education_level: 'university', course: 2,
+        skills: [' React ', 'react', 'SQL', ''], bio: ' Hello ', education_level: 'school', grade: 12, course: 2,
       },
     });
     assert.equal(ok.status, 200, JSON.stringify(ok.data));
@@ -528,8 +536,8 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
     assert.equal(saved.city, 'Актобе');
     assert.deepEqual(saved.skills, ['React', 'SQL']);
     assert.equal(saved.bio, 'Hello');
-    assert.equal(saved.grade, null);
-    assert.equal(saved.course, 2);
+    assert.equal(saved.grade, 12);
+    assert.equal(saved.course, null);
 
     for (const body of [
       { telegram: 'abc' }, { github: 'bad name' }, { instagram: 'no spaces here' },
@@ -540,21 +548,21 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
       assert.equal(bad.status, 400, JSON.stringify(body));
       assert.equal(bad.data.code, '23514', JSON.stringify(bad.data));
     }
-    const noCourse = await request('/rest/v1/profiles?id=eq.' + users.solo.id, {
-      method: 'PATCH', token: users.solo.token, body: { education_level: 'college', course: null },
+    const college = await request('/rest/v1/profiles?id=eq.' + users.solo.id, {
+      method: 'PATCH', token: users.solo.token, body: { education_level: 'college', course: 1 },
     });
-    assertRpcError(noCourse, 'course_required');
+    assertRpcError(college, 'education_not_allowed');
     const noGrade = await request('/rest/v1/profiles?id=eq.' + users.solo.id, {
-      method: 'PATCH', token: users.solo.token, body: { education_level: 'school' },
+      method: 'PATCH', token: users.solo.token, body: { education_level: 'school', grade: null },
     });
     assertRpcError(noGrade, 'grade_required');
     const tooOld = await request('/rest/v1/profiles?id=eq.' + users.solo.id, {
-      method: 'PATCH', token: users.solo.token, body: { birth_date: '2007-12-26' },
+      method: 'PATCH', token: users.solo.token, body: { birth_date: '2000-12-26' },
     });
-    assertRpcError(tooOld, 'age_out_of_range');
+    assertRpcError(tooOld, 'invalid_birth_date');
   });
 
-  it('registration accepts ages 13 and 18, rejects 12 and 19, and requires grade or course', () => {
+  it('registration checks age 8–25 on 2026-12-26 and requires a school grade', () => {
     const signupIn = (meta) => sqlErrorInRollback(`
       update public.registration_settings set opens_at = now() - interval '1 day', closes_at = now() + interval '1 day' where id;
       insert into auth.users (id, email, raw_user_meta_data)
@@ -563,17 +571,16 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
         participation: 'solo', preferred_role: 'ml', consent_at: new Date().toISOString(),
         education_level: 'school', grade: 9, ...meta,
       })}'::jsonb)`);
-    // Age is counted on 2026-12-26: 13 means born on or before 2013-12-26, 18 means born after 2007-12-26.
-    assert.equal(signupIn({ birth_date: '2013-12-26' }), null);
-    assert.equal(signupIn({ birth_date: '2007-12-27' }), null);
-    assert.equal(signupIn({ birth_date: '2013-12-27' }), 'age_out_of_range');
-    assert.equal(signupIn({ birth_date: '2007-12-26' }), 'age_out_of_range');
+    assert.equal(signupIn({ birth_date: '2018-12-26' }), null);
+    assert.equal(signupIn({ birth_date: '2000-12-27' }), null);
+    assert.equal(signupIn({ birth_date: '2018-12-27' }), 'invalid_birth_date');
+    assert.equal(signupIn({ birth_date: '2000-12-26' }), 'invalid_birth_date');
     assert.equal(signupIn({ birth_date: undefined }), 'invalid_birth_date');
     assert.equal(signupIn({ birth_date: '2010-01-01', grade: undefined }), 'grade_required');
     assert.equal(signupIn({ birth_date: '2010-01-01', grade: 6 }), 'grade_required');
-    assert.equal(signupIn({ birth_date: '2008-01-01', education_level: 'university', grade: undefined }), 'course_required');
-    assert.equal(signupIn({ birth_date: '2008-01-01', education_level: 'college', grade: undefined, course: 5 }), 'course_required');
-    assert.equal(signupIn({ birth_date: '2008-01-01', education_level: 'university', grade: undefined, course: 1 }), null);
+    assert.equal(signupIn({ birth_date: '2008-01-01', education_level: 'university', grade: undefined }), 'education_not_allowed');
+    assert.equal(signupIn({ birth_date: '2008-01-01', education_level: 'college', grade: undefined, course: 5 }), 'education_not_allowed');
+    assert.equal(signupIn({ birth_date: '2008-01-01', education_level: 'university', grade: undefined, course: 1 }), 'education_not_allowed');
     assert.equal(signupIn({ birth_date: '2008-01-01', education_level: 'gymnasium' }).includes('profiles_education_level_check'), true);
   });
 

@@ -4,14 +4,25 @@
 // QUATATHON 2027. The database keeps its own copy of the window in public.registration_settings.
 export const REGISTRATION_OPENS_AT = '2026-12-14T00:00:00+05:00';
 export const REGISTRATION_CLOSES_AT = '2026-12-25T23:59:59+05:00';
-// Eligibility: age 13–18 on the first day of the online stage; school (grade 7–12),
-// college or university (course 1–4).
+// Eligibility: school students in grades 7–12. The date of birth is only a sanity check
+// (age 8–25 on the first day of the online stage), not an admission rule.
+// Profiles created before this rule may still hold education_level 'college' or 'university'
+// with a course; they are displayed as they are, but new sign-ups are school only.
 export const AGE_REFERENCE_DATE = '2026-12-26';
-export const MIN_AGE = 13;
-export const MAX_AGE = 18;
-export const EDUCATION_LEVELS = ['school', 'college', 'university'];
+export const MIN_AGE = 8;
+export const MAX_AGE = 25;
 export const GRADES = [7, 8, 9, 10, 11, 12];
-export const COURSES = [1, 2, 3, 4];
+
+export const BIRTH_DATE_BOUNDS = (() => {
+  const [refYear, refMonth, refDay] = AGE_REFERENCE_DATE.split('-').map(Number);
+  const minYear = refYear - MAX_AGE - 1;
+  const maxYear = refYear - MIN_AGE;
+  const pad = (n) => String(n).padStart(2, '0');
+  const max = `${maxYear}-${pad(refMonth)}-${pad(refDay)}`;
+  const minD = new Date(Date.UTC(minYear, refMonth - 1, refDay + 1));
+  const min = minD.toISOString().slice(0, 10);
+  return { min, max };
+})();
 
 // captain: creates a team in the cabinet; member: joins a team by its ID; solo: looks for a team.
 export const PARTICIPATION = ['captain', 'member', 'solo'];
@@ -33,6 +44,7 @@ export const ERROR_CODES = [
   'weak_password',
   'too_young',
   'too_old',
+  'education_not_allowed',
   'consent_required',
 ];
 
@@ -138,21 +150,11 @@ export function validateRegistration(input) {
   else if (age < MIN_AGE) errors.birthDate = 'too_young';
   else if (age > MAX_AGE) errors.birthDate = 'too_old';
 
-  // Forms written before the education level existed send only a grade: treat them as school.
-  const educationLevel = raw.educationLevel || 'school';
-  if (!EDUCATION_LEVELS.includes(educationLevel)) errors.educationLevel = 'invalid';
-  const isEmpty = (value) => value === undefined || value === null || value === '';
-  let grade = null;
-  let course = null;
-  if (educationLevel === 'school') {
-    grade = Number(raw.grade);
-    if (isEmpty(raw.grade)) errors.grade = 'required';
-    else if (!GRADES.includes(grade)) errors.grade = 'invalid';
-  } else if (EDUCATION_LEVELS.includes(educationLevel)) {
-    course = Number(raw.course);
-    if (isEmpty(raw.course)) errors.course = 'required';
-    else if (!COURSES.includes(course)) errors.course = 'invalid';
-  }
+  // Only school students take part: the grade is required and must be 7–12.
+  const grade = Number(raw.grade);
+  if (raw.educationLevel != null && raw.educationLevel !== 'school') errors.grade = 'education_not_allowed';
+  else if (raw.grade === undefined || raw.grade === null || raw.grade === '') errors.grade = 'required';
+  else if (!GRADES.includes(grade)) errors.grade = 'invalid';
 
   const participation = raw.participation;
   if (!participation) errors.participation = 'required';
@@ -170,7 +172,7 @@ export function validateRegistration(input) {
     ok: true,
     errors: {},
     data: {
-      fullName, email, password, phone, school, birthDate, educationLevel, grade, course, participation, role,
+      fullName, email, password, phone, school, birthDate, grade, participation, role,
       consent: true,
     },
   };
@@ -183,9 +185,9 @@ export function toSignUpMetadata(data, lang = 'ru') {
     birth_date: data.birthDate,
     phone: data.phone,
     school_or_university: data.school,
-    education_level: data.educationLevel || 'school',
+    education_level: 'school',
     grade: data.grade ?? null,
-    course: data.course ?? null,
+    course: null,
     participation: data.participation,
     preferred_role: data.role || null,
     consent_at: new Date().toISOString(),

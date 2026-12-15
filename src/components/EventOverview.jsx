@@ -10,7 +10,7 @@ export default function EventOverview() {
         <p>{t.event.description}</p>
       </div>
       <div className="event-facts">
-        <article><Users size={18} /><div><strong>13–18</strong><span>{t.event.grades}</span></div></article>
+        <article><Users size={18} /><div><strong>7–12</strong><span>{t.event.grades}</span></div></article>
         <article><Users size={18} /><div><strong>2–4</strong><span>{t.event.team}</span></div></article>
         <article><Layers size={18} /><div><strong>2</strong><span>{t.event.cases}</span></div></article>
       </div>

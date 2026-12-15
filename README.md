@@ -5,7 +5,7 @@ profiles, people and team catalogs, join requests and invitations, Kaspi fee rec
 submission, jury scoring and the official regulations (PDF in ru/kz/en).
 
 Facts on the site come from the official Instagram (@quatathon): online stage 26–28 December 2026,
-final on 6 January 2027 in Aktobe, ages 13–18, teams of 2–4, prize pool 850 000 ₸, free registration
+final on 6 January 2027 in Aktobe, school students in grades 7–12, teams of 2–4, prize pool 850 000 ₸, free registration
 through 18 December, then 3 000 ₸ per team.
 
 ## 1. Pages
@@ -13,18 +13,18 @@ through 18 December, then 3 000 ₸ per team.
 | Route | What it does |
 |---|---|
 | `/` | Landing: about, schedule, what to do, cases, criteria, prizes, team and partners, FAQ, registration form, contacts |
-| `/#register` | Registration: creates a Supabase Auth account with the participant profile (school grade 7–12, or college/university year 1–4) |
+| `/#register` | Registration: creates a Supabase Auth account with the participant profile (school grade 7–12) |
 | `/login` | Sign in, resend confirmation, password reset |
-| `/cabinet` | Next step, create a team / join by 6-character code, team code, requests and invitations, case choice after publication, leaving a team, fee receipt, submission |
+| `/cabinet` | Next step, create or rename a team, join by 6-character code, captain notices, requests and invitations, case choice after publication, leaving a team, fee receipt, submission |
 | `/cabinet/submit` | Project submission (links) |
 | `/people`, `/people/:id` | People catalog with search and filters, public profiles, "invite to my team" for captains |
-| `/teams`, `/teams/:id` | Team catalog, team page, applications; captains manage description, needed roles, code, members |
+| `/teams`, `/teams/:id` | Team catalog, team page, applications; captains manage the team name, description, needed roles, code, members |
 | `/profile` | Edit own public profile: city, bio, skills, Telegram/GitHub/Instagram, "looking for a team", visibility |
 | `/rules` | Regulations with full scoring criteria and PDF downloads |
 | `/judge` | Jury: score assigned teams on 5 weighted criteria |
-| `/admin` | Organizers: payments, teams, registrations, jury results (ranking, CSV, judge assignment) |
+| `/admin` | Organizers: payments, teams, captain notices, registrations, jury results (ranking, CSV, judge assignment) |
 
-Participants are minors, so the catalogs and profiles are visible only to signed-in users, and phone
+Participants include minors, so the catalogs and profiles are visible only to signed-in users, and phone
 numbers and emails are never returned by the catalog functions. Anonymous visitors see only counters.
 
 ## 2. Requirements
@@ -57,15 +57,15 @@ Settings that change without a deploy live in `public.registration_settings` (on
 choose a case). Jury rounds are opened and closed in `/admin` → jury results.
 
 Rules enforced inside the database (the browser checks the same rules from `shared/registration.js`):
-registration window, age 13–18 on 26 December 2026, school grade or college/university year,
+registration window, school grades 7–12 only, birth date sanity check (age 8–25 on 26 December 2026),
 Kazakhstan phone `+7XXXXXXXXXX`, consent, team size 2–4 (max 4), one person — one team, team
 changes only inside the window, fee only for teams created after `fee_free_until`.
 
 ## 5. Supabase dashboard (owner)
 1. Authentication → Sign In / Providers → Email: "Confirm email" off (participants sign in right
    away), or on with your own SMTP (the built-in mailer sends only a few emails per hour).
-2. Authentication → URL Configuration: Site URL = the site address; add `<site>/cabinet` to
-   Redirect URLs.
+2. Authentication → URL Configuration: Site URL = the site address; add `<site>/cabinet` and
+   `https://quathack.onrender.com/reset-password` to Redirect URLs.
 3. Organizer (admin) account: Authentication → Users → Add user (email, password, Auto Confirm User,
    no metadata), then in the SQL Editor:
    ```sql

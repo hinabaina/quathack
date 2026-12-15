@@ -126,14 +126,36 @@ describe('Local Supabase Google Forms sync', { skip, concurrency: false }, () =>
   it('applies roster edits, ignores a delayed older form and keeps the original fee date', async () => {
     const app = application('edit');
     const created = await result(submit(app));
+    sql(`update public.teams set admin_notice = 'Rename' where join_code = '${created.team_code}'`);
     const edited = await result(submit({ ...app, team_name: 'Новое имя', final_attendance: 'Часть',
       members: [{ position: 3, full_name: 'Замена Тест' }], submitted_at: '2026-12-02T01:00:00Z' }));
     assert.equal(edited.status, 'updated');
+    assert.equal(edited.team_code, created.team_code);
+    assert.equal(sql(`select admin_notice from public.teams where join_code = '${created.team_code}'`), 'Rename');
     assert.ok(!Object.hasOwn(edited, 'password'));
     await result(submit(app));
     assert.equal(sql(`select concat_ws('|',t.name,t.final_attendance,e.position,e.full_name,t.created_at='${app.submitted_at}')
       from public.teams t join public.team_expected_members e on e.team_id=t.id where t.join_code='${created.team_code}'`),
-    'Новое имя|part|3|Замена Тест|t');
+    `${app.team_name}|part|3|Замена Тест|t`);
+  });
+
+  it('keeps the captain’s rename when a newer form sends the original name and a new roster', async () => {
+    const app = application('rename');
+    const created = await result(submit(app));
+    const captain = sql(`select captain_id from public.teams where join_code = '${created.team_code}'`);
+    assert.equal(sql(`begin;
+      set local role authenticated;
+      set local "request.jwt.claim.sub" = '${captain}';
+      set local "request.jwt.claims" = '{"sub":"${captain}","role":"authenticated"}';
+      update public.teams set name = 'Новое название' where captain_id = '${captain}' returning name;
+      commit;`), 'Новое название');
+
+    const edited = await result(submit({ ...app, submitted_at: '2026-12-02T01:00:00Z',
+      members: [{ position: 3, full_name: 'Новый Участник' }], final_attendance: 'Часть' }));
+    assert.equal(edited.status, 'updated');
+    assert.equal(sql(`select t.name, t.final_attendance, e.position, e.full_name
+      from public.teams t join public.team_expected_members e on e.team_id = t.id
+      where t.join_code = '${created.team_code}'`), 'Новое название|part|3|Новый Участник');
   });
 
   it('preserves a site team and creates a form team for a site user without one', async () => {
@@ -159,6 +181,8 @@ describe('Local Supabase Google Forms sync', { skip, concurrency: false }, () =>
     const ours = rows.filter((r) => r.team_code === team.team_code || r.email === email('no-team'));
     assert.deepEqual(ours.map((r) => r.member_kind).sort(), ['captain', 'expected', 'member', 'no_team']);
     for (const row of ours) assert.deepEqual(Object.keys(row).sort(), fields);
+    assert.equal(ours.find((r) => r.member_kind === 'captain').study, null);
+    assert.equal(ours.find((r) => r.member_kind === 'member').study, '9 класс');
     const expected = ours.find((r) => r.member_kind === 'expected');
     assert.equal(expected.email, null);
     assert.equal(expected.registered_on_site, false);

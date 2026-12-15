@@ -57,9 +57,9 @@ const TITLES = {
 };
 
 const DESCRIPTIONS = {
-  ru: 'QUATATHON 2027 — республиканский AI-хакатон для молодёжи 13–18 лет со всего Казахстана. Онлайн-этап 26–28 декабря 2026, финал 6 января 2027 в Актобе. Призовой фонд 850 000 ₸. Ранняя регистрация бесплатно до 18 декабря.',
-  kz: 'QUATATHON 2027 — бүкіл Қазақстан бойынша 13–18 жастағы жастарға арналған республикалық AI-хакатон. Онлайн кезең 2026 жылғы 26–28 желтоқсан, финал 2027 жылғы 6 қаңтарда Ақтөбеде. Жүлде қоры 850 000 ₸. Ерте тіркелу 18 желтоқсанға дейін тегін.',
-  en: 'QUATATHON 2027 is a nationwide AI hackathon for young people aged 13–18 across Kazakhstan. Online stage 26–28 December 2026, final on 6 January 2027 in Aktobe. Prize pool 850 000 ₸. Early registration is free until 18 December.',
+  ru: 'QUATATHON 2027 — республиканский AI-хакатон для школьников 7–12 классов со всего Казахстана. Онлайн-этап 26–28 декабря 2026, финал 6 января 2027 в Актобе. Призовой фонд 850 000 ₸. Ранняя регистрация бесплатно до 18 декабря.',
+  kz: 'QUATATHON 2027 — бүкіл Қазақстандағы 7–12-сынып оқушыларына арналған республикалық AI-хакатон. Онлайн кезең 2026 жылғы 26–28 желтоқсан, финал 2027 жылғы 6 қаңтарда Ақтөбеде. Жүлде қоры 850 000 ₸. Ерте тіркелу 18 желтоқсанға дейін тегін.',
+  en: 'QUATATHON 2027 is a nationwide AI hackathon for school students in grades 7–12 across Kazakhstan. Online stage 26–28 December 2026, final on 6 January 2027 in Aktobe. Prize pool 850 000 ₸. Early registration is free until 18 December.',
 };
 
 /**

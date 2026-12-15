@@ -17,7 +17,7 @@ export const translations = {
     },
     hero: {
       eyebrow: 'QUATATHON 2027 · AI Hackathon',
-      title: 'AI Hackathon для молодёжи 13–18 лет со всего Казахстана',
+      title: 'AI Hackathon для школьников 7–12 классов со всего Казахстана',
       prizeAmount: '850\u00A0000\u00A0₸',
       prizeLabel: 'призовой фонд',
       prizeNote: 'денежные призы, подарки и стажировки',
@@ -25,7 +25,7 @@ export const translations = {
       feeEarlyBadge: 'Ранняя регистрация бесплатно до 18 декабря',
       feePaidBadge: 'Взнос 3\u00A0000\u00A0₸ за команду',
       chips: [
-        { icon: 'users', label: 'Участники', value: '13–18 лет, команды 2–4 человека, весь Казахстан' },
+        { icon: 'users', label: 'Участники', value: 'Школьники 7–12 классов, команды 2–4 человека, весь Казахстан' },
         { icon: 'calendar', label: 'Даты', value: 'онлайн 26–28 декабря 2026, финал 6 января 2027' },
         { icon: 'map', label: 'Где', value: 'онлайн по всему Казахстану, финал в Актобе' },
       ],
@@ -43,11 +43,11 @@ export const translations = {
     about: {
       eyebrow: 'О ХАКАТОНЕ',
       title: 'Что такое QUATATHON 2027',
-      p1: '«Quat» — от казахского слова «қуат» (энергия, сила). QUATATHON 2027 — республиканский AI-хакатон для молодых разработчиков, дизайнеров и будущих предпринимателей 13–18 лет со всего Казахстана.',
+      p1: '«Quat» — от казахского слова «қуат» (энергия, сила). QUATATHON 2027 — республиканский AI-хакатон для школьников 7–12 классов со всего Казахстана, которые интересуются разработкой, дизайном и предпринимательством.',
       p2: 'QUATATHON — молодёжная организация, объединяющая хакатоны, технологические мероприятия и практическое обучение: путь от идеи до работающего прототипа и реальных решений.',
       stats: [
         { value: '850\u00A0000\u00A0₸', label: 'общий призовой фонд' },
-        { value: '13–18', label: 'возраст (лет)' },
+        { value: '7–12', label: 'классы' },
         { value: '2–4', label: 'в команде' },
         { value: '12 ч', label: 'очный финал в Актобе' },
       ],
@@ -122,7 +122,7 @@ export const translations = {
       title: 'Что нужно делать участнику',
       subtitle: 'Пошаговый маршрут от регистрации до защиты прототипа в финале.',
       steps: [
-        'Зарегистрируйтесь на сайте до 25 декабря, 23:59 (UTC+5): каждый участник 13–18 лет (школа 7–12 класс, колледж или вуз 1–4 курс) создаёт личный аккаунт.',
+        'Зарегистрируйтесь на сайте до 25 декабря, 23:59 (UTC+5): каждый школьник 7–12 классов создаёт личный аккаунт.',
         'Подтвердите email (если пришло письмо) и войдите в личный кабинет.',
         'Соберите команду из 2–4 человек: капитан создаёт команду в кабинете и делится кодом команды, либо найдите команду в каталогах сайта.',
         'До 18 декабря включительно участие бесплатно (0\u00A0₸). С 19 декабря взнос 3\u00A0000\u00A0₸ за команду переводится на Kaspi +7 708 471 08 15 (Өмірәлі Әмірхан) с названием команды в комментарии; чек прикрепляется в кабинете.',
@@ -325,7 +325,7 @@ export const translations = {
           id: 'eligibility',
           group: 'participation',
           q: 'Кто может принять участие в QUATATHON 2027?',
-          a: 'Молодые разработчики, дизайнеры и будущие предприниматели в возрасте 13–18 лет (на 26 декабря 2026) со всего Казахстана: школьники 7–12 классов, студенты колледжей и вузов (1–4 курс). В команде должно быть от 2 до 4 человек; один участник может состоять только в одной команде.',
+          a: 'Школьники 7–12 классов со всего Казахстана. В команде должно быть от 2 до 4 человек; один участник может состоять только в одной команде.',
         },
         {
           id: 'solo',
@@ -458,7 +458,7 @@ export const translations = {
     },
     hero: {
       eyebrow: 'QUATATHON 2027 · AI Hackathon',
-      title: 'Қазақстанның 13–18 жастағы жастарына арналған AI Hackathon',
+      title: 'Қазақстанның 7–12-сынып оқушыларына арналған AI Hackathon',
       prizeAmount: '850\u00A0000\u00A0₸',
       prizeLabel: 'жүлде қоры',
       prizeNote: 'ақшалай жүлделер, сыйлықтар және тағылымдама',
@@ -466,7 +466,7 @@ export const translations = {
       feeEarlyBadge: '18 желтоқсанға дейін ерте тіркелу тегін',
       feePaidBadge: 'Команда жарнасы — 3\u00A0000\u00A0₸',
       chips: [
-        { icon: 'users', label: 'Қатысушылар', value: '13–18 жас, 2–4 адамдық командалар, бүкіл Қазақстан' },
+        { icon: 'users', label: 'Қатысушылар', value: '7–12-сынып оқушылары, 2–4 адамдық командалар, бүкіл Қазақстан' },
         { icon: 'calendar', label: 'Күндері', value: 'онлайн 26–28 желтоқсан 2026, финал 6 қаңтар 2027' },
         { icon: 'map', label: 'Қайда', value: 'бүкіл Қазақстан бойынша онлайн, финал Ақтөбеде' },
       ],
@@ -484,11 +484,11 @@ export const translations = {
     about: {
       eyebrow: 'ХАКАТОН ТУРАЛЫ',
       title: 'QUATATHON 2027 дегеніміз не',
-      p1: '«Quat» атауы қазақтың «қуат» (энергия, күш) сөзінен шыққан. QUATATHON 2027 — бүкіл Қазақстан бойынша 13–18 жастағы жас әзірлеушілер, дизайнерлер және болашақ кәсіпкерлерге арналған республикалық AI-хакатон.',
+      p1: '«Quat» атауы қазақтың «қуат» (энергия, күш) сөзінен шыққан. QUATATHON 2027 — Қазақстанның барлық өңіріндегі бағдарламалауға, дизайнға және кәсіпкерлікке қызығатын 7–12-сынып оқушыларына арналған республикалық AI-хакатон.',
       p2: 'QUATATHON — хакатондар, технологиялық іс-шаралар және практикалық оқыту арқылы идеядан жұмыс істейтін прототипке дейінгі жолды біріктіретін жастар ұйымы.',
       stats: [
         { value: '850\u00A0000\u00A0₸', label: 'жалпы жүлде қоры' },
-        { value: '13–18', label: 'қатысушы жасы' },
+        { value: '7–12', label: 'сыныптар' },
         { value: '2–4', label: 'командадағы адам' },
         { value: '12 сағ', label: 'Ақтөбедегі офлайн финал' },
       ],
@@ -563,7 +563,7 @@ export const translations = {
       title: 'Қатысушы не істеуі керек',
       subtitle: 'Тіркелуден бастап финалда прототипті қорғауға дейінгі қадамдық жоспар.',
       steps: [
-        'Сайтта 25 желтоқсан 23:59-ға (UTC+5) дейін тіркеліңіз: 13–18 жастағы әр қатысушы (мектептің 7–12-сыныбы, колледж немесе ЖОО 1–4-курс) жеке аккаунт ашады.',
+        'Сайтта 25 желтоқсан 23:59-ға (UTC+5) дейін тіркеліңіз: 7–12-сыныпта оқитын әр қатысушы жеке аккаунт ашады.',
         'Поштаңыздан email-ді растап (егер хат келсе), жеке кабинетке кіріңіз.',
         '2–4 адамнан тұратын команда жинаңыз: капитан кабинетте команда құрып, команда кодын бөліседі не сайт каталогынан серіктес табыңыз.',
         '18 желтоқсанды қоса алғанда қатысу тегін (0\u00A0₸). 19 желтоқсаннан бастап команда жарнасы 3\u00A0000\u00A0₸ Kaspi +7 708 471 08 15 (Өмірәлі Әмірхан) нөміріне түсініктемеде команда атауымен аударылып, чек кабинетке тіркеледі.',
@@ -766,7 +766,7 @@ export const translations = {
           id: 'eligibility',
           group: 'participation',
           q: 'QUATATHON 2027 хакатонына кімдер қатыса алады?',
-          a: 'Бүкіл Қазақстан бойынша 13–18 жастағы (2026 жылғы 26 желтоқсанға қарай) жас әзірлеушілер, дизайнерлер және болашақ кәсіпкерлер: мектептердің 7–12-сынып оқушылары, колледждер мен ЖОО студенттері (1–4-курс). Командада 2–4 адам болуы тиіс; бір қатысушы тек бір командада бола алады.',
+          a: 'Қазақстанның барлық өңірінен 7–12-сынып оқушылары қатыса алады. Командада 2–4 адам болуы тиіс; бір қатысушы тек бір командада бола алады.',
         },
         {
           id: 'solo',
@@ -899,7 +899,7 @@ export const translations = {
     },
     hero: {
       eyebrow: 'QUATATHON 2027 · AI Hackathon',
-      title: 'AI Hackathon for youth aged 13–18 across Kazakhstan',
+      title: 'AI Hackathon for school students in grades 7–12 across Kazakhstan',
       prizeAmount: '850\u00A0000\u00A0₸',
       prizeLabel: 'prize pool',
       prizeNote: 'cash prizes, gifts & internships',
@@ -907,7 +907,7 @@ export const translations = {
       feeEarlyBadge: 'Early registration free until December 18',
       feePaidBadge: 'Fee: 3\u00A0000\u00A0₸ per team',
       chips: [
-        { icon: 'users', label: 'Who', value: 'ages 13–18, teams of 2–4, across Kazakhstan' },
+        { icon: 'users', label: 'Who', value: 'students in grades 7–12, teams of 2–4, across Kazakhstan' },
         { icon: 'calendar', label: 'Dates', value: 'online Dec 26–28, 2026, final Jan 6, 2027' },
         { icon: 'map', label: 'Where', value: 'online across Kazakhstan, final in Aktobe' },
       ],
@@ -925,11 +925,11 @@ export const translations = {
     about: {
       eyebrow: 'ABOUT THE HACKATHON',
       title: 'What is QUATATHON 2027',
-      p1: '"Quat" comes from the Kazakh word "қуат" — energy and strength. QUATATHON 2027 is a nationwide AI hackathon for young developers, designers, and future entrepreneurs aged 13–18 across Kazakhstan.',
+      p1: '"Quat" comes from the Kazakh word "қуат" — energy and strength. QUATATHON 2027 is a nationwide AI hackathon for school students in grades 7–12 across Kazakhstan who are interested in development, design, and entrepreneurship.',
       p2: 'QUATATHON is a youth organization bringing together hackathons, tech events, and hands-on learning — turning ideas into working prototypes and real solutions.',
       stats: [
         { value: '850\u00A0000\u00A0₸', label: 'total prize pool' },
-        { value: '13–18', label: 'age (years)' },
+        { value: '7–12', label: 'school grades' },
         { value: '2–4', label: 'per team' },
         { value: '12 hrs', label: 'onsite final in Aktobe' },
       ],
@@ -1004,7 +1004,7 @@ export const translations = {
       title: 'What a participant needs to do',
       subtitle: 'Step-by-step path from registration to pitching at the final.',
       steps: [
-        'Register on the website before Dec 25, 23:59 (UTC+5): each participant aged 13–18 (school grades 7–12, college or university year 1–4) creates an account.',
+        'Register on the website before Dec 25, 23:59 (UTC+5): each school student in grades 7–12 creates an account.',
         'Confirm your email if a confirmation link arrives and sign in to your personal cabinet.',
         'Form a team of 2–4 members: the captain creates a team in the cabinet and shares the join code, or find teammates in the site directories.',
         'Through Dec 18, registration is free (0\u00A0₸). From Dec 19, pay 3\u00A0000\u00A0₸ per team via Kaspi to +7 708 471 08 15 (Өмірәлі Әмірхан) with team name in comment; captain attaches receipt in cabinet.',
@@ -1207,7 +1207,7 @@ export const translations = {
           id: 'eligibility',
           group: 'participation',
           q: 'Who can participate in QUATATHON 2027?',
-          a: 'Young developers, designers, and future entrepreneurs aged 13–18 (as of December 26, 2026) across Kazakhstan: school students in grades 7–12, college or university students (years 1–4). Teams have 2–4 members; each participant may join only one team.',
+          a: 'School students in grades 7–12 from across Kazakhstan. Teams have 2–4 members; each participant may join only one team.',
         },
         {
           id: 'solo',

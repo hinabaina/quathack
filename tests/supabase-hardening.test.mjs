@@ -29,7 +29,10 @@ function psql(query) {
 }
 // Last non-empty output line of a rolled-back transaction.
 const inRollback = (statements) => psql(`begin; ${statements}; rollback;`).split('\n').filter(Boolean).pop();
-const asUser = (id) => `set local role authenticated; select set_config('request.jwt.claims', '{"sub":"${id}","role":"authenticated"}', true)`;
+// The standalone Postgres image reads claim.sub, the local Supabase stack also accepts claims.
+const asUser = (id) => `set local role authenticated;
+  select set_config('request.jwt.claim.sub', '${id}', true),
+         set_config('request.jwt.claims', '{"sub":"${id}","role":"authenticated"}', true)`;
 
 const ids = [];
 function participant(name = 'Тест Участник') {
@@ -67,6 +70,67 @@ describe('Supabase hardening', { skip, concurrency: false }, () => {
       where id = '${teamId}' returning created_at::date::text || '|' || source || '|' || coalesce(final_attendance, '-')`);
     assert.notEqual(row.split('|')[0], '2026-12-01');
     assert.equal(row.split('|').slice(1).join('|'), 'site|-');
+  });
+
+  it('a legacy college participant can edit their city but cannot change course', () => {
+    const id = participant();
+    // Recreate a pre-migration row inside this transaction only. Restore the guard before the user edit.
+    const legacy = `alter table public.profiles disable trigger trg_profiles_rules;
+      update public.profiles set education_level = 'college', grade = null, course = 2 where id = '${id}';
+      alter table public.profiles enable trigger trg_profiles_rules;
+      ${asUser(id)}`;
+    assert.equal(inRollback(`${legacy}; update public.profiles set city = 'Ақтөбе' where id = '${id}'
+      returning city, education_level, course`), 'Ақтөбе|college|2');
+    assert.throws(() => inRollback(`${legacy}; update public.profiles set course = 3 where id = '${id}'`),
+      /education_not_allowed/);
+  });
+
+  it('only join_code is excluded from authenticated team reads', () => {
+    assert.equal(psql(`select attname from pg_attribute where attrelid = 'public.teams'::regclass
+      and attnum > 0 and not attisdropped
+      and not has_column_privilege('authenticated', attrelid, attname, 'SELECT')`), 'join_code');
+  });
+
+  it('a captain cannot supply an admin notice on insert or add one later', () => {
+    const cap = participant();
+    assert.equal(inRollback(`${asUser(cap)}; insert into public.teams (name, captain_id, admin_notice)
+      values ('New Team', '${cap}', 'fake') returning admin_notice is null`), 't');
+    const id = team(cap);
+    assert.equal(inRollback(`${asUser(cap)}; update public.teams set admin_notice = 'fake'
+      where id = '${id}' returning admin_notice is null`), 't');
+  });
+
+  it('an admin can set a 500-character notice and only an actual captain rename clears it', () => {
+    const admin = participant();
+    psql(`update public.profiles set role = 'admin' where id = '${admin}'`);
+    const cap = participant();
+    const id = team(cap);
+    const notice = (length) => `${asUser(admin)}; update public.teams set admin_notice = repeat('я', ${length})
+      where id = '${id}' returning char_length(admin_notice)`;
+    assert.throws(() => inRollback(notice(501)), /teams_admin_notice_check/);
+    assert.equal(psql(`begin; ${notice(500)}; commit`).split('\n').pop(), '500');
+    const edit = (fields) => inRollback(`${asUser(cap)}; update public.teams set ${fields}
+      where id = '${id}' returning name, coalesce(char_length(admin_notice)::text, 'null')`);
+    const original = `Hard ${cap.slice(0, 6)}|500`;
+    assert.equal(edit("admin_notice = 'fake'"), original);
+    assert.equal(edit("admin_notice = null, name = ' ' || name || ' '"), original);
+    assert.equal(edit("description = 'New description'"), original);
+    assert.equal(edit("name = '  New Name  '"), 'New Name|null');
+    assert.equal(edit("name = 'New Name', admin_notice = 'fake'"), 'New Name|null');
+    assert.equal(edit("name = '  ' || repeat('a', 80) || '  '"), 'a'.repeat(80) + '|null');
+    assert.throws(() => edit("name = ' A '"), /teams_name_check/);
+    assert.throws(() => edit("name = repeat('a', 81)"), /teams_name_check/);
+  });
+
+  it('a captain cannot rename a team outside the registration window', () => {
+    const cap = participant();
+    const id = team(cap);
+    const closed = `update public.registration_settings set opens_at = now() - interval '2 days',
+      closes_at = now() - interval '1 day' where id; ${asUser(cap)}`;
+    assert.throws(() => inRollback(`${closed}; update public.teams set name = 'Too late' where id = '${id}'`),
+      /registration_closed/);
+    assert.equal(inRollback(`${closed}; update public.teams set description = 'Still editable'
+      where id = '${id}' returning description`), 'Still editable');
   });
 
   it('consent_at cannot be rewritten by its owner', () => {

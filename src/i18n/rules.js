@@ -110,11 +110,11 @@ export const rulesContent = {
         clauses: [
           {
             num: '2.1',
-            text: 'К участию в хакатоне допускаются молодые люди в возрасте от 13 до 18 лет включительно на дату старта онлайн-этапа — 26 декабря 2026 года (26.12.2026).',
+            text: 'В хакатоне могут участвовать только школьники 7–12 классов со всех регионов Казахстана.',
           },
           {
             num: '2.2',
-            text: 'Участниками могут быть учащиеся общеобразовательных школ (7–12 классы), студенты колледжей и высших учебных заведений (1–4 курсы) со всех регионов Казахстана.',
+            text: 'При регистрации участник указывает школу и класс. Дата рождения нужна для проверки корректности данных. Возраст не является критерием допуска.',
           },
           {
             num: '2.3',
@@ -141,7 +141,7 @@ export const rulesContent = {
         clauses: [
           {
             num: '3.1',
-            text: 'Регистрация на хакатон осуществляется через создание личного аккаунта на официальном сайте. При регистрации участник заполняет анкету: ФИО, дата рождения, номер телефона, учебное заведение, уровень обучения (школа, колледж или вуз) и класс или курс, формат участия и предпочитаемая роль в команде, а также даёт согласие на обработку персональных данных. Город, навыки, краткое описание и ники в Telegram, GitHub и Instagram участник по желанию добавляет в свой профиль на сайте.',
+            text: 'Регистрация на хакатон осуществляется через создание личного аккаунта на официальном сайте. При регистрации участник заполняет анкету: ФИО, дата рождения, номер телефона, школа, класс (7–12), формат участия и, по желанию, предпочитаемая роль в команде, а также даёт согласие на обработку персональных данных. Город, навыки, краткое описание и ники в Telegram, GitHub и Instagram участник по желанию добавляет в свой профиль на сайте.',
           },
           {
             num: '3.2',
@@ -583,11 +583,11 @@ export const rulesContent = {
         clauses: [
           {
             num: '10.1',
-            text: 'При регистрации и использовании платформы у участника запрашиваются следующие персональные данные: ФИО, адрес электронной почты, номер телефона, дата рождения, город, сведения об учебном заведении (школа/колледж/вуз, класс или курс), выбранная роль, навыки, краткое описание профиля и, по желанию участника, публичные ники в Telegram, GitHub и Instagram; для команд при оплате взноса — подтверждение перевода (чек Kaspi) и ссылки на проект.',
+            text: 'При регистрации и использовании платформы у участника запрашиваются следующие персональные данные: ФИО, адрес электронной почты, номер телефона, дата рождения, город, школа и класс, выбранная роль, навыки, краткое описание профиля и, по желанию участника, публичные ники в Telegram, GitHub и Instagram; для команд при оплате взноса — подтверждение перевода (чек Kaspi) и ссылки на проект.',
           },
           {
             num: '10.2',
-            text: 'Сбор и обработка данных осуществляются исключительно в целях проведения хакатона: проверки соответствия возрастному ограничению (13–18 лет на 26.12.2026), формирования и верификации команд, организации поиска сокомандников, связи организаторов с участниками, проверки оплаты взноса, оценивания работ и награждения.',
+            text: 'Сбор и обработка данных осуществляются исключительно в целях проведения хакатона: проверки класса участника и корректности данных, формирования и верификации команд, организации поиска сокомандников, связи организаторов с участниками, проверки оплаты взноса, оценивания работ и награждения.',
           },
           {
             num: '10.3',
@@ -717,11 +717,11 @@ export const rulesContent = {
         clauses: [
           {
             num: '2.1',
-            text: 'Хакатонға онлайн-кезең басталатын күні — 2026 жылғы 26 желтоқсанда (26.12.2026) жасы 13-тен 18-ге дейінгі (қоса алғанда) жастар қатыса алады.',
+            text: 'Хакатонға Қазақстанның барлық өңірінен тек 7–12-сынып оқушылары қатыса алады.',
           },
           {
             num: '2.2',
-            text: 'Қатысушылар ретінде Қазақстанның барлық өңірлерінен жалпы білім беретін мектептердің оқушылары (7–12 сыныптар), колледждер мен жоғары оқу орындарының студенттері (1–4 курстар) тіркеле алады.',
+            text: 'Қатысушы тіркелген кезде мектебі мен сыныбын көрсетеді. Туған күні деректердің дұрыстығын тексеру үшін қажет. Қатысуға рұқсат беру кезінде жас ескерілмейді.',
           },
           {
             num: '2.3',
@@ -748,7 +748,7 @@ export const rulesContent = {
         clauses: [
           {
             num: '3.1',
-            text: 'Хакатонға тіркелу ресми сайтта жеке аккаунт құру арқылы жүзеге асырылады. Тіркелу кезінде қатысушы сауалнаманы толтырады: Т.А.Ә., туған күні, телефон нөмірі, оқу орны, оқу деңгейі (мектеп, колледж немесе ЖОО) және сыныбы немесе курсы, қатысу форматы және командадағы қалаған рөлі, сондай-ақ дербес деректерді өңдеуге келісім береді. Қаласын, дағдыларын, қысқаша сипаттамасын және Telegram, GitHub, Instagram никтерін қатысушы қалауы бойынша сайттағы профиліне қосады.',
+            text: 'Хакатонға тіркелу ресми сайтта жеке аккаунт құру арқылы жүзеге асырылады. Тіркелу кезінде қатысушы сауалнаманы толтырады: Т.А.Ә., туған күні, телефон нөмірі, мектебі, сыныбы (7–12), қатысу форматы және өз қалауы бойынша командадағы рөлі, сондай-ақ дербес деректерді өңдеуге келісім береді. Қаласын, дағдыларын, қысқаша сипаттамасын және Telegram, GitHub, Instagram никтерін қатысушы қалауы бойынша сайттағы профиліне қосады.',
           },
           {
             num: '3.2',
@@ -1190,11 +1190,11 @@ export const rulesContent = {
         clauses: [
           {
             num: '10.1',
-            text: 'Тіркелу және платформаны пайдалану кезінде қатысушыдан мынадай дербес деректер сұралады: Т.А.Ә., электрондық пошта мекенжайы, телефон нөмірі, туған күні, қаласы, оқу орны туралы мәліметтер (мектеп/колледж/ЖОО, сынып немесе курс), таңдалған рөлі, дағдылары, профильдің қысқаша сипаттамасы және қатысушының қалауы бойынша Telegram, GitHub пен Instagram желілеріндегі жария никтері; жарнаны төлеу кезінде командалар үшін — аударымды растау (Kaspi чегі) және жоба сілтемелері.',
+            text: 'Тіркелу және платформаны пайдалану кезінде қатысушыдан мынадай дербес деректер сұралады: Т.А.Ә., электрондық пошта мекенжайы, телефон нөмірі, туған күні, қаласы, мектебі мен сыныбы, таңдалған рөлі, дағдылары, профильдің қысқаша сипаттамасы және қатысушының қалауы бойынша Telegram, GitHub пен Instagram желілеріндегі жария никтері; жарнаны төлеу кезінде командалар үшін — аударымды растау (Kaspi чегі) және жоба сілтемелері.',
           },
           {
             num: '10.2',
-            text: 'Деректерді жинау және өңдеу тек хакатонды өткізу мақсаттарында ғана жүзеге асырылады: жас шектеуіне сәйкестікті тексеру (26.12.2026 күні 13–18 жас), командаларды құру және растау, командаластарды іздеуді ұйымдастыру, ұйымдастырушылардың қатысушылармен байланысуы, жарна төлемін тексеру, жұмыстарды бағалау және марапаттау.',
+            text: 'Деректерді жинау және өңдеу тек хакатонды өткізу мақсаттарында ғана жүзеге асырылады: қатысушының сыныбын және деректердің дұрыстығын тексеру, командаларды құру және растау, командаластарды іздеуді ұйымдастыру, ұйымдастырушылардың қатысушылармен байланысуы, жарна төлемін тексеру, жұмыстарды бағалау және марапаттау.',
           },
           {
             num: '10.3',
@@ -1324,11 +1324,11 @@ export const rulesContent = {
         clauses: [
           {
             num: '2.1',
-            text: 'Participation is open to young people aged 13 to 18 inclusive as of the start date of the online stage — December 26, 2026 (26.12.2026).',
+            text: 'Participation is open only to school students in grades 7–12 from across Kazakhstan.',
           },
           {
             num: '2.2',
-            text: 'Eligible participants include secondary school students (grades 7–12) as well as college and university students (years/courses 1–4) from across Kazakhstan.',
+            text: 'Participants provide their school and grade at registration. The date of birth is used to check data accuracy. Age does not determine eligibility.',
           },
           {
             num: '2.3',
@@ -1355,7 +1355,7 @@ export const rulesContent = {
         clauses: [
           {
             num: '3.1',
-            text: 'Registration takes place by creating a personal account on the official website. When signing up, the participant fills in the form: full name, date of birth, phone number, educational institution, education level (school, college or university) and grade or course, participation format and preferred team role, and gives consent to personal data processing. City, skills, a short bio and Telegram, GitHub and Instagram handles are optional and can be added to the profile on the website.',
+            text: 'Registration takes place by creating a personal account on the official website. When signing up, the participant fills in the form: full name, date of birth, phone number, school, grade (7–12), participation format and optionally a preferred team role, and gives consent to personal data processing. City, skills, a short bio and Telegram, GitHub and Instagram handles are optional and can be added to the profile on the website.',
           },
           {
             num: '3.2',
@@ -1797,11 +1797,11 @@ export const rulesContent = {
         clauses: [
           {
             num: '10.1',
-            text: 'During registration and platform use, the following personal data is collected: full name, email address, phone number, date of birth, city, educational institution (school/college/university, grade or course), preferred role, skills, short bio, and optional public handles on Telegram, GitHub, and Instagram; for fee-paying teams — payment confirmation (Kaspi receipt) and project submission links.',
+            text: 'During registration and platform use, the following personal data is collected: full name, email address, phone number, date of birth, city, school, grade, preferred role, skills, short bio, and optional public handles on Telegram, GitHub, and Instagram; for fee-paying teams — payment confirmation (Kaspi receipt) and project submission links.',
           },
           {
             num: '10.2',
-            text: 'Personal data is processed strictly for running the hackathon: verifying age eligibility (13–18 years old as of 26.12.2026), forming and verifying teams, enabling teammate discovery, organizer communications, fee verification, project evaluation, and prize distribution.',
+            text: 'Personal data is processed strictly for running the hackathon: verifying school grade and data accuracy, forming and verifying teams, enabling teammate discovery, organizer communications, fee verification, project evaluation, and prize distribution.',
           },
           {
             num: '10.3',

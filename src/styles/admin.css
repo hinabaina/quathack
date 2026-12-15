@@ -366,3 +366,20 @@
     font-size: 13px;
   }
 }
+
+.qt-notice-editor {
+  margin-top: 8px;
+  width: min(280px, 100%);
+  overflow-wrap: anywhere;
+}
+
+.qt-notice-editor summary {
+  color: var(--accent-bright);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 0;
+}
+
+.qt-notice-editor form {
+  margin-top: 6px;
+}

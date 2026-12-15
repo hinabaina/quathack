@@ -604,3 +604,19 @@
   flex: none;
   white-space: nowrap;
 }
+
+.qt-portal-shell .qt-captain-notice .qt-alert-row > div {
+  flex: 1 1 280px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.qt-portal-shell .qt-captain-notice p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+
+.qt-portal-shell .qt-rename-form {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
