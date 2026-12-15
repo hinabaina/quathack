@@ -4,6 +4,7 @@ import { ArrowLeft, ExternalLink, EyeOff, MapPin, UserRoundPen, Users } from 'lu
 import { getPerson } from '../lib/community.js';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import {
   TEAM_MAX_MEMBERS,
   communityText,
@@ -48,6 +49,7 @@ export default function PersonPage() {
 
   const loading = authLoading || (Boolean(user) && result.key !== key);
   const person = result.person;
+  useDocumentTitle('person', person?.full_name);
   const isMe = Boolean(user && person && person.id === user.id);
   const skills = Array.isArray(person?.skills) ? person.skills : [];
   const links = LINK_KINDS.filter(({ kind }) => person?.[kind]);

@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CheckSquare, Send, UserSearch, Users, Zap } from 'lucide-react';
+import { ArrowUpRight, CheckSquare, LayoutDashboard, Send, UserSearch, Users, Zap } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 import { useReveal } from '../hooks/useReveal';
 
 export default function Participants() {
   const { t } = useLanguage();
+  const { signedIn } = useAuth();
   const [layoutRef, layoutRevealed] = useReveal();
 
   return (
@@ -65,10 +67,17 @@ export default function Participants() {
                   <span key={role} className="qt-tag">{role}</span>
                 ))}
               </div>
-              <a href="#register" className="qt-regbtn qt-regbtn-compact qt-btn-zap">
-                <Zap size={16} aria-hidden="true" />
-                <span>{t.participants.ctaBtn}</span>
-              </a>
+              {signedIn ? (
+                <Link to="/cabinet" className="qt-regbtn qt-regbtn-compact qt-btn-zap">
+                  <LayoutDashboard size={16} aria-hidden="true" />
+                  <span>{t.portal.nav.cabinet}</span>
+                </Link>
+              ) : (
+                <a href="#register" className="qt-regbtn qt-regbtn-compact qt-btn-zap">
+                  <Zap size={16} aria-hidden="true" />
+                  <span>{t.participants.ctaBtn}</span>
+                </a>
+              )}
             </div>
           </div>
         </div>

@@ -32,10 +32,12 @@ import { cancelJoinRequest, joinTeamByCode, leaveTeam, listMyRequests, respondJo
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { authText } from '../i18n/auth';
 import { communityText, errorText, fill } from '../i18n/community';
 import { normalizeRequests, useRegistrationSettings } from './communityHooks';
 import { ConfirmButton, JoinCodeBox, LiveStatus, RequestItem } from './communityShared';
+import CompleteProfileCard from './CompleteProfileCard';
 import '../styles/portal.css';
 
 const JOIN_CODE_RE = /^[A-Z0-9]{6}$/;
@@ -92,6 +94,7 @@ function normalizeJoinCode(value) {
 
 export default function CabinetPage() {
   const { language, t } = useLanguage();
+  useDocumentTitle('cabinet');
   const at = authText[language] || authText.ru;
   const ct = communityText[language] || communityText.ru;
   const { isConfigured, user, profile, isAdmin, loading: authLoading, refreshProfile, signOut } = useAuth();
@@ -100,6 +103,8 @@ export default function CabinetPage() {
   const [roster, setRoster] = useState([]);
   const [payment, setPayment] = useState(null);
   const [submission, setSubmission] = useState(null);
+  // People named in the Google Forms application who have not joined yet (empty for site teams).
+  const [expectedMembers, setExpectedMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -174,12 +179,13 @@ export default function CabinetPage() {
           setRoster([]);
           setPayment(null);
           setSubmission(null);
+          setExpectedMembers([]);
           setError('');
           setLoading(false);
           return;
         }
 
-        const [teamRes, rosterRes, payRes, subRes] = await Promise.all([
+        const [teamRes, rosterRes, payRes, subRes, expectedRes] = await Promise.all([
           supabase
             .from('teams')
             .select('id, name, case_id, captain_id, status, created_at, join_code')
@@ -200,6 +206,11 @@ export default function CabinetPage() {
             .select('id, updated_at, links_verified')
             .eq('team_id', membership.team_id)
             .maybeSingle(),
+          supabase
+            .from('team_expected_members')
+            .select('id, position, full_name, telegram, school')
+            .eq('team_id', membership.team_id)
+            .order('position'),
         ]);
 
         if (!active) return;
@@ -214,6 +225,8 @@ export default function CabinetPage() {
         setRoster(Array.isArray(rosterRes.data) ? rosterRes.data : []);
         setPayment(payRes.data || null);
         setSubmission(subRes.data || null);
+        // The table exists only after 20261218_form_import.sql; any error hides the block.
+        setExpectedMembers(!expectedRes.error && Array.isArray(expectedRes.data) ? expectedRes.data : []);
       } catch {
         if (active) setError(t.portal.common.networkError);
       } finally {
@@ -633,6 +646,10 @@ export default function CabinetPage() {
         ? 'member'
         : 'solo';
 
+  // Accounts imported from the application form complete birth date and studies first.
+  const needsCompletion =
+    profile?.source === 'google_form' && (!profile.birth_date || (!profile.grade && !profile.course));
+
   const displayName = profile?.full_name || user.email;
   const roleLabel = t.portal.common.roles[profile?.role || 'participant'];
   const participationLabel = at.cabinet.participationLabels[participation] || participation;
@@ -775,6 +792,10 @@ export default function CabinetPage() {
     };
   }
 
+  if (needsCompletion) {
+    nextStep = { icon: UserRoundPen, title: ct.cabinet.complete.title, desc: ct.cabinet.complete.desc, action: null };
+  }
+
   const NextStepIcon = nextStep.icon;
   const incomingRequests = requests.filter((r) => r.direction === 'incoming' && r.status === 'pending');
   const outgoingRequests = requests.filter((r) => r.direction === 'outgoing' && r.status === 'pending');
@@ -885,20 +906,34 @@ export default function CabinetPage() {
         <LiveStatus message={notice} />
 
         {/* Next-Step Card First */}
-        <article
-          className="qt-portal-next-card"
-          aria-label={at.cabinet.nextStepLabel}
-        >
-          <div className="qt-portal-next-body">
-            <div className="qt-next-step-kicker">
-              <NextStepIcon size={16} aria-hidden="true" />
-              <span>{at.cabinet.nextStepLabel}</span>
+        {needsCompletion ? (
+          <CompleteProfileCard
+            key={user.id}
+            ct={ct}
+            language={language}
+            profile={profile}
+            userId={user.id}
+            onSaved={async () => {
+              await refreshProfile();
+              setNotice(ct.cabinet.complete.saved);
+            }}
+          />
+        ) : (
+          <article
+            className="qt-portal-next-card"
+            aria-label={at.cabinet.nextStepLabel}
+          >
+            <div className="qt-portal-next-body">
+              <div className="qt-next-step-kicker">
+                <NextStepIcon size={16} aria-hidden="true" />
+                <span>{at.cabinet.nextStepLabel}</span>
+              </div>
+              <h2 className="qt-portal-next-title">{nextStep.title}</h2>
+              <p className="qt-small-muted">{nextStep.desc}</p>
             </div>
-            <h2 className="qt-portal-next-title">{nextStep.title}</h2>
-            <p className="qt-small-muted">{nextStep.desc}</p>
-          </div>
-          <div className="qt-portal-next-actions">{nextStep.action}</div>
-        </article>
+            <div className="qt-portal-next-actions">{nextStep.action}</div>
+          </article>
+        )}
 
         <div className="qt-cabinet-grid">
           {/* Команда */}
@@ -1118,6 +1153,32 @@ export default function CabinetPage() {
                     <p className="qt-small-warn">{t.portal.cabinet.membersCountHint}</p>
                   )}
                 </div>
+
+                {expectedMembers.length > 0 && (
+                  <div className="qt-subpanel">
+                    <h3>{ct.cabinet.expected.title}</h3>
+                    <p className="qt-small-muted">{ct.cabinet.expected.hint}</p>
+                    <ul className="qt-expected-list">
+                      {expectedMembers.map((m) => (
+                        <li key={m.id}>
+                          <strong>{m.full_name}</strong>
+                          {m.telegram && (
+                            <a
+                              href={`https://t.me/${encodeURIComponent(m.telegram)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="qt-inline-link"
+                              aria-label={fill(ct.cabinet.expected.telegramLabel, { name: m.full_name, nick: m.telegram })}
+                            >
+                              @{m.telegram}
+                            </a>
+                          )}
+                          {m.school && <span className="qt-small-muted">{m.school}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 {(!isCaptain || roster.length <= 1) && (
                   <div className="qt-subpanel">

@@ -13,6 +13,7 @@ import { isBeforeSubmissionDeadline } from '../config';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { authText } from '../i18n/auth';
 import '../styles/portal.css';
 
@@ -24,6 +25,7 @@ function isValidHttpsUrl(value, optional = false) {
 
 export default function SubmitPage() {
   const { language, t } = useLanguage();
+  useDocumentTitle('submit');
   const at = authText[language] || authText.ru;
   const { isConfigured, user, loading: authLoading } = useAuth();
 

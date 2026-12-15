@@ -12,6 +12,7 @@ import {
 } from '../lib/community.js';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { PROFILE_LIMITS, TEAM_MAX_MEMBERS, communityText, errorText, fill } from '../i18n/community';
 import { asRow, normalizeRequests, teamCaptainId, teamMemberCount, teamMembers, useMyTeam } from './communityHooks';
 import {
@@ -191,6 +192,7 @@ export default function TeamPage() {
 
   const loading = authLoading || (Boolean(user) && result.key !== key && !result.team);
   const team = result.team;
+  useDocumentTitle('team', team?.name);
   const members = teamMembers(team);
   const count = teamMemberCount(team);
   const captainId = teamCaptainId(team);

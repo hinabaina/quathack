@@ -14,6 +14,7 @@ import {
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { adminText } from '../i18n/admin';
 import { downloadCsv } from '../lib/csv';
 import { GRADES, TEAM_FEE_KZT, teamNeedsFee } from '../../shared/registration.js';
@@ -25,6 +26,12 @@ const JudgeResultsPanel = lazy(() => import('./JudgeResultsPanel'));
 const BASE_PROFILE_COLUMNS =
   'id, full_name, birth_date, phone, school_or_university, role, created_at';
 const EXTENDED_PROFILE_COLUMNS = `${BASE_PROFILE_COLUMNS}, participation, preferred_role, grade, education_level, course, city, telegram`;
+// source ('site' | 'google_form') exists after 20261218_form_import.sql.
+const FULL_PROFILE_COLUMNS = `${EXTENDED_PROFILE_COLUMNS}, source`;
+const TEAM_COLUMNS = 'id, name, case_id, captain_id, status, created_at';
+
+const isMissingColumn = (error) =>
+  Boolean(error) && (error.code === '42703' || /column\s+.*\s+does not exist/i.test(error.message || ''));
 
 function currentIsoTimestamp() {
   return new Date().toISOString();
@@ -40,6 +47,7 @@ function getTodayDateString() {
 
 export default function AdminPage() {
   const { language, t } = useLanguage();
+  useDocumentTitle('admin');
   const at = adminText[language] || adminText.ru;
 
   // School grade, or college / university with the year of study.
@@ -65,6 +73,7 @@ export default function AdminPage() {
   const [participationFilter, setParticipationFilter] = useState('all');
   const [roleFilter, setRoleFilter] = useState('all');
   const [gradeFilter, setGradeFilter] = useState('all');
+  const [sourceFilter, setSourceFilter] = useState('all');
 
   // Payment filters & review state
   const [paymentStatusFilter, setPaymentStatusFilter] = useState('all');
@@ -91,7 +100,7 @@ export default function AdminPage() {
       try {
         const profQuery = supabase
           .from('profiles')
-          .select(EXTENDED_PROFILE_COLUMNS)
+          .select(FULL_PROFILE_COLUMNS)
           .order('created_at', { ascending: false });
 
         let [payRes, teamRes, subRes, profRes] = await Promise.all([
@@ -103,7 +112,7 @@ export default function AdminPage() {
             .order('created_at', { ascending: false }),
           supabase
             .from('teams')
-            .select('id, name, case_id, captain_id, status, created_at')
+            .select(`${TEAM_COLUMNS}, source`)
             .order('created_at', { ascending: false }),
           supabase
             .from('submissions')
@@ -113,11 +122,18 @@ export default function AdminPage() {
           profQuery,
         ]);
 
-        if (
-          profRes.error &&
-          (profRes.error.code === '42703' ||
-            /column\s+.*\s+does not exist/i.test(profRes.error.message || ''))
-        ) {
+        if (isMissingColumn(teamRes.error)) {
+          teamRes = await supabase.from('teams').select(TEAM_COLUMNS).order('created_at', { ascending: false });
+        }
+
+        if (isMissingColumn(profRes.error)) {
+          profRes = await supabase
+            .from('profiles')
+            .select(EXTENDED_PROFILE_COLUMNS)
+            .order('created_at', { ascending: false });
+        }
+
+        if (isMissingColumn(profRes.error)) {
           profRes = await supabase
             .from('profiles')
             .select(BASE_PROFILE_COLUMNS)
@@ -345,6 +361,8 @@ export default function AdminPage() {
         return false;
       }
     }
+
+    if (sourceFilter !== 'all' && (reg.source || 'site') !== sourceFilter) return false;
 
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
@@ -847,6 +865,11 @@ export default function AdminPage() {
                         <tr key={tm.id}>
                           <td data-label={t.portal.admin.teamCol}>
                             <strong>{tm.name}</strong>
+                            {tm.source === 'google_form' && (
+                              <span className="qt-badge-source" title={at.source.teamHint}>
+                                {at.source.badge}
+                              </span>
+                            )}
                           </td>
                           <td data-label={t.portal.admin.caseCol}>
                             {t.portal.common.cases[tm.case_id] || tm.case_id}
@@ -983,6 +1006,17 @@ export default function AdminPage() {
                   <option value="college">{at.education.college}</option>
                   <option value="university">{at.education.university}</option>
                 </select>
+
+                <select
+                  className="qt-admin-select"
+                  value={sourceFilter}
+                  onChange={(e) => setSourceFilter(e.target.value)}
+                  aria-label={at.source.label}
+                >
+                  <option value="all">{at.source.all}</option>
+                  <option value="site">{at.source.site}</option>
+                  <option value="google_form">{at.source.google_form}</option>
+                </select>
               </div>
 
               <div className="qt-admin-toolbar-right">
@@ -999,7 +1033,11 @@ export default function AdminPage() {
             </div>
 
             {/* Информация о фильтрации */}
-            {(searchQuery || participationFilter !== 'all' || roleFilter !== 'all' || gradeFilter !== 'all') && (
+            {(searchQuery ||
+              participationFilter !== 'all' ||
+              roleFilter !== 'all' ||
+              gradeFilter !== 'all' ||
+              sourceFilter !== 'all') && (
               <div className="qt-admin-results-info">
                 <span>
                   {at.filters.showing
@@ -1014,6 +1052,7 @@ export default function AdminPage() {
                     setParticipationFilter('all');
                     setRoleFilter('all');
                     setGradeFilter('all');
+                    setSourceFilter('all');
                   }}
                 >
                   {at.filters.reset}
@@ -1052,6 +1091,11 @@ export default function AdminPage() {
                         <tr key={reg.id}>
                           <td data-label={at.table.fullName}>
                             <strong>{reg.full_name}</strong>
+                            {reg.source === 'google_form' && (
+                              <span className="qt-badge-source" title={at.source.hint}>
+                                {at.source.badge}
+                              </span>
+                            )}
                           </td>
                           <td data-label={at.table.participation}>
                             {reg.participation ? (

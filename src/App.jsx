@@ -18,6 +18,7 @@ import ChatBotLauncher from './components/ChatBotLauncher';
 import { CONFIG } from './config';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
+import { useDocumentTitle } from './hooks/useDocumentTitle';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
@@ -34,6 +35,7 @@ const JudgePage = lazy(() => import('./pages/JudgePage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function HomePage() {
+  useDocumentTitle('home');
   return (
     <>
       <Hero />

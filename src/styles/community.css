@@ -301,6 +301,15 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+.qt-portal-shell .qt-profile-password {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 560px;
+  margin-top: 18px;
+}
+.qt-portal-shell .qt-profile-password h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.qt-portal-shell .qt-profile-password p { margin: 0; }
 .qt-portal-shell .qt-profile-actions {
   grid-column: 1 / -1;
   display: flex;
@@ -541,6 +550,35 @@
   border: 1px solid rgba(220, 38, 38, 0.5);
 }
 
+/* ---------- Cabinet: completing an imported profile, expected members ---------- */
+.qt-portal-shell .qt-complete-card {
+  margin-bottom: 20px;
+  border-color: var(--accent-bright, #A78BFA);
+}
+.qt-portal-shell .qt-complete-card > p { margin: 6px 0 0; }
+.qt-portal-shell .qt-complete-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin-top: 18px;
+}
+.qt-portal-shell .qt-complete-wide { grid-column: 1 / -1; margin: 0; }
+.qt-portal-shell .qt-expected-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.qt-portal-shell .qt-expected-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 990px) {
   .qt-portal-shell .qt-profile-layout { grid-template-columns: minmax(0, 1fr); }
@@ -554,6 +592,7 @@
   .qt-portal-shell .qt-skill-add { flex-wrap: wrap; }
   .qt-portal-shell .qt-skill-add button { width: 100%; }
   .qt-portal-shell .qt-join-code { font-size: 19px; letter-spacing: 0.16em; }
+  .qt-portal-shell .qt-complete-form { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .qt-portal-shell .qt-person-card,

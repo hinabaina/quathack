@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, ExternalLink, Plus, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ExternalLink, KeyRound, Plus, X } from 'lucide-react';
 import { getPerson, updateMyProfile } from '../lib/community.js';
+import { passwordError } from '../../shared/registration.js';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import {
   HANDLE_PATTERNS,
   PROFILE_LIMITS,
@@ -47,8 +49,137 @@ function validate(form, pe) {
   return errors;
 }
 
+// Maps a Supabase Auth error from updateUser to a key of profile.password.errors.
+function passwordChangeErrorKey(error) {
+  const code = String(error?.code || '');
+  const message = String(error?.message || '').toLowerCase();
+  if (code === 'same_password' || message.includes('different from the old password')) return 'same';
+  if (code === 'weak_password' || message.includes('password should')) return 'weak_password';
+  if (code === 'reauthentication_needed' || code === 'session_not_found' || message.includes('session missing')) {
+    return 'session';
+  }
+  if (error?.name === 'AuthRetryableFetchError' || /failed to fetch|network|load failed/.test(message)) return 'network';
+  return 'unknown';
+}
+
+// New password + repeat, same rules as at sign-up; the change applies to the signed-in account.
+function PasswordSection({ pwt, email }) {
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState({ text: '', tone: 'ok' });
+
+  const change = (setter, name) => (event) => {
+    setter(event.target.value);
+    setNotice({ text: '', tone: 'ok' });
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (saving) return;
+    const code = passwordError(password);
+    const next = {
+      password: code ? pwt.errors[code] : undefined,
+      confirm: !code && confirm !== password ? pwt.errors.mismatch : undefined,
+    };
+    setErrors(next);
+    if (next.password || next.confirm) {
+      document.getElementById(next.password ? 'profile-new-password' : 'profile-confirm-password')?.focus();
+      return;
+    }
+    setSaving(true);
+    let error = null;
+    try {
+      ({ error } = await supabase.auth.updateUser({ password }));
+    } catch (err) {
+      error = err;
+    }
+    setSaving(false);
+    if (error) {
+      const key = passwordChangeErrorKey(error);
+      if (key === 'same' || key === 'weak_password') {
+        setErrors({ password: pwt.errors[key] });
+        document.getElementById('profile-new-password')?.focus();
+      } else {
+        setNotice({ text: pwt.errors[key], tone: 'error' });
+      }
+      return;
+    }
+    setPassword('');
+    setConfirm('');
+    setNotice({ text: pwt.saved, tone: 'ok' });
+  };
+
+  const fieldError = (name) =>
+    errors[name] ? (
+      <span id={`profile-${name}-pw-error`} className="qt-portal-field-error">
+        <AlertCircle size={15} aria-hidden="true" />
+        <span>{errors[name]}</span>
+      </span>
+    ) : null;
+
+  return (
+    <form className="qt-elevated-card qt-profile-password" onSubmit={submit} noValidate aria-labelledby="profile-password-title">
+      <h2 id="profile-password-title" className="qt-portal-h2">
+        <KeyRound size={19} aria-hidden="true" />
+        {pwt.title}
+      </h2>
+      <p className="qt-small-muted">{pwt.desc}</p>
+      {/* Lets password managers attach the new password to the right account. */}
+      <input type="email" autoComplete="username" value={email || ''} readOnly hidden />
+      <div className="qt-field">
+        <label htmlFor="profile-new-password">{pwt.newPassword}</label>
+        <input
+          id="profile-new-password"
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          maxLength={200}
+          aria-invalid={Boolean(errors.password)}
+          aria-describedby={['profile-password-hint', errors.password ? 'profile-password-pw-error' : null].filter(Boolean).join(' ')}
+          onChange={change(setPassword, 'password')}
+        />
+        <span id="profile-password-hint" className="qt-field-hint">
+          {pwt.hint}
+        </span>
+        {fieldError('password')}
+      </div>
+      <div className="qt-field">
+        <label htmlFor="profile-confirm-password">{pwt.confirmPassword}</label>
+        <input
+          id="profile-confirm-password"
+          type="password"
+          autoComplete="new-password"
+          value={confirm}
+          maxLength={200}
+          aria-invalid={Boolean(errors.confirm)}
+          aria-describedby={errors.confirm ? 'profile-confirm-pw-error' : undefined}
+          onChange={change(setConfirm, 'confirm')}
+        />
+        {fieldError('confirm')}
+      </div>
+      <div
+        className={`qt-live-status ${notice.text ? `is-${notice.tone}` : ''}`}
+        role={notice.tone === 'error' ? 'alert' : 'status'}
+        aria-live="polite"
+      >
+        {notice.text && (notice.tone === 'error' ? <AlertCircle size={16} aria-hidden="true" /> : <CheckCircle2 size={16} aria-hidden="true" />)}
+        {notice.text}
+      </div>
+      <div className="qt-form-actions">
+        <button type="submit" className="qt-btn-primary" disabled={saving}>
+          {saving ? pwt.saving : pwt.submit}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export default function ProfilePage() {
   const { language } = useLanguage();
+  useDocumentTitle('profile');
   const ct = communityText[language] || communityText.ru;
   const pt = ct.profile;
   const { isConfigured, user, profile, loading: authLoading, refreshProfile } = useAuth();
@@ -415,6 +546,7 @@ export default function ProfilePage() {
           </div>
         </div>
         {body}
+        {isConfigured && user && !loading && <PasswordSection key={user.id} pwt={pt.password} email={user.email} />}
       </div>
     </section>
   );

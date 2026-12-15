@@ -4,6 +4,7 @@ import { ROLES } from '../../shared/registration.js';
 import { listTeams } from '../lib/community.js';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { TEAM_MAX_MEMBERS, communityText, fill } from '../i18n/community';
 import { useDebouncedParams, useMyTeam, usePagedList } from './communityHooks';
 import { AuthGate, CatalogResults, PortalLoading } from './communityShared';
@@ -69,6 +70,7 @@ function TeamCard({ team, ct, isMine }) {
 
 export default function TeamsPage() {
   const { language } = useLanguage();
+  useDocumentTitle('teams');
   const ct = communityText[language] || communityText.ru;
   const { user, loading: authLoading } = useAuth();
   const myTeam = useMyTeam(user?.id);

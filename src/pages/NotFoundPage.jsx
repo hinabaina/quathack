@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { communityText } from '../i18n/community';
 import '../styles/portal.css';
 
 export default function NotFoundPage() {
   const { language } = useLanguage();
+  useDocumentTitle('notFound');
   const ct = communityText[language] || communityText.ru;
   return (
     <section className="qt-page qt-portal-shell">

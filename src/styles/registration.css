@@ -244,6 +244,15 @@ select.qt-reg-select {
   gap: 4px;
 }
 
+.qt-reg-optional {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.qt-reg-already-actions a {
+  text-decoration: none;
+}
+
 /* Participation Option Cards (3 columns) */
 .qt-reg-cards-3 {
   display: grid;

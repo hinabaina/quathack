@@ -4,6 +4,7 @@ import { ROLES } from '../../shared/registration.js';
 import { listPeople } from '../lib/community.js';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import {
   TEAM_MAX_MEMBERS,
   communityText,
@@ -86,6 +87,7 @@ function PersonCard({ person, ct, isMe, canInvite, teamName }) {
 
 export default function PeoplePage() {
   const { language } = useLanguage();
+  useDocumentTitle('people');
   const ct = communityText[language] || communityText.ru;
   const { user, loading: authLoading } = useAuth();
   const myTeam = useMyTeam(user?.id);

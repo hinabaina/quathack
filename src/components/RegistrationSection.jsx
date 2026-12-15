@@ -14,6 +14,7 @@ import {
   RefreshCw,
   ShieldCheck,
   UserPlus,
+  UserRound,
 } from 'lucide-react';
 import {
   validateRegistration,
@@ -34,6 +35,7 @@ import {
 } from '../../shared/registration.js';
 import { isSupabaseConfigured } from '../lib/supabaseConfig';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 import { registrationText } from '../i18n/registration';
 import BrickBuddy from './BrickBuddy';
 import '../styles/registration.css';
@@ -133,6 +135,7 @@ export default function RegistrationSection() {
   const { language } = useLanguage();
   const t = registrationText[language] || registrationText.ru;
   const navigate = useNavigate();
+  const { signedIn } = useAuth();
 
   const [form, setForm] = useState(INITIAL_FORM);
   const [errorCodes, setErrorCodes] = useState({});
@@ -609,6 +612,26 @@ export default function RegistrationSection() {
                   {t.success.resetButton}
                 </button>
               </div>
+            ) : signedIn ? (
+              <div className="qt-reg-success-card qt-reg-success-panel" role="status">
+                <div className="qt-reg-success-head">
+                  <div className="qt-reg-success-icon" aria-hidden="true">
+                    <CheckCircle2 size={32} />
+                  </div>
+                  <h3 className="qt-reg-success-title">{t.already.title}</h3>
+                  <p className="qt-reg-success-sub">{t.already.subtitle}</p>
+                </div>
+                <div className="qt-reg-confirm-actions qt-reg-already-actions">
+                  <Link to="/cabinet" className="qt-reg-login-btn">
+                    <span>{t.already.cabinetButton}</span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                  <Link to="/profile" className="qt-reg-resend-btn">
+                    <UserRound size={16} aria-hidden="true" />
+                    <span>{t.already.profileButton}</span>
+                  </Link>
+                </div>
+              </div>
             ) : (
               <div className="qt-reg-form-card">
                 {regState === 'upcoming' && (
@@ -1008,12 +1031,11 @@ export default function RegistrationSection() {
                   <fieldset className="qt-reg-fieldset">
                     <legend className="qt-reg-legend">
                       <span>{t.fields.role.label}</span>
-                      <span className="qt-req" aria-hidden="true">*</span>
-                      <span className="qt-visually-hidden"> {t.required}</span>
+                      <span className="qt-reg-optional">({t.optional})</span>
                     </legend>
                     <div className="qt-reg-chips-grid qt-reg-chips-roles">
-                      {ROLES.map((r, idx) => (
-                        <label key={r} className="qt-reg-chip">
+                      {['', ...ROLES].map((r, idx) => (
+                        <label key={r || 'none'} className="qt-reg-chip">
                           <input
                             ref={idx === 0 ? roleRef : undefined}
                             type="radio"
@@ -1026,7 +1048,7 @@ export default function RegistrationSection() {
                             aria-invalid={Boolean(roleErrorText)}
                             aria-describedby={roleErrorText ? 'reg-role-err' : undefined}
                           />
-                          <span className="qt-reg-chip-content">{t.fields.role[r]}</span>
+                          <span className="qt-reg-chip-content">{r ? t.fields.role[r] : t.fields.role.none}</span>
                         </label>
                       ))}
                     </div>

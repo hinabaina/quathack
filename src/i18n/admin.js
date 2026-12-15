@@ -27,6 +27,15 @@ export const adminText = {
       emptyFiltered: 'По вашему запросу ничего не найдено',
       showing: 'Показано {count} из {total}',
     },
+    source: {
+      label: 'Источник',
+      all: 'Все источники',
+      site: 'Регистрация на сайте',
+      google_form: 'Анкета Google Forms',
+      badge: 'Анкета',
+      hint: 'Аккаунт создан по анкете Google Forms',
+      teamHint: 'Команда перенесена из анкеты Google Forms',
+    },
     table: {
       fullName: 'ФИО',
       participation: 'Формат',
@@ -156,6 +165,15 @@ export const adminText = {
       emptyFiltered: 'Сұранысыңыз бойынша ештеңе табылмады',
       showing: '{total} қатысушының {count}-і көрсетілді',
     },
+    source: {
+      label: 'Дереккөз',
+      all: 'Барлық дереккөз',
+      site: 'Сайттағы тіркелу',
+      google_form: 'Google Forms сауалнамасы',
+      badge: 'Сауалнама',
+      hint: 'Аккаунт Google Forms сауалнамасы бойынша жасалған',
+      teamHint: 'Команда Google Forms сауалнамасынан көшірілген',
+    },
     table: {
       fullName: 'Аты-жөні',
       participation: 'Формат',
@@ -284,6 +302,15 @@ export const adminText = {
       reset: 'Reset filters',
       emptyFiltered: 'No results match your criteria',
       showing: 'Showing {count} of {total}',
+    },
+    source: {
+      label: 'Source',
+      all: 'All sources',
+      site: 'Registered on the site',
+      google_form: 'Google Forms application',
+      badge: 'Application',
+      hint: 'Account created from the Google Forms application',
+      teamHint: 'Team imported from the Google Forms application',
     },
     table: {
       fullName: 'Full name',

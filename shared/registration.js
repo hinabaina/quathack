@@ -85,6 +85,16 @@ export function registrationState(nowMs = Date.now()) {
   return 'open';
 }
 
+// Password rules for sign-up and password change: 8–72 bytes with at least one letter and one digit.
+// Returns an ERROR_CODES entry or null.
+export function passwordError(password) {
+  if (typeof password !== 'string' || !password) return 'required';
+  if (password.length < LIMITS.password.min) return 'too_short';
+  if (new TextEncoder().encode(password).length > LIMITS.password.max) return 'too_long';
+  if (!/\p{L}/u.test(password) || !/\d/.test(password)) return 'weak_password';
+  return null;
+}
+
 /**
  * Validates raw form input.
  * @returns {{ ok: boolean, data: object|null, errors: Record<string, string> }}
@@ -106,10 +116,8 @@ export function validateRegistration(input) {
   else if (!EMAIL_RE.test(email)) errors.email = 'invalid';
 
   const password = typeof raw.password === 'string' ? raw.password : '';
-  if (!password) errors.password = 'required';
-  else if (password.length < LIMITS.password.min) errors.password = 'too_short';
-  else if (new TextEncoder().encode(password).length > LIMITS.password.max) errors.password = 'too_long';
-  else if (!/\p{L}/u.test(password) || !/\d/.test(password)) errors.password = 'weak_password';
+  const passwordCode = passwordError(password);
+  if (passwordCode) errors.password = passwordCode;
 
   const phoneRaw = typeof raw.phone === 'string' ? raw.phone.trim() : '';
   const phone = normalizePhone(phoneRaw);
@@ -149,9 +157,9 @@ export function validateRegistration(input) {
   if (!participation) errors.participation = 'required';
   else if (!PARTICIPATION.includes(participation)) errors.participation = 'invalid';
 
-  const role = raw.role;
-  if (!role) errors.role = 'required';
-  else if (!ROLES.includes(role)) errors.role = 'invalid';
+  // The role in the team is optional; when given it must be one of ROLES.
+  const role = raw.role || null;
+  if (role !== null && !ROLES.includes(role)) errors.role = 'invalid';
 
   if (raw.consent !== true) errors.consent = 'consent_required';
 
@@ -178,7 +186,7 @@ export function toSignUpMetadata(data, lang = 'ru') {
     grade: data.grade ?? null,
     course: data.course ?? null,
     participation: data.participation,
-    preferred_role: data.role,
+    preferred_role: data.role || null,
     consent_at: new Date().toISOString(),
     registration_lang: ['ru', 'kz', 'en'].includes(lang) ? lang : 'ru',
   };

@@ -4,6 +4,7 @@ import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, RefreshCw } from 'l
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { authText } from '../i18n/auth';
 import '../styles/portal.css';
 
@@ -29,6 +30,7 @@ function isRateLimited(err) {
 
 export default function LoginPage() {
   const { language, t } = useLanguage();
+  useDocumentTitle('login');
   const at = authText[language] || authText.ru;
   const { isConfigured, user } = useAuth();
   const navigate = useNavigate();
@@ -344,12 +346,14 @@ export default function LoginPage() {
                 >
                   {t.portal.login.forgotPassword}
                 </button>
-                <span>
-                  {t.portal.login.noAccount}{' '}
-                  <Link to="/#register" className="qt-inline-link">
-                    {t.portal.login.registerLink}
-                  </Link>
-                </span>
+                {!user && (
+                  <span>
+                    {t.portal.login.noAccount}{' '}
+                    <Link to="/#register" className="qt-inline-link">
+                      {t.portal.login.registerLink}
+                    </Link>
+                  </span>
+                )}
               </div>
             </form>
           ) : (

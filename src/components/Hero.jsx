@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Calendar, MapPin, Sparkles, Timer, Users } from 'lucide-react';
+import { ArrowUpRight, Calendar, LayoutDashboard, MapPin, Sparkles, Timer, Users } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 import { useInViewport } from '../hooks/useReveal';
 import { BoltMark } from './Brand';
 import BrickBoltHero from './BrickBoltHero';
@@ -48,6 +49,7 @@ function renderChipIcon(type) {
 
 export default function Hero() {
   const { t } = useLanguage();
+  const { signedIn } = useAuth();
   const [now, setNow] = useState(() => Date.now());
   const [heroRef, heroInView] = useInViewport();
   const magRef = useRef(null);
@@ -160,16 +162,29 @@ export default function Hero() {
               </p>
             )}
             <div className="qt-hero-actions">
-              <a
-                ref={magRef}
-                href="#register"
-                className="qt-regbtn qt-magnetic"
-                onPointerMove={handleMagneticMove}
-                onPointerLeave={handleMagneticLeave}
-              >
-                <span>{t.hero.registerBtn}</span>
-                <ArrowUpRight size={19} aria-hidden="true" />
-              </a>
+              {signedIn ? (
+                <Link
+                  ref={magRef}
+                  to="/cabinet"
+                  className="qt-regbtn qt-magnetic"
+                  onPointerMove={handleMagneticMove}
+                  onPointerLeave={handleMagneticLeave}
+                >
+                  <span>{t.portal.nav.cabinet}</span>
+                  <LayoutDashboard size={19} aria-hidden="true" />
+                </Link>
+              ) : (
+                <a
+                  ref={magRef}
+                  href="#register"
+                  className="qt-regbtn qt-magnetic"
+                  onPointerMove={handleMagneticMove}
+                  onPointerLeave={handleMagneticLeave}
+                >
+                  <span>{t.hero.registerBtn}</span>
+                  <ArrowUpRight size={19} aria-hidden="true" />
+                </a>
+              )}
               <Link to="/teams" className="qt-hero-outline">
                 <span>{t.hero.teamsBtn}</span>
                 <Users size={16} aria-hidden="true" />

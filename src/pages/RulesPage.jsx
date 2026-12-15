@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, ChevronDown, Download, FileText, Printer } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { PDF_FILES, RULE_LANGS, getOrganizerContacts, rulesContent } from '../i18n/rules';
 import '../styles/rules.css';
 
@@ -222,6 +223,7 @@ function ContactsBlock({ language, ui }) {
 
 export default function RulesPage() {
   const { language } = useLanguage();
+  useDocumentTitle('rules');
   const { hash } = useLocation();
   const doc = rulesContent[language] || rulesContent.ru;
   const { meta, ui } = doc;

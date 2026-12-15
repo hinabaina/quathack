@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, ExternalLink, RefreshCw, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { fill, judgeText } from '../i18n/judge';
 import {
   COMMENT_MAX,
@@ -68,6 +69,7 @@ const savedDraftOf = (team) => ({ scores: scoresFromRow(team), comment: team?.co
 
 export default function JudgePage() {
   const { language } = useLanguage();
+  useDocumentTitle('judge');
   const jt = judgeText[language] || judgeText.ru;
   const { isConfigured, user, profile, loading: authLoading } = useAuth();
   const role = profile?.role;
