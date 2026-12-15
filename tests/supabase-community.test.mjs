@@ -435,11 +435,13 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
       [users.cap2, `select public.invite_to_team('${users.outsider.id}')`],
       [users.m3, 'select public.leave_team()'],
       [users.cap, `select public.remove_team_member('${users.m3.id}')`],
-      [users.m3, `delete from public.team_members where profile_id = '${users.m3.id}'`],
       [users.outsider, `insert into public.teams (name, captain_id) values ('Late team', '${users.outsider.id}')`],
     ]) {
       assert.equal(sqlErrorInRollback(`${CLOSE_WINDOW}; ${asUser(user.id)}; ${statement}`), 'registration_closed', statement);
     }
+    // Direct deletes of team rows are not allowed at all (leave_team / remove_team_member do it).
+    assert.equal(sqlErrorInRollback(`${asUser(users.m3.id)}; delete from public.team_members where profile_id = '${users.m3.id}'`),
+      'permission denied for table team_members');
     // Declining is still possible; the same calls succeed while the window is open.
     assert.equal(sqlErrorInRollback(`${CLOSE_WINDOW}; ${asUser(users.solo.id)};
       select public.respond_join_request('${pendingInvite}', false)`), null);
@@ -454,7 +456,8 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
     const directLeave = await request(`/rest/v1/team_members?profile_id=eq.${users.cap.id}`, {
       method: 'DELETE', token: users.cap.token,
     });
-    assertRpcError(directLeave, 'not_eligible');
+    assert.equal(directLeave.status, 403, JSON.stringify(directLeave.data));
+    assert.equal(directLeave.data.code, '42501');
     assertRpcError(await rpc('remove_team_member', { p_profile_id: users.m2.id }, users.m1.token), 'not_captain');
     assertRpcError(await rpc('remove_team_member', { p_profile_id: users.cap.id }, users.cap.token), 'not_eligible');
     assertRpcError(await rpc('remove_team_member', { p_profile_id: users.outsider.id }, users.cap.token), 'not_found');

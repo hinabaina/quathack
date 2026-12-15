@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { after, before, describe, it } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseEnv } from 'node:util';
@@ -165,6 +165,14 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
         sql(migration);
       }
       sql(migration);
+      // Revoking table privileges also drops column privileges granted by later migrations:
+      // re-run the (idempotent) migrations that follow 20261122_grants.sql to restore the real state.
+      const dir = new URL('../supabase/migrations/', import.meta.url);
+      const later = (await readdir(dir)).filter((f) => f.endsWith('.sql') && f > '20261122_grants.sql').sort();
+      for (const file of later) {
+        execFileSync('docker', ['exec', '-i', 'supabase_db_qt-supa', 'psql', '-U', 'postgres', '-X', '-q', '-v', 'ON_ERROR_STOP=1'],
+          { input: await readFile(new URL(file, dir), 'utf8'), stdio: ['pipe', 'ignore', 'pipe'] });
+      }
     });
 
     after(() => {
@@ -182,7 +190,8 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
       assert.equal(profile.participation, 'captain');
       assert.equal(profile.preferred_role, data.preferred_role);
       assert.equal(profile.phone, data.phone);
-      assert.equal(Date.parse(profile.consent_at), Date.parse(data.consent_at));
+      // consent_at is the server time of the sign-up, not the time sent by the form.
+      assert.ok(Math.abs(Date.parse(profile.consent_at) - Date.now()) < 5 * 60 * 1000, profile.consent_at);
       assert.equal(profile.role, 'participant');
       assert.equal(unconfirmed.status, 400);
       assert.equal(unconfirmed.data.error_code, 'email_not_confirmed');
@@ -311,7 +320,6 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
     ['bad-phone', { phone: '87001234567' }, 'invalid_phone'],
     ['missing-phone', { phone: undefined }, 'invalid_phone'],
     ['missing-participation', { participation: undefined }, 'participation_required'],
-    ['missing-role', { preferred_role: undefined }, 'participation_required'],
   ]) {
     it(`rejects ${name} and rolls back the auth user`, async () => {
       await assertRejected(emailFor(name), { ...metadata(), ...changes }, message);

@@ -28,11 +28,13 @@ alter table public.profiles add constraint profiles_role_check
   check (role in ('participant', 'captain', 'judge', 'admin', 'staff'));
 
 alter table public.profiles drop constraint if exists profiles_participant_fields_check;
+-- NOT VALID: when the chain is re-run, rows allowed by later migrations (imported profiles from
+-- 20261218_form_import.sql) are not re-checked here; 20261218 recreates the constraint validated.
 alter table public.profiles add constraint profiles_participant_fields_check
   check (
     role not in ('participant', 'captain')
     or (birth_date is not null and phone is not null and school_or_university is not null)
-  );
+  ) not valid;
 
 -- -----------------------------------------------------------------------------
 -- 2. Jury assignment
