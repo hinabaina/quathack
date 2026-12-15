@@ -159,7 +159,9 @@ describe('Supabase hardening', { skip, concurrency: false }, () => {
   it('changing a project link resets the link verification', () => {
     const cap = participant(); const mate = participant();
     const teamId = team(cap);
-    psql(`insert into public.team_members (team_id, profile_id, role_in_team) values ('${teamId}', '${mate}', 'ml');
+    // Submissions need a chosen case (20261224_submission_requires_case.sql).
+    psql(`update public.teams set case_id = 'case1' where id = '${teamId}';
+          insert into public.team_members (team_id, profile_id, role_in_team) values ('${teamId}', '${mate}', 'ml');
           insert into public.submissions (team_id, repo_url, video_url, pdf_url, description, self_made_confirmed, links_verified, verified_at)
           values ('${teamId}', 'https://github.com/a/b', 'https://youtu.be/x', 'https://example.org/p.pdf', 'demo', true, true, now())`);
     const after = (set) => inRollback(`${asUser(cap)}; update public.submissions set ${set} where team_id = '${teamId}' returning links_verified::text`);
