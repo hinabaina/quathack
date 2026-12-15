@@ -65,7 +65,6 @@ export default function Cases() {
           <CaseCard
             data={t.cases.case1}
             labels={t.cases.labels}
-            image="/quatathon-crop-fields.webp"
             variant="qt-case-card-primary"
             idx={0}
           />

@@ -10,12 +10,16 @@ import {
   CreditCard,
   Crown,
   FileUp,
+  DoorOpen,
+  Inbox,
   LogOut,
   RefreshCw,
+  Search,
   Shield,
   Upload,
   User,
   UserPlus,
+  UserRoundPen,
   Users,
 } from 'lucide-react';
 import {
@@ -24,11 +28,18 @@ import {
   TEAM_FEE_KZT,
   teamNeedsFee,
 } from '../../shared/registration.js';
+import { cancelJoinRequest, joinTeamByCode, leaveTeam, listMyRequests, respondJoinRequest } from '../lib/community.js';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { authText } from '../i18n/auth';
+import { communityText, errorText, fill } from '../i18n/community';
+import { normalizeRequests, useRegistrationSettings } from './communityHooks';
+import { ConfirmButton, JoinCodeBox, LiveStatus, RequestItem } from './communityShared';
 import '../styles/portal.css';
+
+const JOIN_CODE_RE = /^[A-Z0-9]{6}$/;
+const CASE_IDS = ['case1', 'case2'];
 
 const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
 const ALLOWED_RECEIPT_MIME = new Set([
@@ -75,9 +86,14 @@ function formatKzt(amount) {
   return `${Number(amount || 0).toLocaleString('ru-RU')} ₸`;
 }
 
+function normalizeJoinCode(value) {
+  return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+}
+
 export default function CabinetPage() {
   const { language, t } = useLanguage();
   const at = authText[language] || authText.ru;
+  const ct = communityText[language] || communityText.ru;
   const { isConfigured, user, profile, isAdmin, loading: authLoading, refreshProfile, signOut } = useAuth();
 
   const [team, setTeam] = useState(null);
@@ -89,11 +105,10 @@ export default function CabinetPage() {
 
   // Create team form
   const [teamName, setTeamName] = useState('');
-  const [teamCase, setTeamCase] = useState('olzha');
   const [creatingTeam, setCreatingTeam] = useState(false);
 
   // Join team form
-  const [joinTeamId, setJoinTeamId] = useState('');
+  const [joinCode, setJoinCode] = useState('');
   const [joinRoleOverride, setJoinRoleOverride] = useState(null);
   const [joiningTeam, setJoiningTeam] = useState(false);
 
@@ -106,6 +121,17 @@ export default function CabinetPage() {
   const [copied, setCopied] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  // Applications and invitations
+  const [requests, setRequests] = useState([]);
+  const [requestsError, setRequestsError] = useState(null);
+  const [busyRequestId, setBusyRequestId] = useState(null);
+
+  // Case choice (after cases are published) and leaving the team
+  const [caseChoice, setCaseChoice] = useState('');
+  const [savingCase, setSavingCase] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   const createTeamInputRef = useRef(null);
   const joinTeamInputRef = useRef(null);
@@ -115,6 +141,7 @@ export default function CabinetPage() {
   const loadCabinetData = useCallback(() => {
     setReloadTick((n) => n + 1);
   }, []);
+  const settings = useRegistrationSettings(reloadTick);
 
   const participation =
     profile?.participation || user?.user_metadata?.participation || 'solo';
@@ -155,7 +182,7 @@ export default function CabinetPage() {
         const [teamRes, rosterRes, payRes, subRes] = await Promise.all([
           supabase
             .from('teams')
-            .select('id, name, case_id, captain_id, status, created_at')
+            .select('id, name, case_id, captain_id, status, created_at, join_code')
             .eq('id', membership.team_id)
             .maybeSingle(),
           supabase.rpc('get_team_roster', { p_team_id: membership.team_id }),
@@ -199,6 +226,21 @@ export default function CabinetPage() {
     };
   }, [authLoading, user, reloadTick, t.portal.common.networkError]);
 
+  useEffect(() => {
+    if (authLoading || !user) return undefined;
+    let active = true;
+    listMyRequests()
+      .catch(() => ({ data: null, error: { code: 'network' } }))
+      .then(({ data, error: reqErr }) => {
+        if (!active) return;
+        setRequestsError(reqErr || null);
+        setRequests(reqErr ? [] : normalizeRequests(data, user.id));
+      });
+    return () => {
+      active = false;
+    };
+  }, [authLoading, user, reloadTick]);
+
   const effectiveLoading = authLoading || (Boolean(user) && isConfigured && loading);
 
   const isCaptain = Boolean(team && user && team.captain_id === user.id);
@@ -222,19 +264,20 @@ export default function CabinetPage() {
 
     setCreatingTeam(true);
     try {
+      // The case is chosen later, after the cases are published (case_id stays null).
       const { error: createErr } = await supabase.from('teams').insert({
         name: teamName.trim(),
-        case_id: teamCase,
         captain_id: user.id,
         status: 'draft',
       });
 
       if (createErr) {
-        setActionError(createErr.message);
+        setActionError(errorText(ct, createErr));
         return;
       }
 
       setTeamName('');
+      setNotice('');
       await refreshProfile();
       await loadCabinetData();
     } catch {
@@ -249,25 +292,24 @@ export default function CabinetPage() {
     if (!supabase || !user || joiningTeam) return;
     setActionError('');
 
-    const trimmedId = joinTeamId.trim();
-    if (!trimmedId) {
-      setActionError(t.portal.register.errors.requiredFields);
+    const code = normalizeJoinCode(joinCode);
+    if (!JOIN_CODE_RE.test(code)) {
+      setActionError(ct.cabinet.codeInvalid);
       return;
     }
 
     setJoiningTeam(true);
     try {
-      const { error: joinErr } = await supabase.rpc('join_team_by_id', {
-        p_team_id: trimmedId,
-        p_role_in_team: joinRole,
-      });
+      const { error: joinErr } = await joinTeamByCode(code, joinRole);
 
       if (joinErr) {
-        setActionError(joinErr.message);
+        setActionError(errorText(ct, joinErr));
         return;
       }
 
-      setJoinTeamId('');
+      setJoinCode('');
+      setNotice(ct.cabinet.joined);
+      await refreshProfile();
       await loadCabinetData();
     } catch {
       setActionError(t.portal.common.networkError);
@@ -375,10 +417,82 @@ export default function CabinetPage() {
     }
   };
 
-  const handleCopyTeamId = async () => {
-    if (!team?.id) return;
+  const handleRespond = async (request, accept) => {
+    if (busyRequestId) return;
+    setBusyRequestId(request.id);
+    setActionError('');
+    const { error: respondErr } = await respondJoinRequest(request.id, accept);
+    setBusyRequestId(null);
+    if (respondErr) {
+      setActionError(errorText(ct, respondErr));
+      return;
+    }
+    setNotice(
+      accept
+        ? request.kind === 'invite'
+          ? ct.cabinet.accepted
+          : ct.cabinet.acceptedCaptain
+        : ct.cabinet.declined,
+    );
+    if (accept) await refreshProfile();
+    loadCabinetData();
+  };
+
+  const handleCancelRequest = async (request) => {
+    if (busyRequestId) return;
+    setBusyRequestId(request.id);
+    setActionError('');
+    const { error: cancelErr } = await cancelJoinRequest(request.id);
+    setBusyRequestId(null);
+    if (cancelErr) {
+      setActionError(errorText(ct, cancelErr));
+      return;
+    }
+    setNotice(ct.cabinet.cancelled);
+    loadCabinetData();
+  };
+
+  const handleSaveCase = async (event) => {
+    event.preventDefault();
+    if (!supabase || !team || savingCase || !CASE_IDS.includes(caseChoice)) return;
+    setSavingCase(true);
+    setActionError('');
     try {
-      await navigator.clipboard.writeText(team.id);
+      const { error: caseErr } = await supabase.from('teams').update({ case_id: caseChoice }).eq('id', team.id);
+      if (caseErr) {
+        setActionError(errorText(ct, caseErr));
+        return;
+      }
+      setNotice(ct.cabinet.caseSaved);
+      loadCabinetData();
+    } catch {
+      setActionError(t.portal.common.networkError);
+    } finally {
+      setSavingCase(false);
+    }
+  };
+
+  const handleLeaveTeam = async () => {
+    if (leaving) return;
+    setLeaving(true);
+    setActionError('');
+    const { error: leaveErr } = await leaveTeam();
+    setLeaving(false);
+    if (leaveErr) {
+      setActionError(
+        leaveErr.code === 'not_eligible' ? ct.cabinet.leaveCaptainBlocked : errorText(ct, leaveErr),
+      );
+      return;
+    }
+    setNotice(ct.cabinet.left);
+    await refreshProfile();
+    loadCabinetData();
+  };
+
+  const handleCopyTeamId = async () => {
+    if (!team?.join_code) return;
+    try {
+      await navigator.clipboard.writeText(team.join_code);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -519,7 +633,7 @@ export default function CabinetPage() {
         title: at.cabinet.nextStepSoloTitle,
         desc: at.cabinet.nextStepSoloDesc,
         action: (
-          <Link to="/lobby" className="qt-regbtn qt-regbtn-sm">
+          <Link to="/teams" className="qt-regbtn qt-regbtn-sm">
             {at.cabinet.nextStepSoloBtn}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -541,7 +655,7 @@ export default function CabinetPage() {
             {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
             {copied ? t.portal.common.copied : at.cabinet.nextStepNeedMembersCta}
           </button>
-          <Link to="/lobby" className="qt-btn-secondary">
+          <Link to="/teams" className="qt-btn-secondary">
             {t.portal.cabinet.openLobbyBtn}
           </Link>
         </>
@@ -617,6 +731,8 @@ export default function CabinetPage() {
   }
 
   const NextStepIcon = nextStep.icon;
+  const incomingRequests = requests.filter((r) => r.direction === 'incoming' && r.status === 'pending');
+  const outgoingRequests = requests.filter((r) => r.direction === 'outgoing' && r.status === 'pending');
 
   return (
     <section className="qt-page qt-portal-shell">
@@ -628,7 +744,7 @@ export default function CabinetPage() {
           </div>
 
           <div className="qt-portal-head-actions">
-            <Link to="/lobby" className="qt-btn-secondary">
+            <Link to="/teams" className="qt-btn-secondary">
               <Users size={15} aria-hidden="true" />
               {t.portal.cabinet.openLobbyBtn}
             </Link>
@@ -721,6 +837,8 @@ export default function CabinetPage() {
           </div>
         )}
 
+        <LiveStatus message={notice} />
+
         {/* Next-Step Card First */}
         <article
           className="qt-portal-next-card"
@@ -747,9 +865,9 @@ export default function CabinetPage() {
               </h2>
               {team ? (
                 <div className="qt-team-meta">
-                  <span className="qt-tag">
-                    {t.portal.common.cases[team.case_id] || team.case_id}
-                  </span>
+                  {team.case_id && (
+                    <span className="qt-tag">{ct.common.cases[team.case_id] || team.case_id}</span>
+                  )}
                   <span className="qt-tag">
                     {t.portal.common.teamStatuses[team.status] || team.status}
                   </span>
@@ -769,7 +887,7 @@ export default function CabinetPage() {
                     <span>
                       <strong>{t.portal.cabinet.noTeamTitle}.</strong> {t.portal.cabinet.noTeamDesc}
                     </span>
-                    <Link to="/lobby" className="qt-btn-ghost-sm">
+                    <Link to="/teams" className="qt-btn-ghost-sm">
                       {t.portal.cabinet.openLobbyBtn}
                     </Link>
                   </div>
@@ -778,6 +896,7 @@ export default function CabinetPage() {
                 <div className="qt-portal-team-forms">
                   <form onSubmit={handleCreateTeam} className="qt-subpanel qt-form" noValidate>
                     <h3>{t.portal.cabinet.createTeamTitle}</h3>
+                    <p className="qt-small-muted">{ct.cabinet.createDesc}</p>
                     <label className="qt-field">
                       <span>{t.portal.cabinet.teamName}</span>
                       <input
@@ -791,17 +910,6 @@ export default function CabinetPage() {
                         disabled={creatingTeam}
                       />
                     </label>
-                    <label className="qt-field">
-                      <span>{t.portal.cabinet.selectCase}</span>
-                      <select
-                        value={teamCase}
-                        onChange={(e) => setTeamCase(e.target.value)}
-                        disabled={creatingTeam}
-                      >
-                        <option value="olzha">{t.portal.common.cases.olzha}</option>
-                        <option value="alur">{t.portal.common.cases.alur}</option>
-                      </select>
-                    </label>
                     <button
                       type="submit"
                       className="qt-regbtn qt-regbtn-sm"
@@ -812,21 +920,27 @@ export default function CabinetPage() {
                   </form>
 
                   <form onSubmit={handleJoinTeam} className="qt-subpanel qt-form" noValidate>
-                    <h3>{t.portal.cabinet.joinTeamTitle}</h3>
+                    <h3>{ct.cabinet.joinByCodeTitle}</h3>
+                    <p className="qt-small-muted">{ct.cabinet.joinByCodeDesc}</p>
                     <label className="qt-field">
-                      <span>{t.portal.cabinet.teamIdLabel}</span>
+                      <span>{ct.cabinet.codeLabel}</span>
                       <input
                         ref={joinTeamInputRef}
                         type="text"
                         required
-                        value={joinTeamId}
-                        onChange={(e) => setJoinTeamId(e.target.value)}
-                        placeholder={t.portal.cabinet.teamIdPlaceholder}
+                        inputMode="text"
+                        autoCapitalize="characters"
+                        autoComplete="off"
+                        spellCheck={false}
+                        maxLength={12}
+                        value={joinCode}
+                        onChange={(e) => setJoinCode(e.target.value)}
+                        placeholder={ct.cabinet.codePlaceholder}
                         disabled={joiningTeam}
                       />
                     </label>
                     <label className="qt-field">
-                      <span>{t.portal.cabinet.yourRoleInTeam}</span>
+                      <span>{ct.cabinet.roleLabel}</span>
                       <select
                         value={joinRole}
                         onChange={(e) => setJoinRoleOverride(e.target.value)}
@@ -840,7 +954,7 @@ export default function CabinetPage() {
                       </select>
                     </label>
                     <button type="submit" className="qt-btn-primary" disabled={joiningTeam}>
-                      {joiningTeam ? t.portal.common.loading : t.portal.cabinet.joinTeamBtn}
+                      {joiningTeam ? t.portal.common.loading : ct.cabinet.join}
                     </button>
                   </form>
                 </div>
@@ -849,25 +963,61 @@ export default function CabinetPage() {
               <div className="qt-stack">
                 <div className="qt-team-summary">
                   <strong className="qt-team-name">{team.name}</strong>
+                  <Link to={`/teams/${team.id}`} className="qt-btn-ghost-sm">
+                    {ct.cabinet.openTeamPage}
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
                 </div>
 
+                {team.join_code && (
+                  <JoinCodeBox
+                    ct={ct}
+                    code={team.join_code}
+                    canRegenerate={isCaptain}
+                    hint={isCaptain ? ct.cabinet.teamCodeHint : ct.cabinet.teamCodeMemberHint}
+                    onRegenerated={() => {
+                      setNotice(ct.cabinet.regenerated);
+                      loadCabinetData();
+                    }}
+                  />
+                )}
+
                 <div className="qt-subpanel">
-                  <h3>{t.portal.cabinet.inviteTitle}</h3>
-                  <p className="qt-small-muted">
-                    {isCaptain ? at.cabinet.sendIdHint : t.portal.cabinet.inviteDesc}
-                  </p>
-                  <div className="qt-copy-row">
-                    <code className="qt-code-id">{team.id}</code>
-                    <button
-                      type="button"
-                      className="qt-btn-secondary qt-btn-sm"
-                      onClick={handleCopyTeamId}
-                      aria-live="polite"
-                    >
-                      {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                      {copied ? t.portal.common.copied : t.portal.common.copy}
-                    </button>
-                  </div>
+                  <h3>{ct.cabinet.caseLabel}</h3>
+                  {settings?.cases_published && isCaptain ? (
+                    <form onSubmit={handleSaveCase} className="qt-form" noValidate>
+                      <label className="qt-field">
+                        <span className="sr-only">{ct.cabinet.caseLabel}</span>
+                        <select
+                          value={caseChoice || team.case_id || ''}
+                          onChange={(e) => setCaseChoice(e.target.value)}
+                          disabled={savingCase}
+                        >
+                          <option value="">{ct.cabinet.casePlaceholder}</option>
+                          {CASE_IDS.map((id) => (
+                            <option key={id} value={id}>
+                              {ct.common.cases[id]}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <button
+                        type="submit"
+                        className="qt-btn-primary qt-btn-sm"
+                        disabled={savingCase || !CASE_IDS.includes(caseChoice) || caseChoice === team.case_id}
+                      >
+                        {savingCase ? t.portal.common.saving : ct.cabinet.caseSave}
+                      </button>
+                    </form>
+                  ) : (
+                    <p className="qt-small-muted">
+                      {team.case_id
+                        ? ct.common.cases[team.case_id] || team.case_id
+                        : settings?.cases_published
+                          ? ct.team.caseNotChosen
+                          : ct.cabinet.caseNotYet}
+                    </p>
+                  )}
                 </div>
 
                 <div className="qt-subpanel">
@@ -898,7 +1048,9 @@ export default function CabinetPage() {
                           {roster.map((m) => (
                             <tr key={m.profile_id}>
                               <td data-label={at.cabinet.rosterColName}>
-                                <strong>{m.full_name}</strong>
+                                <Link to={`/people/${m.profile_id}`} className="qt-inline-link">
+                                  <strong>{m.full_name}</strong>
+                                </Link>
                               </td>
                               <td data-label={at.cabinet.rosterColRole}>
                                 <span className="qt-tag">
@@ -920,6 +1072,90 @@ export default function CabinetPage() {
                   {roster.length < 2 && (
                     <p className="qt-small-warn">{t.portal.cabinet.membersCountHint}</p>
                   )}
+                </div>
+
+                {(!isCaptain || roster.length <= 1) && (
+                  <div className="qt-subpanel">
+                    <h3>{ct.cabinet.leaveTitle}</h3>
+                    <p className="qt-small-muted">{ct.cabinet.leaveDesc}</p>
+                    <ConfirmButton
+                      icon={<DoorOpen size={15} aria-hidden="true" />}
+                      label={ct.cabinet.leave}
+                      question={fill(ct.cabinet.leaveConfirm, { team: team.name })}
+                      confirmLabel={ct.cabinet.leave}
+                      cancelLabel={ct.common.cancel}
+                      busy={leaving}
+                      onConfirm={handleLeaveTeam}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+          </article>
+
+          {/* Заявки и приглашения */}
+          <article className="qt-elevated-card">
+            <div className="qt-card-head-row">
+              <h2 className="qt-portal-h2">
+                <Inbox size={19} aria-hidden="true" />
+                {ct.cabinet.requestsTitle}
+              </h2>
+            </div>
+            {requestsError ? (
+              <p className="qt-small-warn">{errorText(ct, requestsError)}</p>
+            ) : (
+              <div className="qt-stack">
+                <div>
+                  <h3>{ct.cabinet.incoming}</h3>
+                  {incomingRequests.length === 0 ? (
+                    <p className="qt-small-muted">{ct.cabinet.incomingEmpty}</p>
+                  ) : (
+                    <ul className="qt-request-list">
+                      {incomingRequests.map((request) => (
+                        <RequestItem
+                          key={request.id}
+                          ct={ct}
+                          language={language}
+                          request={request}
+                          busy={busyRequestId === request.id}
+                          onRespond={handleRespond}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div>
+                  <h3>{ct.cabinet.outgoing}</h3>
+                  {outgoingRequests.length === 0 ? (
+                    <p className="qt-small-muted">{ct.cabinet.outgoingEmpty}</p>
+                  ) : (
+                    <ul className="qt-request-list">
+                      {outgoingRequests.map((request) => (
+                        <RequestItem
+                          key={request.id}
+                          ct={ct}
+                          language={language}
+                          request={request}
+                          busy={busyRequestId === request.id}
+                          onCancel={handleCancelRequest}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div className="qt-portal-head-actions">
+                  <Link to="/teams" className="qt-btn-secondary">
+                    <Search size={15} aria-hidden="true" />
+                    {ct.cabinet.findTeams}
+                  </Link>
+                  <Link to="/people" className="qt-btn-secondary">
+                    <Users size={15} aria-hidden="true" />
+                    {ct.cabinet.findPeople}
+                  </Link>
+                  <Link to="/profile" className="qt-btn-secondary">
+                    <UserRoundPen size={15} aria-hidden="true" />
+                    {ct.cabinet.editProfile}
+                  </Link>
                 </div>
               </div>
             )}

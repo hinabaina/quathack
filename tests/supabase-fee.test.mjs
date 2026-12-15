@@ -158,10 +158,10 @@ describe('Supabase team fee & receipts', { skip, concurrency: false }, () => {
     const freeRes = await request('/rest/v1/teams', {
       method: 'POST',
       token: captain.token,
-      body: { id: freeTeamId, name: 'Free Week Team', captain_id: captain.id, case_id: 'alur' },
+      body: { id: freeTeamId, name: 'Free Week Team', captain_id: captain.id },
     });
     assert.equal(freeRes.status, 201);
-    sql(`update public.teams set created_at = '2026-11-25T12:00:00+05:00' where id = '${freeTeamId}'`);
+    sql(`update public.teams set created_at = '2026-12-17T12:00:00+05:00' where id = '${freeTeamId}'`);
 
     const freeFlag = await request('/rest/v1/rpc/team_fee_required', {
       method: 'POST',
@@ -175,10 +175,10 @@ describe('Supabase team fee & receipts', { skip, concurrency: false }, () => {
     const paidRes = await request('/rest/v1/teams', {
       method: 'POST',
       token: paidCaptain.token,
-      body: { id: paidTeamId, name: 'Paid Week Team', captain_id: paidCaptain.id, case_id: 'olzha' },
+      body: { id: paidTeamId, name: 'Paid Week Team', captain_id: paidCaptain.id },
     });
     assert.equal(paidRes.status, 201);
-    sql(`update public.teams set created_at = '2026-11-30T10:00:00+05:00' where id = '${paidTeamId}'`);
+    sql(`update public.teams set created_at = '2026-12-20T10:00:00+05:00' where id = '${paidTeamId}'`);
 
     const paidFlag = await request('/rest/v1/rpc/team_fee_required', {
       method: 'POST',
@@ -189,10 +189,11 @@ describe('Supabase team fee & receipts', { skip, concurrency: false }, () => {
     assert.equal(paidFlag.data, true);
 
     // Join a non-captain member to paidTeamId
-    const joinRes = await request('/rest/v1/rpc/join_team_by_id', {
+    const joinCode = sql(`select join_code from public.teams where id = '${paidTeamId}'`);
+    const joinRes = await request('/rest/v1/rpc/join_team_by_code', {
       method: 'POST',
       token: member.token,
-      body: { p_team_id: paidTeamId, p_role_in_team: 'frontend' },
+      body: { p_code: joinCode, p_role: 'frontend' },
     });
     assert.equal(joinRes.status, 200);
 
@@ -248,7 +249,7 @@ describe('Supabase team fee & receipts', { skip, concurrency: false }, () => {
       body: {
         team_id: paidTeamId,
         receipt_path: receiptPath,
-        amount_kzt: 4000,
+        amount_kzt: 3000,
         receipt_uploaded_at: new Date().toISOString(),
         status: 'pending',
       },
@@ -264,7 +265,7 @@ describe('Supabase team fee & receipts', { skip, concurrency: false }, () => {
       body: {
         team_id: paidTeamId,
         receipt_path: `${paidTeamId}/second.png`,
-        amount_kzt: 4000,
+        amount_kzt: 3000,
         status: 'pending',
       },
     });
@@ -325,7 +326,7 @@ describe('Supabase team fee & receipts', { skip, concurrency: false }, () => {
       body: {
         team_id: paidTeamId,
         receipt_path: newReceiptPath,
-        amount_kzt: 4000,
+        amount_kzt: 3000,
         receipt_uploaded_at: new Date().toISOString(),
         status: 'pending',
       },

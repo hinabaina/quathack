@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { ChevronDown, Scale } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronDown, Download, FileText, Scale } from 'lucide-react';
+import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
 import { useReveal } from '../hooks/useReveal';
 
@@ -45,6 +47,20 @@ export default function Criteria() {
           >
             {allExpanded ? t.criteria.collapseAll : t.criteria.expandAll}
           </button>
+          <div className="qt-criteria-docs">
+            <Link to={CONFIG.REGULATIONS_URL} className="qt-btn-secondary">
+              <FileText size={16} aria-hidden="true" />
+              <span>{t.criteria.rulesLink}</span>
+            </Link>
+            <a
+              href={CONFIG.REGULATIONS_PDF_URL}
+              download
+              className="qt-btn-primary"
+            >
+              <Download size={16} aria-hidden="true" />
+              <span>{t.criteria.downloadPdfBtn}</span>
+            </a>
+          </div>
         </div>
 
         <div

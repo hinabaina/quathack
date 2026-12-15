@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import '../styles/brick-buddy.css';
 
 /**
- * BrickBuddy - Friendly brick figure mascot for QUATATHON 2026.
+ * BrickBuddy - Friendly brick figure mascot for QUATATHON 2027.
  *
  * @param {Object} props
  * @param {'wave' | 'bolt' | 'laptop'} [props.pose='wave'] - Character pose

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Calendar, MapPin, Timer, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Calendar, MapPin, Sparkles, Timer, Users } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
 import { useInViewport } from '../hooks/useReveal';
@@ -9,6 +10,7 @@ import BrickBuddy from './BrickBuddy';
 
 const REG_OPEN_MS = Date.parse(CONFIG.REG_OPEN_ISO);
 const REG_CLOSE_MS = Date.parse(CONFIG.REG_CLOSE_ISO);
+const FEE_FREE_UNTIL_MS = Date.parse(CONFIG.FEE_FREE_UNTIL_ISO);
 const FINAL_DATE_MS = Date.parse(CONFIG.FINAL_DATE_ISO);
 
 const HERO_SPARKS = [
@@ -97,6 +99,10 @@ export default function Hero() {
   }
 
   const cd = countdownTarget ? splitDuration(countdownTarget - now) : null;
+  // The fee badge is shown while registration is not closed; after FEE_FREE_UNTIL it switches to the paid text.
+  const showFeeBadge = now <= REG_CLOSE_MS;
+  const isEarlyFree = now <= FEE_FREE_UNTIL_MS;
+  const feeBadgeText = isEarlyFree ? t.hero.feeEarlyBadge : t.hero.feePaidBadge;
 
   return (
     <section
@@ -130,7 +136,7 @@ export default function Hero() {
           <div className="qt-hero-copy">
             <h1 id="hero-title">
               <span className="qt-event-name">QUATATHON</span>
-              <span className="qt-event-year">2026<span className="qt-stud-plate" aria-hidden="true" /></span>
+              <span className="qt-event-year">2027<span className="qt-stud-plate" aria-hidden="true" /></span>
               <span className="qt-hero-title">{t.hero.title}</span>
             </h1>
             <div className="qt-hero-prize">
@@ -147,6 +153,12 @@ export default function Hero() {
               </div>
             </div>
             <p className="qt-hero-lead">{t.hero.lead}</p>
+            {showFeeBadge && (
+              <p className={`qt-hero-fee-badge ${isEarlyFree ? 'is-free' : 'is-paid'}`}>
+                <Sparkles size={15} aria-hidden="true" />
+                <span>{feeBadgeText}</span>
+              </p>
+            )}
             <div className="qt-hero-actions">
               <a
                 ref={magRef}
@@ -158,23 +170,11 @@ export default function Hero() {
                 <span>{t.hero.registerBtn}</span>
                 <ArrowUpRight size={19} aria-hidden="true" />
               </a>
-              <a href="#about" className="qt-hero-outline">
-                <span>{t.hero.aboutBtn}</span>
-                <ArrowDown size={16} aria-hidden="true" />
-              </a>
+              <Link to="/teams" className="qt-hero-outline">
+                <span>{t.hero.teamsBtn}</span>
+                <Users size={16} aria-hidden="true" />
+              </Link>
             </div>
-            {t.hero.feeLine && (
-              <p
-                style={{
-                  margin: '12px 0 0',
-                  fontSize: '13px',
-                  lineHeight: 1.45,
-                  color: 'var(--muted)',
-                }}
-              >
-                {t.hero.feeLine}
-              </p>
-            )}
           </div>
 
           <figure className="qt-bolt-figure">

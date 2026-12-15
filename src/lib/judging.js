@@ -1,0 +1,246 @@
+/**
+ * Jury scoring client (supabase/migrations/20261216_judging.sql).
+ * Every async function returns { data, error }; error.code is one of the RPC error codes below,
+ * or 'network', 'forbidden', 'not_configured', 'unknown'.
+ * The Supabase client is imported lazily, so this module also loads outside Vite (node tests).
+ */
+
+export const ROUNDS = ['online', 'final'];
+
+// 100-point scale from the regulations; `column` is the judge_scores column, `arg` the RPC argument.
+export const CRITERIA = [
+  { id: 'functionality', column: 'score_functionality', avg: 'avg_functionality', arg: 'p_functionality', max: 30 },
+  { id: 'value', column: 'score_value', avg: 'avg_value', arg: 'p_value', max: 25 },
+  { id: 'presentation', column: 'score_presentation', avg: 'avg_presentation', arg: 'p_presentation', max: 20 },
+  { id: 'innovation', column: 'score_innovation', avg: 'avg_innovation', arg: 'p_innovation', max: 15 },
+  { id: 'uiux', column: 'score_uiux', avg: 'avg_uiux', arg: 'p_uiux', max: 10 },
+];
+
+export const MAX_TOTAL = CRITERIA.reduce((sum, c) => sum + c.max, 0);
+export const COMMENT_MAX = 1000;
+export const JUDGE_CASES = ['case1', 'case2'];
+
+export const ERROR_CODES = [
+  'not_authenticated',
+  'not_judge',
+  'not_admin',
+  'invalid_round',
+  'judging_closed',
+  'not_found',
+  'not_assigned',
+  'not_eligible',
+  'out_of_range',
+  'comment_too_long',
+  'invalid_case',
+  'already_in_team',
+  'results_not_published',
+];
+
+let clientPromise = null;
+
+function getClient() {
+  if (!clientPromise) {
+    // supabase.js exports null when the project is not configured.
+    clientPromise = import('./supabase')
+      .then((mod) => mod.supabase || null)
+      .catch((err) => {
+        // A failed chunk load (offline) must not stick: the next call retries the import.
+        clientPromise = null;
+        throw err;
+      });
+  }
+  return clientPromise;
+}
+
+/** Maps a PostgREST / fetch error to { code, message }. */
+export function toJudgingError(error, status) {
+  if (!error) return null;
+  const message = String(error.message || error || '');
+  if (ERROR_CODES.includes(message)) return { code: message, message };
+  if (error.code === '42501' || status === 401 || status === 403) return { code: 'forbidden', message };
+  if (
+    status === 0
+    || error.name === 'TypeError'
+    || /failed to fetch|networkerror|network request failed|load failed|fetch failed|timeout|abort/i.test(message)
+  ) {
+    return { code: 'network', message };
+  }
+  return { code: 'unknown', message };
+}
+
+async function rpc(name, args = {}) {
+  let client;
+  try {
+    client = await getClient();
+  } catch (err) {
+    return { data: null, error: toJudgingError({ name: 'TypeError', message: err?.message || 'network' }, 0) };
+  }
+  if (!client) return { data: null, error: { code: 'not_configured', message: 'Supabase is not configured' } };
+  try {
+    const { data, error, status } = await client.rpc(name, args);
+    if (error) return { data: null, error: toJudgingError(error, status) };
+    return { data, error: null };
+  } catch (err) {
+    return { data: null, error: toJudgingError(err, 0) };
+  }
+}
+
+const rows = (result) => (result.error ? result : { data: Array.isArray(result.data) ? result.data : [], error: null });
+const row = (result) =>
+  result.error ? result : { data: Array.isArray(result.data) ? result.data[0] ?? null : result.data ?? null, error: null };
+
+/** Sum of criterion scores; null when any score is missing. */
+export function totalOf(scores) {
+  let sum = 0;
+  for (const c of CRITERIA) {
+    const v = scores?.[c.id];
+    if (v === null || v === undefined || v === '' || !Number.isFinite(Number(v))) return null;
+    sum += Number(v);
+  }
+  return sum;
+}
+
+/** Ids of criteria whose value is missing, fractional or outside 0..max. */
+export function invalidCriteria(scores) {
+  return CRITERIA.filter((c) => {
+    const v = scores?.[c.id];
+    if (v === null || v === undefined || v === '') return true;
+    const n = Number(v);
+    return !Number.isInteger(n) || n < 0 || n > c.max;
+  }).map((c) => c.id);
+}
+
+/** Criterion values of a judge_list_teams / judge_scores row as { functionality, value, ... }. */
+export function scoresFromRow(r) {
+  const out = {};
+  for (const c of CRITERIA) out[c.id] = r?.[c.column] ?? null;
+  return out;
+}
+
+// --- Judge -------------------------------------------------------------------
+
+/** Rows: team_id, team_name, case_id, team_status, member_count, repo_url, video_url, pdf_url,
+ *  demo_url, description, submitted_at, score_* (own sheet or null), total, comment, scored_at. */
+export async function listJudgeTeams(round) {
+  return rows(await rpc('judge_list_teams', { p_round: round }));
+}
+
+/** Saves the caller's sheet; data is the judge_scores row. */
+export async function saveScore({ round, teamId, scores, comment }) {
+  const args = { p_round: round, p_team_id: teamId, p_comment: comment ?? null };
+  for (const c of CRITERIA) {
+    const v = scores?.[c.id];
+    args[c.arg] = v === null || v === undefined || v === '' ? null : Number(v);
+  }
+  return row(await rpc('judge_save_score', args));
+}
+
+/** { online: { is_open, results_published }, final: {...} } */
+export async function getJudgingSettings() {
+  let client;
+  try {
+    client = await getClient();
+  } catch (err) {
+    return { data: null, error: toJudgingError({ name: 'TypeError', message: err?.message || 'network' }, 0) };
+  }
+  if (!client) return { data: null, error: { code: 'not_configured', message: 'Supabase is not configured' } };
+  try {
+    const { data, error, status } = await client
+      .from('judging_settings')
+      .select('round, is_open, results_published');
+    if (error) return { data: null, error: toJudgingError(error, status) };
+    const map = {};
+    for (const r of data || []) map[r.round] = { is_open: Boolean(r.is_open), results_published: Boolean(r.results_published) };
+    return { data: map, error: null };
+  } catch (err) {
+    return { data: null, error: toJudgingError(err, 0) };
+  }
+}
+
+// --- Admin -------------------------------------------------------------------
+
+/** Rows: team_id, team_name, case_id, team_status, scores_count, avg_* , total, place_in_case. */
+export async function adminResults(round) {
+  return rows(await rpc('admin_results', { p_round: round }));
+}
+
+/** Rows: id, team_id, judge_id, judge_name, judge_case_id, score_*, total, comment, updated_at. */
+export async function adminRoundScores(round) {
+  return rows(await rpc('admin_round_scores', { p_round: round }));
+}
+
+export async function adminSetJudging(round, { isOpen = null, resultsPublished = null } = {}) {
+  return row(await rpc('admin_set_judging', {
+    p_round: round,
+    p_is_open: isOpen,
+    p_results_published: resultsPublished,
+  }));
+}
+
+/** Rows: id, full_name, email, judge_case_id, online_scores, final_scores. */
+export async function adminListJudges() {
+  return rows(await rpc('admin_list_judges'));
+}
+
+/** data: { id, email, has_profile, full_name, role, judge_case_id, in_team } or null. */
+export async function adminFindAccount(email) {
+  return row(await rpc('admin_find_account', { p_email: email }));
+}
+
+/** caseId: 'case1' | 'case2' | null (all cases). */
+export async function adminSetJudge(profileId, caseId = null) {
+  return row(await rpc('admin_set_judge', { p_profile_id: profileId, p_case_id: caseId || null }));
+}
+
+export async function adminUnsetJudge(profileId) {
+  return row(await rpc('admin_unset_judge', { p_profile_id: profileId }));
+}
+
+// --- Participant ---------------------------------------------------------------
+
+/** Own team's averages and place after the round results are published (error results_not_published before). */
+export async function myTeamResults(round) {
+  return row(await rpc('my_team_results', { p_round: round }));
+}
+
+// --- CSV -----------------------------------------------------------------------
+
+const num = (v) => (v === null || v === undefined ? '' : Number(v));
+
+/**
+ * Rows for downloadCsv: ranking of one round.
+ * labels: { round, case, place, team, status, count, total, criteria: { [id]: name }, caseName(id), roundName(id) }
+ */
+export function resultsCsvRows(round, results, labels) {
+  const header = [
+    labels.round, labels.case, labels.place, labels.team, labels.status, labels.count,
+    ...CRITERIA.map((c) => `${labels.criteria[c.id]} (${c.max})`),
+    `${labels.total} (${MAX_TOTAL})`,
+  ];
+  return [
+    header,
+    ...results.map((r) => [
+      labels.roundName(round), labels.caseName(r.case_id), num(r.place_in_case), r.team_name, r.team_status,
+      num(r.scores_count), ...CRITERIA.map((c) => num(r[c.avg])), num(r.total),
+    ]),
+  ];
+}
+
+/** Rows for downloadCsv: every judge sheet of one round. teamsById maps team_id -> results row. */
+export function sheetsCsvRows(round, sheets, teamsById, labels) {
+  const header = [
+    labels.round, labels.case, labels.team, labels.judge,
+    ...CRITERIA.map((c) => `${labels.criteria[c.id]} (${c.max})`),
+    `${labels.total} (${MAX_TOTAL})`, labels.comment, labels.updated,
+  ];
+  return [
+    header,
+    ...sheets.map((s) => {
+      const team = teamsById[s.team_id];
+      return [
+        labels.roundName(round), labels.caseName(team?.case_id ?? null), team?.team_name ?? s.team_id, s.judge_name,
+        ...CRITERIA.map((c) => num(s[c.column])), num(s.total), s.comment ?? '', s.updated_at ?? '',
+      ];
+    }),
+  ];
+}

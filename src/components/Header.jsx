@@ -1,27 +1,63 @@
 import Brand from './Brand';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Zap } from 'lucide-react';
+import { Menu, Send, X, Zap } from 'lucide-react';
+import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
+import { navText } from '../i18n/nav';
+import '../styles/header-social.css';
 
+// Anchors point to sections of the home page; routes are portal pages.
 const navLinks = [
   { href: '#about', key: 'about' },
   { href: '#schedule', key: 'schedule' },
-  { href: '#participants', key: 'participants' },
-  { href: '#cases', key: 'cases' },
-  { href: '#criteria', key: 'criteria' },
-  { href: '#prizes', key: 'prizes' },
-  { href: '#team', key: 'team' },
+  { to: '/rules', key: 'criteria' },
+  { to: '/people', key: 'people' },
+  { to: '/teams', key: 'teams' },
   { href: '#faq', key: 'faq' },
 ];
 
 const observedSections = [
   '#top',
-  ...navLinks.map((item) => item.href),
+  '#about',
+  '#schedule',
+  '#participants',
+  '#cases',
+  '#criteria',
+  '#prizes',
+  '#team',
+  '#faq',
   '#register',
   '#contacts',
 ];
+
+function InstagramIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function SocialLinks({ ct, className }) {
+  const links = [
+    CONFIG.INSTAGRAM_URL && { href: CONFIG.INSTAGRAM_URL, label: ct.nav.instagram, icon: <InstagramIcon /> },
+    CONFIG.TELEGRAM_URL && { href: CONFIG.TELEGRAM_URL, label: ct.nav.telegram, icon: <Send size={18} aria-hidden="true" /> },
+  ].filter(Boolean);
+  if (!links.length) return null;
+  return (
+    <div className={className} role="group" aria-label={ct.nav.social}>
+      {links.map(({ href, label, icon }) => (
+        <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+          {icon}
+        </a>
+      ))}
+    </div>
+  );
+}
 
 const languages = [
   { code: 'kz', label: 'ҚАЗ' },
@@ -31,7 +67,9 @@ const languages = [
 
 export default function Header() {
   const { language, setLanguage, t } = useLanguage();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, profile } = useAuth();
+  const canJudge = isAdmin || profile?.role === 'judge';
+  const ct = { nav: navText[language] || navText.ru };
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -88,13 +126,42 @@ export default function Header() {
     }
   };
 
+  const renderNavItem = ({ href, to, key }) => {
+    if (to) {
+      const active = location.pathname === to || location.pathname.startsWith(`${to}/`);
+      return (
+        <Link
+          key={key}
+          to={to}
+          className={active ? 'is-active' : ''}
+          aria-current={active ? 'page' : undefined}
+          onClick={() => setMenuOpen(false)}
+        >
+          {ct.nav[key]}
+        </Link>
+      );
+    }
+    const active = isHome && activeHref === href;
+    return (
+      <a
+        key={key}
+        href={isHome ? href : `/${href}`}
+        className={active ? 'is-active' : ''}
+        aria-current={active ? 'true' : undefined}
+        onClick={(event) => handleAnchorClick(event, href)}
+      >
+        {ct.nav[key]}
+      </a>
+    );
+  };
+
   return (
     <>
       <header className="qt-header">
         <Link
           to="/"
           className="qt-brand"
-          aria-label="QUATATHON 2026"
+          aria-label="QUATATHON 2027"
           onClick={() => {
             setMenuOpen(false);
             setActiveHref('');
@@ -103,22 +170,21 @@ export default function Header() {
           <Brand />
         </Link>
 
-        <nav className="qt-nav" aria-label="Main navigation">
-          {navLinks.map(({ href, key }) => (
-            <a
-              key={key}
-              href={isHome ? href : `/${href}`}
-              className={isHome && activeHref === href ? 'is-active' : ''}
-              aria-current={isHome && activeHref === href ? 'true' : undefined}
-              onClick={(event) => handleAnchorClick(event, href)}
-            >
-              {t.nav[key]}
-            </a>
-          ))}
+        <nav className="qt-nav" aria-label={ct.nav.mainNav}>
+          {navLinks.map((item) => renderNavItem(item))}
         </nav>
 
         <div className="qt-header-actions">
+          <SocialLinks ct={ct} className="qt-header-social" />
           <div className="qt-header-auth">
+            {canJudge && (
+              <Link
+                to="/judge"
+                className={`qt-nav-pill ${location.pathname === '/judge' ? 'is-active' : ''}`}
+              >
+                {ct.nav.judge}
+              </Link>
+            )}
             {isAdmin && (
               <Link
                 to="/admin"
@@ -128,12 +194,20 @@ export default function Header() {
               </Link>
             )}
             {user ? (
-              <Link
-                to="/cabinet"
-                className={`qt-nav-pill ${location.pathname.startsWith('/cabinet') ? 'is-active' : ''}`}
-              >
-                {t.portal.nav.cabinet}
-              </Link>
+              <>
+                <Link
+                  to="/profile"
+                  className={`qt-nav-pill ${location.pathname === '/profile' ? 'is-active' : ''}`}
+                >
+                  {ct.nav.profile}
+                </Link>
+                <Link
+                  to="/cabinet"
+                  className={`qt-nav-pill ${location.pathname.startsWith('/cabinet') ? 'is-active' : ''}`}
+                >
+                  {t.portal.nav.cabinet}
+                </Link>
+              </>
             ) : (
               <Link
                 to="/login"
@@ -181,18 +255,8 @@ export default function Header() {
       </header>
 
       {menuOpen && (
-        <nav id="qt-mobile-nav" className="qt-mobile-drawer" aria-label="Mobile navigation">
-          {navLinks.map(({ href, key }) => (
-            <a
-              key={key}
-              href={isHome ? href : `/${href}`}
-              className={isHome && activeHref === href ? 'is-active' : ''}
-              aria-current={isHome && activeHref === href ? 'true' : undefined}
-              onClick={(event) => handleAnchorClick(event, href)}
-            >
-              {t.nav[key]}
-            </a>
-          ))}
+        <nav id="qt-mobile-nav" className="qt-mobile-drawer" aria-label={ct.nav.mobileNav}>
+          {navLinks.map((item) => renderNavItem(item))}
 
           <div className="qt-mobile-divider" />
 
@@ -206,23 +270,31 @@ export default function Header() {
               <span>{t.nav.register}</span>
             </a>
             {user ? (
-              <Link to="/cabinet" onClick={() => setMenuOpen(false)}>
-                {t.portal.nav.cabinet}
-              </Link>
+              <>
+                <Link to="/cabinet" onClick={() => setMenuOpen(false)}>
+                  {t.portal.nav.cabinet}
+                </Link>
+                <Link to="/profile" onClick={() => setMenuOpen(false)}>
+                  {ct.nav.profile}
+                </Link>
+              </>
             ) : (
               <Link to="/login" onClick={() => setMenuOpen(false)}>
                 {t.portal.nav.login}
               </Link>
             )}
-            <Link to="/lobby" onClick={() => setMenuOpen(false)}>
-              {t.portal.nav.lobby}
-            </Link>
+            {canJudge && (
+              <Link to="/judge" onClick={() => setMenuOpen(false)}>
+                {ct.nav.judge}
+              </Link>
+            )}
             {isAdmin && (
               <Link to="/admin" onClick={() => setMenuOpen(false)}>
                 {t.portal.nav.admin}
               </Link>
             )}
           </div>
+          <SocialLinks ct={ct} className="qt-mobile-social" />
         </nav>
       )}
     </>

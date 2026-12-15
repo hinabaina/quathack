@@ -1266,6 +1266,84 @@ a { color: inherit; text-underline-offset: .2em; }
 .qt-chat-input { min-width: 0; min-height: 44px; font-size: 16px; }
 .qt-chat-window :is(.qt-chat-icon-btn, .qt-chat-chip, .qt-chat-input, .qt-chat-send) { transition: none; }
 
+/* Landing blocks: fee badge, venue meta, criteria documents, no-team banner, partners, socials */
+.qt-hero-fee-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.qt-hero-fee-badge svg { flex: none; }
+.qt-hero-fee-badge.is-free { background: rgba(124, 58, 237, 0.22); border: 1px solid var(--purple-glow); color: #FFFFFF; }
+.qt-hero-fee-badge.is-paid { background: transparent; border: 1px solid var(--line-strong); color: #E2DDF4; }
+
+.qt-venue-meta { display: grid; gap: 2px; margin-top: 8px; }
+.qt-venue-meta .qt-venue-date { margin-top: 10px; flex-wrap: nowrap; align-items: flex-start; }
+.qt-venue-meta .qt-venue-date svg { flex: none; margin-top: 3px; color: var(--purple); }
+.qt-venue-card-single { grid-template-columns: 1fr; }
+
+.qt-criteria-toolbar { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.qt-criteria-docs { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.qt-noteam-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: clamp(28px, 3.4vw, 48px);
+  padding: clamp(20px, 2.6vw, 32px);
+  background: var(--black);
+  color: #FAFAFF;
+  border-radius: 10px;
+  --line-strong: #4B4469;
+}
+.qt-noteam-banner h3 { margin: 0 0 4px; font-size: clamp(20px, 1.8vw, 26px); font-weight: 700; letter-spacing: -.02em; }
+.qt-noteam-banner p { margin: 0; max-width: 60ch; color: #C7C2DC; }
+.qt-noteam-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.qt-noteam-banner .qt-btn-primary { background: var(--purple-bright); }
+.qt-noteam-banner .qt-btn-primary:hover { background: var(--purple); }
+.qt-noteam-banner .qt-btn-secondary { color: #FAFAFF; }
+.qt-noteam-banner .qt-btn-secondary:hover { background: #1B1828; color: #FFFFFF; }
+
+.qt-partner-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qt-partner-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 84px;
+  padding: 16px;
+  text-align: center;
+  background: var(--surface-tint);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--black);
+  border-radius: 0 0 8px 8px;
+  font-size: clamp(18px, 1.6vw, 23px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+.qt-partner-cta-row { margin-top: 10px; }
+.qt-partner-cta-row .qt-inline-link { color: var(--purple); }
+
+.qt-social-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.qt-footer-socials { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; }
+.qt-footer-social-label { color: #C7C2DC; }
+.qt-footer-copy { margin-top: 2px; }
+
 /* Hover Micro-Interactions (transform/opacity only, 60fps) */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .qt-regbtn, .qt-btn-primary, .qt-btn-secondary, .qt-nav-cta, .qt-faq-tab {

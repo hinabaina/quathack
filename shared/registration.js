@@ -1,14 +1,17 @@
 // Registration rules shared by the browser form, the portal and the tests.
 // The same limits are enforced again inside Supabase (supabase/migrations/*registration*.sql).
 
-export const REGISTRATION_OPENS_AT = '2026-11-23T00:00:00+05:00';
-export const REGISTRATION_CLOSES_AT = '2026-12-03T23:59:59+05:00';
-// Eligibility: school students of grades 7–12. Birth date is kept only as a sanity check
-// (age on AGE_REFERENCE_DATE must be plausible), not as an eligibility rule.
-export const AGE_REFERENCE_DATE = '2026-12-01';
-export const MIN_AGE = 8;
-export const MAX_AGE = 25;
+// QUATATHON 2027. The database keeps its own copy of the window in public.registration_settings.
+export const REGISTRATION_OPENS_AT = '2026-12-14T00:00:00+05:00';
+export const REGISTRATION_CLOSES_AT = '2026-12-25T23:59:59+05:00';
+// Eligibility: age 13–18 on the first day of the online stage; school (grade 7–12),
+// college or university (course 1–4).
+export const AGE_REFERENCE_DATE = '2026-12-26';
+export const MIN_AGE = 13;
+export const MAX_AGE = 18;
+export const EDUCATION_LEVELS = ['school', 'college', 'university'];
 export const GRADES = [7, 8, 9, 10, 11, 12];
+export const COURSES = [1, 2, 3, 4];
 
 // captain: creates a team in the cabinet; member: joins a team by its ID; solo: looks for a team.
 export const PARTICIPATION = ['captain', 'member', 'solo'];
@@ -126,9 +129,21 @@ export function validateRegistration(input) {
   else if (age < MIN_AGE) errors.birthDate = 'too_young';
   else if (age > MAX_AGE) errors.birthDate = 'too_old';
 
-  const grade = Number(raw.grade);
-  if (raw.grade === undefined || raw.grade === null || raw.grade === '') errors.grade = 'required';
-  else if (!GRADES.includes(grade)) errors.grade = 'invalid';
+  // Forms written before the education level existed send only a grade: treat them as school.
+  const educationLevel = raw.educationLevel || 'school';
+  if (!EDUCATION_LEVELS.includes(educationLevel)) errors.educationLevel = 'invalid';
+  const isEmpty = (value) => value === undefined || value === null || value === '';
+  let grade = null;
+  let course = null;
+  if (educationLevel === 'school') {
+    grade = Number(raw.grade);
+    if (isEmpty(raw.grade)) errors.grade = 'required';
+    else if (!GRADES.includes(grade)) errors.grade = 'invalid';
+  } else if (EDUCATION_LEVELS.includes(educationLevel)) {
+    course = Number(raw.course);
+    if (isEmpty(raw.course)) errors.course = 'required';
+    else if (!COURSES.includes(course)) errors.course = 'invalid';
+  }
 
   const participation = raw.participation;
   if (!participation) errors.participation = 'required';
@@ -145,7 +160,10 @@ export function validateRegistration(input) {
   return {
     ok: true,
     errors: {},
-    data: { fullName, email, password, phone, school, birthDate, grade, participation, role, consent: true },
+    data: {
+      fullName, email, password, phone, school, birthDate, educationLevel, grade, course, participation, role,
+      consent: true,
+    },
   };
 }
 
@@ -156,7 +174,9 @@ export function toSignUpMetadata(data, lang = 'ru') {
     birth_date: data.birthDate,
     phone: data.phone,
     school_or_university: data.school,
-    grade: data.grade,
+    education_level: data.educationLevel || 'school',
+    grade: data.grade ?? null,
+    course: data.course ?? null,
     participation: data.participation,
     preferred_role: data.role,
     consent_at: new Date().toISOString(),
@@ -164,9 +184,10 @@ export function toSignUpMetadata(data, lang = 'ru') {
   };
 }
 
-// Team application fee (owner decision 2026-11-22): one Kaspi transfer per team, receipt uploaded by the captain.
-// Teams created in the cabinet up to FEE_FREE_UNTIL (first registration week) do not pay.
-export const TEAM_FEE_KZT = 4000;
-export const FEE_FREE_UNTIL = '2026-11-29T23:59:59+05:00';
+// Team fee (QUATATHON 2027): one Kaspi transfer per team, receipt uploaded by the captain.
+// Teams created up to FEE_FREE_UNTIL (early registration, through 18 December) do not pay.
+// Mirrors team_fee_kzt and fee_free_until in public.registration_settings.
+export const TEAM_FEE_KZT = 3000;
+export const FEE_FREE_UNTIL = '2026-12-18T23:59:59+05:00';
 export const KASPI_RECIPIENT = { name: 'Өмірәлі Әмірхан', phoneDisplay: '+7 708 471 08 15', phone: '+77084710815' };
 export const teamNeedsFee = (teamCreatedAtIso) => Date.parse(teamCreatedAtIso) > Date.parse(FEE_FREE_UNTIL);

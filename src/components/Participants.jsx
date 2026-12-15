@@ -1,4 +1,6 @@
-import { CheckSquare, Users, Zap } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, CheckSquare, Send, UserSearch, Users, Zap } from 'lucide-react';
+import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
 import { useReveal } from '../hooks/useReveal';
 
@@ -68,6 +70,35 @@ export default function Participants() {
                 <span>{t.participants.ctaBtn}</span>
               </a>
             </div>
+          </div>
+        </div>
+
+        <div className="qt-noteam-banner qt-brick-card">
+          <div>
+            <h3>{t.participants.noTeamTitle}</h3>
+            <p>{t.participants.noTeamDesc}</p>
+          </div>
+          <div className="qt-noteam-actions">
+            <Link to="/teams" className="qt-btn-primary">
+              <Users size={15} aria-hidden="true" />
+              <span>{t.participants.teamsCatalogBtn}</span>
+            </Link>
+            <Link to="/people" className="qt-btn-secondary">
+              <UserSearch size={15} aria-hidden="true" />
+              <span>{t.participants.peopleCatalogBtn}</span>
+            </Link>
+            {CONFIG.TELEGRAM_URL && (
+              <a
+                href={CONFIG.TELEGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="qt-btn-secondary"
+              >
+                <Send size={15} aria-hidden="true" />
+                <span>{t.participants.tgTeamBtn}</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -21,10 +21,17 @@ import { AuthProvider } from './context/AuthContext';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
-const LobbyPage = lazy(() => import('./pages/LobbyPage'));
 const CabinetPage = lazy(() => import('./pages/CabinetPage'));
 const SubmitPage = lazy(() => import('./pages/SubmitPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
+const PeoplePage = lazy(() => import('./pages/PeoplePage'));
+const PersonPage = lazy(() => import('./pages/PersonPage'));
+const TeamsPage = lazy(() => import('./pages/TeamsPage'));
+const TeamPage = lazy(() => import('./pages/TeamPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const RulesPage = lazy(() => import('./pages/RulesPage'));
+const JudgePage = lazy(() => import('./pages/JudgePage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function HomePage() {
   return (
@@ -144,11 +151,18 @@ function AppShell() {
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
-              <Route path="/lobby" element={<LobbyPage />} />
+              <Route path="/lobby" element={<Navigate to="/teams" replace />} />
+              <Route path="/people" element={<PeoplePage />} />
+              <Route path="/people/:id" element={<PersonPage />} />
+              <Route path="/teams" element={<TeamsPage />} />
+              <Route path="/teams/:id" element={<TeamPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/rules" element={<RulesPage />} />
+              <Route path="/judge" element={<JudgePage />} />
               <Route path="/cabinet" element={<CabinetPage />} />
               <Route path="/cabinet/submit" element={<SubmitPage />} />
               <Route path="/admin" element={<AdminPage />} />
-              <Route path="*" element={<HomePage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </div>

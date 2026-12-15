@@ -1,21 +1,21 @@
 export const registrationText = {
   ru: {
     eyebrow: 'Регистрация',
-    title: 'Регистрация на QUATATHON 2026',
-    subtitle: 'Приём заявок: 23 ноября — 3 декабря 2026, до 23:59 (UTC+5)',
+    title: 'Регистрация на QUATATHON 2027',
+    subtitle: 'Приём заявок до 25 декабря 2026, 23:59 (UTC+5). До 18 декабря включительно — бесплатно.',
     required: '(обязательно)',
     fieldsToFix: 'Исправьте поля: {count}',
-    statusUpcoming: 'Регистрация откроется 23 ноября в 00:00 (UTC+5)',
-    statusClosed: 'Регистрация завершена 3 декабря в 23:59 (UTC+5)',
+    statusUpcoming: 'Регистрация откроется 14 декабря в 00:00 (UTC+5)',
+    statusClosed: 'Регистрация завершена 25 декабря в 23:59 (UTC+5)',
     aside: {
       title: 'Что происходит после регистрации',
       step1: 'Подтвердите email по ссылке из письма (если письмо с подтверждением пришло).',
       step2: 'Войдите в личный кабинет с теми же email и паролем.',
-      step3Before: 'Капитан создаёт команду и выбирает кейс, участники вступают по ID команды, а участники без команды находят её в ',
-      step3Lobby: 'лобби',
+      step3Before: 'Капитан создаёт команду и делится её кодом, участники вступают по коду или по заявке, а участники без команды находят её в ',
+      step3Lobby: 'каталоге команд',
       step3After: '.',
-      step4: 'Взнос 4\u00A0000\u00A0₸ за команду (первая неделя 23–29 ноября — бесплатно; с 30 ноября оплачивается одним переводом на Kaspi +7 708 471 08 15, капитан прикрепляет чек в кабинете).',
-      step5: '1 декабря публикуются кейсы и исходные данные, стартует онлайн-этап.',
+      step4: 'Команды, созданные до 18 декабря включительно, участвуют бесплатно. С 19 декабря — взнос 3\u00A0000\u00A0₸ за всю команду одним переводом на Kaspi +7 708 471 08 15, капитан прикрепляет чек в кабинете.',
+      step5: '26 декабря публикуются кейсы и стартует онлайн-этап (26–28 декабря). Финал — 6 января 2027 в Актобе.',
       privacyTitle: 'Конфиденциальность',
       privacyNote: 'Ваши данные используются исключительно для организации хакатона и не передаются третьим лицам.',
     },
@@ -41,8 +41,17 @@ export const registrationText = {
         hint: 'Казахстанский номер, например +7 700 123 45 67',
       },
       school: {
-        label: 'Школа',
-        placeholder: 'НИШ ЕМН г. Актобе',
+        label: 'Учебное заведение',
+        placeholder: 'Школа, колледж или вуз',
+      },
+      educationLevel: {
+        label: 'Где вы учитесь',
+        options: { school: 'Школа', college: 'Колледж', university: 'Вуз' },
+      },
+      course: {
+        label: 'Курс',
+        placeholder: 'Выберите курс',
+        options: { 1: '1 курс', 2: '2 курс', 3: '3 курс', 4: '4 курс' },
       },
       grade: {
         label: 'Класс',
@@ -64,15 +73,15 @@ export const registrationText = {
         label: 'Формат участия',
         captain: {
           title: 'Создам команду — я капитан',
-          desc: 'Создадите команду и выберете кейс в личном кабинете',
+          desc: 'Создадите команду в кабинете и пригласите участников по коду',
         },
         member: {
-          title: 'Вступлю в команду — ID даст капитан',
-          desc: 'Присоединитесь к команде по ID в личном кабинете',
+          title: 'Вступлю в команду — код даст капитан',
+          desc: 'Вступите по коду команды или подайте заявку в каталоге команд',
         },
         solo: {
-          title: 'Пока без команды — найду в лобби',
-          desc: 'Найдёте команду или сокомандников в лобби',
+          title: 'Пока без команды — найду на сайте',
+          desc: 'Каталог участников и команд, заявки и приглашения',
         },
       },
       role: {
@@ -84,7 +93,7 @@ export const registrationText = {
         pm: 'PM / Питч',
       },
       consent: {
-        label: 'Я согласен(на) на обработку персональных данных для организации QUATATHON 2026',
+        label: 'Я согласен(на) на обработку персональных данных для организации QUATATHON 2027',
         summary: 'Как мы используем ваши данные',
         details: 'Данные используются исключительно для организации хакатона (связь с участниками, формирование команд, допуск к финалу), хранятся на сервере организаторов, не передаются третьим лицам и удаляются по запросу на email организаторов.',
       },
@@ -114,7 +123,7 @@ export const registrationText = {
       supabaseMissing: 'Регистрация временно недоступна: сервис авторизации не настроен.',
       networkError: 'Не удалось связаться с сервером. Проверьте соединение и попробуйте снова.',
       rateLimited: 'Слишком много попыток, попробуйте через минуту',
-      dbValidationFailed: 'Регистрация не прошла проверку: проверьте класс (7–12), дату рождения и сроки регистрации',
+      dbValidationFailed: 'Регистрация не прошла проверку: участвовать могут те, кому 13–18 лет на 26 декабря 2026; проверьте дату рождения, класс или курс и сроки регистрации',
       genericError: 'Не удалось завершить регистрацию. Пожалуйста, попробуйте позже.',
     },
     errors: {
@@ -142,11 +151,18 @@ export const registrationText = {
         required: 'Введите номер телефона',
         invalid: 'Введите казахстанский номер в формате +7 7XX XXX XX XX',
       },
+      course: {
+        required: 'Выберите курс',
+        invalid: 'Выберите курс от 1 до 4',
+      },
+      educationLevel: {
+        invalid: 'Выберите школу, колледж или вуз',
+      },
       school: {
-        required: 'Укажите школу',
+        required: 'Укажите учебное заведение',
         too_short: 'Название слишком короткое (минимум 2 символа)',
         too_long: 'Название слишком длинное (максимум 120 символов)',
-        invalid: 'Укажите корректное название школы',
+        invalid: 'Укажите корректное название учебного заведения',
       },
       grade: {
         required: 'Выберите класс',
@@ -155,8 +171,8 @@ export const registrationText = {
       birthDate: {
         required: 'Укажите дату рождения',
         invalid: 'Введите корректную дату рождения',
-        too_young: 'Проверьте дату рождения',
-        too_old: 'Проверьте дату рождения',
+        too_young: 'Участвовать можно с 13 лет (возраст на 26 декабря 2026)',
+        too_old: 'Участвовать можно до 18 лет включительно (возраст на 26 декабря 2026)',
       },
       participation: {
         required: 'Выберите формат участия',
@@ -174,21 +190,21 @@ export const registrationText = {
 
   kz: {
     eyebrow: 'Тіркелу',
-    title: 'QUATATHON 2026-ға тіркелу',
-    subtitle: 'Өтінімдер қабылдау: 2026 жылғы 23 қараша — 3 желтоқсан, 23:59-ға дейін (UTC+5)',
+    title: 'QUATATHON 2027-ге тіркелу',
+    subtitle: 'Өтінімдер 2026 жылғы 25 желтоқсан, 23:59-ға дейін қабылданады (UTC+5). 18 желтоқсанды қоса алғанда — тегін.',
     required: '(міндетті)',
     fieldsToFix: 'Түзетілетін өрістер: {count}',
-    statusUpcoming: 'Тіркелу 23 қарашада сағат 00:00-де ашылады (UTC+5)',
-    statusClosed: 'Тіркелу 3 желтоқсанда сағат 23:59-да аяқталды (UTC+5)',
+    statusUpcoming: 'Тіркелу 14 желтоқсанда сағат 00:00-де ашылады (UTC+5)',
+    statusClosed: 'Тіркелу 25 желтоқсанда сағат 23:59-да аяқталды (UTC+5)',
     aside: {
       title: 'Тіркелгеннен кейін не болады',
       step1: 'Хаттағы сілтеме арқылы email-ді растаңыз (егер растау хаты келсе).',
       step2: 'Сол email және құпиясөзбен жеке кабинетке кіріңіз.',
-      step3Before: 'Капитан команда құрып, кейсті таңдайды, қатысушылар команда ID-і арқылы қосылады, ал командасыз қатысушылар команданы ',
-      step3Lobby: 'лоббиден',
+      step3Before: 'Капитан команда құрып, оның кодын бөліседі, қатысушылар код немесе өтінім арқылы қосылады, ал командасыз қатысушылар команданы ',
+      step3Lobby: 'командалар каталогынан',
       step3After: ' табады.',
-      step4: 'Командалық жарна 4\u00A0000\u00A0₸ (алғашқы апта 23–29 қараша — тегін; 30 қарашадан бастап Kaspi +7 708 471 08 15 нөміріне бір аударыммен төленеді, капитан чекті кабинетке жүктейді).',
-      step5: '1 желтоқсанда кейстер мен бастапқы деректер жарияланып, онлайн-кезең басталады.',
+      step4: '18 желтоқсанды қоса алғанда құрылған командалар тегін қатысады. 19 желтоқсаннан бастап — бүкіл команда үшін 3\u00A0000\u00A0₸ жарна, Kaspi +7 708 471 08 15 нөміріне бір аударыммен төленеді, капитан чекті кабинетке жүктейді.',
+      step5: '26 желтоқсанда кейстер жарияланып, онлайн-кезең басталады (26–28 желтоқсан). Финал — 2027 жылғы 6 қаңтарда Ақтөбеде.',
       privacyTitle: 'Құпиялылық',
       privacyNote: 'Деректеріңіз тек хакатонды ұйымдастыру үшін пайдаланылады және үшінші тұлғаларға берілмейді.',
     },
@@ -213,8 +229,17 @@ export const registrationText = {
         placeholder: '+7 7__ ___ __ __',
         hint: 'Қазақстандық нөмір, мысалы +7 700 123 45 67',
       },
+      educationLevel: {
+        label: 'Қайда оқисыз',
+        options: { school: 'Мектеп', college: 'Колледж', university: 'ЖОО' },
+      },
+      course: {
+        label: 'Курс',
+        placeholder: 'Курсты таңдаңыз',
+        options: { 1: '1-курс', 2: '2-курс', 3: '3-курс', 4: '4-курс' },
+      },
       school: {
-        label: 'Мектеп',
+        label: 'Оқу орны',
         placeholder: 'Ақтөбе қ. ЖМБ НЗМ',
       },
       grade: {
@@ -237,15 +262,15 @@ export const registrationText = {
         label: 'Қатысу форматы',
         captain: {
           title: 'Команда құрамын — мен капитанмын',
-          desc: 'Жеке кабинетте команда құрып, кейсті таңдайсыз',
+          desc: 'Кабинетте команда құрып, қатысушыларды код арқылы шақырасыз',
         },
         member: {
-          title: 'Командаға қосыламын — ID-ді капитан береді',
-          desc: 'Жеке кабинетте команда ID-і арқылы қосыласыз',
+          title: 'Командаға қосыламын — кодты капитан береді',
+          desc: 'Команда коды арқылы қосыласыз немесе каталогта өтінім бересіз',
         },
         solo: {
-          title: 'Әзірге командасыз — лоббиден табамын',
-          desc: 'Лоббиден команда немесе командаластар табасыз',
+          title: 'Әзірге командасыз — сайттан табамын',
+          desc: 'Қатысушылар мен командалар каталогы, өтінімдер мен шақырулар',
         },
       },
       role: {
@@ -257,7 +282,7 @@ export const registrationText = {
         pm: 'PM / Питч',
       },
       consent: {
-        label: 'QUATATHON 2026 ұйымдастыру мақсатында дербес деректерімді өңдеуге келісім беремін',
+        label: 'QUATATHON 2027 ұйымдастыру мақсатында дербес деректерімді өңдеуге келісім беремін',
         summary: 'Деректерді қалай қолданамыз',
         details: 'Деректер тек хакатонды ұйымдастыру мақсатында (қатысушылармен байланысу, командаларды жасақтау, финалға жіберу) пайдаланылады, ұйымдастырушылардың серверінде сақталады, үшінші тұлғаларға берілмейді және ұйымдастырушылардың email-іне сұраныс бойынша жойылады.',
       },
@@ -287,7 +312,7 @@ export const registrationText = {
       supabaseMissing: 'Тіркелу уақытша қолжетімсіз: авторизация қызметі бапталмаған.',
       networkError: 'Сервермен байланысу мүмкін болмады. Байланысты тексеріп, қайталап көріңіз.',
       rateLimited: 'Тым көп әрекет, бір минуттан кейін қайталап көріңіз',
-      dbValidationFailed: 'Тіркелу тексерістен өтпеді: сыныбыңызды (7–12), туған күніңізді және тіркелу мерзімін тексеріңіз',
+      dbValidationFailed: 'Тіркелу тексерістен өтпеді: 2026 жылғы 26 желтоқсанда 13–18 жастағылар қатыса алады; туған күніңізді, сыныбыңызды немесе курсыңызды және тіркелу мерзімін тексеріңіз',
       genericError: 'Тіркелуді аяқтау мүмкін болмады. Кейінірек қайталап көріңіз.',
     },
     errors: {
@@ -315,11 +340,18 @@ export const registrationText = {
         required: 'Телефон нөмірін енгізіңіз',
         invalid: 'Қазақстандық нөмірді +7 7XX XXX XX XX форматында енгізіңіз',
       },
+      course: {
+        required: 'Курсты таңдаңыз',
+        invalid: '1-ден 4-ке дейінгі курсты таңдаңыз',
+      },
+      educationLevel: {
+        invalid: 'Мектепті, колледжді немесе ЖОО-ны таңдаңыз',
+      },
       school: {
-        required: 'Мектеп атауын көрсетіңіз',
+        required: 'Оқу орнын көрсетіңіз',
         too_short: 'Атау тым қысқа (кемінде 2 таңба)',
         too_long: 'Атау тым ұзын (ең көбі 120 таңба)',
-        invalid: 'Мектептің дұрыс атауын енгізіңіз',
+        invalid: 'Оқу орнының дұрыс атауын енгізіңіз',
       },
       grade: {
         required: 'Сыныпты таңдаңыз',
@@ -328,8 +360,8 @@ export const registrationText = {
       birthDate: {
         required: 'Туған күніңізді көрсетіңіз',
         invalid: 'Дұрыс туған күнді енгізіңіз',
-        too_young: 'Туған күніңізді тексеріңіз',
-        too_old: 'Туған күніңізді тексеріңіз',
+        too_young: '13 жастан бастап қатысуға болады (2026 жылғы 26 желтоқсандағы жас)',
+        too_old: '18 жасқа дейін қоса алғанда қатысуға болады (2026 жылғы 26 желтоқсандағы жас)',
       },
       participation: {
         required: 'Қатысу форматын таңдаңыз',
@@ -347,21 +379,21 @@ export const registrationText = {
 
   en: {
     eyebrow: 'Registration',
-    title: 'Registration for QUATATHON 2026',
-    subtitle: 'Applications: 23 November — 3 December 2026, until 23:59 (UTC+5)',
+    title: 'Registration for QUATATHON 2027',
+    subtitle: 'Applications until 25 December 2026, 23:59 (UTC+5). Free through 18 December.',
     required: '(required)',
     fieldsToFix: 'Fields to fix: {count}',
-    statusUpcoming: 'Registration opens 23 November at 00:00 (UTC+5)',
-    statusClosed: 'Registration closed on 3 December at 23:59 (UTC+5)',
+    statusUpcoming: 'Registration opens 14 December at 00:00 (UTC+5)',
+    statusClosed: 'Registration closed on 25 December at 23:59 (UTC+5)',
     aside: {
       title: 'What happens after registration',
       step1: 'Confirm your email using the link in the email (if a confirmation email arrived).',
       step2: 'Sign in to your personal cabinet with the same email and password.',
-      step3Before: 'The captain creates a team and chooses a case, members join via the team ID, and participants without a team find one in the ',
-      step3Lobby: 'lobby',
+      step3Before: 'The captain creates a team and shares its code, members join by the code or by a request, and participants without a team find one in the ',
+      step3Lobby: 'team catalog',
       step3After: '.',
-      step4: 'Team fee: 4\u00A0000\u00A0₸ per team (first week Nov 23–29 is free; from Nov 30 paid via one Kaspi transfer to +7 708 471 08 15, captain attaches receipt in cabinet).',
-      step5: 'On 1 December, cases and datasets are published and the online stage begins.',
+      step4: 'Teams created through 18 December take part for free. From 19 December the fee is 3\u00A0000\u00A0₸ per team, paid with one Kaspi transfer to +7 708 471 08 15; the captain attaches the receipt in the cabinet.',
+      step5: 'On 26 December the cases are published and the online stage begins (26–28 December). The final is on 6 January 2027 in Aktobe.',
       privacyTitle: 'Privacy',
       privacyNote: 'Your data is used solely for organizing the hackathon and is never shared with third parties.',
     },
@@ -386,8 +418,17 @@ export const registrationText = {
         placeholder: '+7 7__ ___ __ __',
         hint: 'Kazakhstan number, e.g. +7 700 123 45 67',
       },
+      educationLevel: {
+        label: 'Where you study',
+        options: { school: 'School', college: 'College', university: 'University' },
+      },
+      course: {
+        label: 'Year of study',
+        placeholder: 'Select year',
+        options: { 1: 'Year 1', 2: 'Year 2', 3: 'Year 3', 4: 'Year 4' },
+      },
       school: {
-        label: 'School',
+        label: 'School, college or university',
         placeholder: 'NIS Aktobe',
       },
       grade: {
@@ -410,15 +451,15 @@ export const registrationText = {
         label: 'Participation format',
         captain: {
           title: 'Create a team — I am the captain',
-          desc: 'You will create a team and select a case in your cabinet',
+          desc: 'Create a team in your cabinet and invite members with its code',
         },
         member: {
-          title: 'Join a team — captain shares the ID',
-          desc: 'Join an existing team by ID in your cabinet',
+          title: 'Join a team — captain shares the code',
+          desc: 'Join with the team code or send a request in the team catalog',
         },
         solo: {
-          title: 'No team yet — find in lobby',
-          desc: 'Find a team or teammates in the lobby',
+          title: 'No team yet — find one on the site',
+          desc: 'People and team catalogs, requests and invitations',
         },
       },
       role: {
@@ -430,7 +471,7 @@ export const registrationText = {
         pm: 'PM / Pitch',
       },
       consent: {
-        label: 'I agree to the processing of my personal data for organizing QUATATHON 2026',
+        label: 'I agree to the processing of my personal data for organizing QUATATHON 2027',
         summary: 'How we use your data',
         details: 'Data is used solely to organize the hackathon (contacting participants, forming teams, admission to the final), stored on the organizers\' server, not passed to third parties, and deleted upon request via email to the organizers.',
       },
@@ -460,7 +501,7 @@ export const registrationText = {
       supabaseMissing: 'Registration is temporarily unavailable: authentication service is not configured.',
       networkError: 'Could not reach the server. Check your connection and try again.',
       rateLimited: 'Too many attempts, please try again in a minute',
-      dbValidationFailed: 'Registration check failed: check your grade (7–12), date of birth, and registration dates',
+      dbValidationFailed: 'Registration check failed: participants must be 13–18 years old on 26 December 2026; check your date of birth, grade or year of study, and the registration dates',
       genericError: 'Could not complete registration. Please try again later.',
     },
     errors: {
@@ -488,11 +529,18 @@ export const registrationText = {
         required: 'Enter your phone number',
         invalid: 'Enter a Kazakhstan phone number like +7 7XX XXX XX XX',
       },
+      course: {
+        required: 'Select your year of study',
+        invalid: 'Select a year from 1 to 4',
+      },
+      educationLevel: {
+        invalid: 'Select school, college or university',
+      },
       school: {
-        required: 'Enter your school',
+        required: 'Enter your school, college or university',
         too_short: 'Name is too short (min 2 characters)',
         too_long: 'Name is too long (max 120 characters)',
-        invalid: 'Enter a valid school name',
+        invalid: 'Enter a valid name',
       },
       grade: {
         required: 'Select your grade',
@@ -501,8 +549,8 @@ export const registrationText = {
       birthDate: {
         required: 'Enter your date of birth',
         invalid: 'Enter a valid date of birth',
-        too_young: 'Check your date of birth',
-        too_old: 'Check your date of birth',
+        too_young: 'Participants must be at least 13 (age on 26 December 2026)',
+        too_old: 'Participants must be 18 or younger (age on 26 December 2026)',
       },
       participation: {
         required: 'Select participation format',

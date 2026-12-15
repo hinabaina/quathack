@@ -313,7 +313,7 @@ export default function RegistrationModal({ isOpen, onClose }) {
                       value={formData.captain.school}
                       onChange={(e) => updateCaptain('school', e.target.value)}
                       className={inputClass(errors['captain.school'])}
-                      placeholder="НИШ ФМН, 11 класс"
+                      placeholder="Лицей №1, 11 класс"
                     />
                     {errors['captain.school'] && <p className="mt-1.5 text-xs text-red-500 flex items-center gap-1"><AlertCircle size={12}/>{errors['captain.school']}</p>}
                   </div>

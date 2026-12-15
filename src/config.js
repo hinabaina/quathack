@@ -1,12 +1,19 @@
-import { REGISTRATION_OPENS_AT, REGISTRATION_CLOSES_AT } from '../shared/registration.js';
+import {
+  FEE_FREE_UNTIL,
+  REGISTRATION_CLOSES_AT,
+  REGISTRATION_OPENS_AT,
+} from '../shared/registration.js';
 
-// Конфигурация хакатона QUATATHON 2026
+// QUATATHON 2027 configuration
 export const CONFIG = {
-  // set the real channel URL before launch
-  TELEGRAM_URL: '',
+  TELEGRAM_URL: 'https://t.me/+DsUe8W1OHXszZjgy',
+  INSTAGRAM_URL: 'https://www.instagram.com/quatathon/',
 
   // The AI chat service on Render is suspended; set to true to show the chat button again.
   CHAT_ENABLED: false,
+
+  // Partner brands confirmed for QUATATHON 2027
+  PARTNERS: ['DEVS.KZ', 'Turan SAT', 'TAKSIM', 'Vinterio', 'Wokpoint'],
 
   // Organizing team shown in the Team section (roles are kept in English in every language).
   ORGANIZERS: [
@@ -55,38 +62,31 @@ export const CONFIG = {
     },
   ],
 
-  // Карты площадки финала (НИШ ЕМН г. Актобе)
-  VENUE_2GIS_URL: 'https://2gis.kz/aktobe/search/НИШ',
-  VENUE_YANDEX_URL: 'https://yandex.kz/maps/?text=НИШ%20Актобе',
-
-  // Ключевые даты (UTC+5, время Казахстана)
+  // Key dates (UTC+5, Kazakhstan time)
   REG_OPEN_ISO: REGISTRATION_OPENS_AT,
   REG_CLOSE_ISO: REGISTRATION_CLOSES_AT,
-  FINAL_DATE_ISO: '2026-12-12T09:00:00+05:00',
+  FEE_FREE_UNTIL_ISO: FEE_FREE_UNTIL,
+  // The start time of the final is not announced yet, so the countdown targets the start of the day.
+  FINAL_DATE_ISO: '2027-01-06T00:00:00+05:00',
 
-  // Границы этапов для определения активного шага в расписании (UTC+5)
+  // Bounds of the schedule steps, in the order of translations.schedule.items (UTC+5).
+  // Deadline steps cover their last day; when bounds overlap, the later step is highlighted.
   SCHEDULE_BOUNDS: [
-    { start: REGISTRATION_OPENS_AT, end: REGISTRATION_CLOSES_AT },
-    { start: '2026-12-01T00:00:00+05:00', end: '2026-12-01T23:59:59+05:00' },
-    { start: '2026-12-01T00:00:00+05:00', end: '2026-12-07T23:59:59+05:00' },
-    { start: '2026-12-08T00:00:00+05:00', end: '2026-12-08T23:59:59+05:00' },
-    { start: '2026-12-08T00:00:00+05:00', end: '2026-12-09T18:00:00+05:00' },
-    { start: '2026-12-12T00:00:00+05:00', end: '2026-12-12T23:59:59+05:00' },
+    { start: REGISTRATION_OPENS_AT, end: FEE_FREE_UNTIL },
+    { start: '2026-12-18T00:00:00+05:00', end: FEE_FREE_UNTIL },
+    { start: '2026-12-19T00:00:00+05:00', end: REGISTRATION_CLOSES_AT },
+    { start: '2026-12-25T00:00:00+05:00', end: REGISTRATION_CLOSES_AT },
+    { start: '2026-12-26T00:00:00+05:00', end: '2026-12-28T23:59:59+05:00' },
+    { start: '2026-12-29T00:00:00+05:00', end: '2027-01-05T23:59:59+05:00' },
+    { start: '2027-01-06T00:00:00+05:00', end: '2027-01-06T23:59:59+05:00' },
   ],
 
-  // Единая точка хранения дедлайна сдачи проектов (UTC+5).
-  SUBMISSION_DEADLINE_ISO: '2026-12-07T23:59:59+05:00',
+  // Online stage submission deadline (UTC+5)
+  SUBMISSION_DEADLINE_ISO: '2026-12-28T23:59:59+05:00',
 
-  // Неподтверждённые значения — отображаются через заглушки до финального утверждения
-  PLACEHOLDERS: {
-    PRIZES: '[ПРИЗЫ]',
-    FEE: '[ВЗНОС]',
-    SUBMISSION_DEADLINE: '[ДЕДЛАЙН_СДАЧИ]',
-    SPONSOR: '[СПОНСОР]',
-  },
-
-  // Ссылка на раздел с условиями участия
-  REGULATIONS_URL: '#participants',
+  // Regulations page & downloadable PDF
+  REGULATIONS_URL: '/rules',
+  REGULATIONS_PDF_URL: '/docs/quatathon-2027-regulations-ru.pdf',
 };
 
 export function isBeforeSubmissionDeadline(nowMs = Date.now()) {

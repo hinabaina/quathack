@@ -1,0 +1,33 @@
+/* Instagram / Telegram links in the header and the mobile drawer. */
+.qt-header-social,
+.qt-mobile-social {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.qt-header-social a,
+.qt-mobile-social a {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  color: #D5D0E6;
+}
+.qt-header-social a:hover,
+.qt-mobile-social a:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.06);
+}
+.qt-header-social a:focus-visible,
+.qt-mobile-social a:focus-visible {
+  outline: 2px solid var(--purple-glow, #A78BFA);
+  outline-offset: 2px;
+}
+.qt-mobile-social {
+  margin-top: 12px;
+  gap: 8px;
+}
+@media (max-width: 1360px) {
+  .qt-header-social { display: none; }
+}

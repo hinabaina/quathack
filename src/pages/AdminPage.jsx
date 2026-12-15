@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -17,7 +17,10 @@ import { useLanguage } from '../context/LanguageContext';
 import { adminText } from '../i18n/admin';
 import { downloadCsv } from '../lib/csv';
 import { GRADES, TEAM_FEE_KZT, teamNeedsFee } from '../../shared/registration.js';
+import { judgeText } from '../i18n/judge';
 import '../styles/admin.css';
+
+const JudgeResultsPanel = lazy(() => import('./JudgeResultsPanel'));
 
 const BASE_PROFILE_COLUMNS =
   'id, full_name, birth_date, phone, school_or_university, role, created_at';
@@ -40,7 +43,7 @@ export default function AdminPage() {
   const at = adminText[language] || adminText.ru;
   const { isConfigured, user, isAdmin, loading: authLoading } = useAuth();
 
-  const [tab, setTab] = useState('payments'); // 'payments' | 'teams' | 'registrations'
+  const [tab, setTab] = useState('payments'); // 'payments' | 'teams' | 'registrations' | 'judging'
   const [payments, setPayments] = useState([]);
   const [teams, setTeams] = useState([]);
   const [submissionsByTeam, setSubmissionsByTeam] = useState({});
@@ -575,6 +578,7 @@ export default function AdminPage() {
               id: 'registrations',
               label: `${t.portal.admin.tabRegistrations} (${registrations.length})`,
             },
+            { id: 'judging', label: (judgeText[language] || judgeText.ru).panel.title },
           ].map((item) => (
             <button
               key={item.id}
@@ -895,6 +899,12 @@ export default function AdminPage() {
         )}
 
         {/* ТАБ 3: РЕГИСТРАЦИИ (УЧАСТНИКИ) */}
+        {tab === 'judging' && (
+          <Suspense fallback={<p className="qt-small-muted">{t.portal.common.loading}</p>}>
+            <JudgeResultsPanel />
+          </Suspense>
+        )}
+
         {tab === 'registrations' && (
           <>
             <div className="qt-alert qt-alert-info" style={{ marginBottom: 16 }}>

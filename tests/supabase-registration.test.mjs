@@ -146,7 +146,7 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
       assert.ok(confirmed.data.access_token && confirmed.data.refresh_token);
       token = confirmed.data.access_token;
       teamRequest = {
-        method: 'POST', token, body: { id: teamId, name: 'Grants test', captain_id: id, case_id: 'alur' },
+        method: 'POST', token, body: { id: teamId, name: 'Grants test', captain_id: id },
       };
 
       // Local Supabase normally grants CRUD automatically. Exercise the migration
@@ -229,8 +229,9 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
         const signedIn = await login(email);
         assert.equal(signedIn.status, 200);
         const token = signedIn.data.access_token;
-        const joined = await request('/rest/v1/rpc/join_team_by_id', {
-          method: 'POST', token, body: { p_team_id: teamId, p_role_in_team: 'backend' },
+        const code = sql(`select join_code from public.teams where id = '${teamId}'`);
+        const joined = await request('/rest/v1/rpc/join_team_by_code', {
+          method: 'POST', token, body: { p_code: code, p_role: 'backend' },
         });
         assert.equal(joined.status, 200);
         assert.equal(joined.data.team_id, teamId);
@@ -284,10 +285,10 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
     });
   });
 
-  it('allows grade 7 with age 12 and stores grade on the profile', async () => {
-    const email = emailFor('grade7-age12');
+  it('allows grade 7 with age 13 and stores grade on the profile', async () => {
+    const email = emailFor('grade7-age13');
     const data = toSignUpMetadata({
-      fullName: 'Young Student', birthDate: '2014-12-01', phone: '+77001234567',
+      fullName: 'Young Student', birthDate: '2013-12-01', phone: '+77001234567',
       school: 'School 7', grade: 7, participation: 'solo', role: 'frontend',
     }, 'en');
     const created = await signup(email, data);
@@ -295,16 +296,16 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
     assert.equal(userCount(email), 1);
     const profile = JSON.parse(sql(`select row_to_json(p) from public.profiles p where id = '${created.data.id}'`));
     assert.equal(profile.grade, 7);
-    assert.equal(profile.birth_date, '2014-12-01');
+    assert.equal(profile.birth_date, '2013-12-01');
   });
 
   for (const [name, changes, message] of [
     ['missing-grade', { grade: undefined }, 'grade_required'],
     ['grade-13', { grade: 13 }, 'grade_required'],
     ['grade-6', { grade: 6 }, 'grade_required'],
-    ['age-30', { birth_date: '1996-12-01' }, 'invalid_birth_date'],
-    ['age-7', { birth_date: '2019-12-01' }, 'invalid_birth_date'],
-    ['age-26', { birth_date: '2000-12-01' }, 'invalid_birth_date'],
+    ['age-19', { birth_date: '2007-12-01' }, 'age_out_of_range'],
+    ['age-12', { birth_date: '2014-12-01' }, 'age_out_of_range'],
+    ['age-30', { birth_date: '1996-12-01' }, 'age_out_of_range'],
     ['missing-birth-date', { birth_date: undefined }, 'invalid_birth_date'],
     ['missing-consent', { consent_at: undefined }, 'consent_required'],
     ['bad-phone', { phone: '87001234567' }, 'invalid_phone'],

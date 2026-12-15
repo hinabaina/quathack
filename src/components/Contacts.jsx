@@ -3,11 +3,22 @@ import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
 import { useReveal } from '../hooks/useReveal';
 
+function InstagramIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export default function Contacts() {
   const { language, t } = useLanguage();
   const [gridRef, gridRevealed] = useReveal();
 
   const hasTelegram = Boolean(CONFIG.TELEGRAM_URL);
+  const hasInstagram = Boolean(CONFIG.INSTAGRAM_URL);
 
   return (
     <section id="contacts" className="qt-section qt-section-tinted" aria-labelledby="contacts-title">
@@ -59,23 +70,39 @@ export default function Contacts() {
           ))}
         </div>
 
-        {hasTelegram && (
-          <div className="qt-tg-banner qt-brick-card">
+        {(hasInstagram || hasTelegram) && (
+          <div className="qt-tg-banner qt-social-banner qt-brick-card">
             <div>
-              <h3>{t.contacts.tgTitle}</h3>
-              <p>{t.contacts.tgDesc}</p>
+              <h3>{t.contacts.socialTitle}</h3>
+              <p>{t.contacts.socialDesc}</p>
             </div>
 
-            <a
-              href={CONFIG.TELEGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="qt-btn-primary"
-            >
-              <Send size={15} aria-hidden="true" />
-              <span>{t.contacts.tgBtn}</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
+            <div className="qt-social-actions">
+              {hasInstagram && (
+                <a
+                  href={CONFIG.INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="qt-btn-primary"
+                >
+                  <InstagramIcon />
+                  <span>{t.contacts.instagramBtn}</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              )}
+              {hasTelegram && (
+                <a
+                  href={CONFIG.TELEGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="qt-btn-secondary"
+                >
+                  <Send size={15} aria-hidden="true" />
+                  <span>{t.contacts.tgBtn}</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              )}
+            </div>
           </div>
         )}
       </div>

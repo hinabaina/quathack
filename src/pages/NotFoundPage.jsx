@@ -1,0 +1,27 @@
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { communityText } from '../i18n/community';
+import '../styles/portal.css';
+
+export default function NotFoundPage() {
+  const { language } = useLanguage();
+  const ct = communityText[language] || communityText.ru;
+  return (
+    <section className="qt-page qt-portal-shell">
+      <div className="qt-container">
+        <div className="qt-portal-head">
+          <div>
+            <div className="qt-card-tag">404</div>
+            <h1 className="qt-portal-h1">{ct.common.notFoundTitle}</h1>
+            <p className="qt-portal-sub">{ct.common.notFoundDesc}</p>
+          </div>
+        </div>
+        <Link to="/" className="qt-btn qt-btn-primary">
+          <ArrowLeft size={18} aria-hidden="true" />
+          <span>{ct.common.goHome}</span>
+        </Link>
+      </div>
+    </section>
+  );
+}

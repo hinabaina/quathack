@@ -5,11 +5,12 @@ import { useLanguage } from '../context/LanguageContext';
 export default function Footer() {
   const { t } = useLanguage();
   const hasTelegram = Boolean(CONFIG.TELEGRAM_URL);
+  const hasInstagram = Boolean(CONFIG.INSTAGRAM_URL);
 
   return (
     <footer className="qt-footer">
       <div className="qt-footer-inner">
-        <a href="#top" className="qt-footer-brand" aria-label="QUATATHON 2026">
+        <a href="#top" className="qt-footer-brand" aria-label="QUATATHON 2027">
           <Brand />
         </a>
 
@@ -26,11 +27,19 @@ export default function Footer() {
         </div>
 
         <div className="qt-footer-right">
-          {hasTelegram && (
-            <div>
-              <a href={CONFIG.TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
-                {t.footer.tg}
-              </a>
+          {(hasInstagram || hasTelegram) && (
+            <div className="qt-footer-socials">
+              <span className="qt-footer-social-label">{t.footer.socialTitle}:</span>
+              {hasInstagram && (
+                <a href={CONFIG.INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+                  {t.footer.instagram}
+                </a>
+              )}
+              {hasTelegram && (
+                <a href={CONFIG.TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+                  {t.footer.tg}
+                </a>
+              )}
             </div>
           )}
           <div className="qt-footer-copy">{t.footer.copy}</div>

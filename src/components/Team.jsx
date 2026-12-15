@@ -1,4 +1,4 @@
-import { ArrowRight, Award, Handshake, School, Sprout } from 'lucide-react';
+import { ArrowRight, Award } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
 import { useReveal } from '../hooks/useReveal';
@@ -6,12 +6,6 @@ import { useReveal } from '../hooks/useReveal';
 export default function Team() {
   const { language, t } = useLanguage();
   const [teamRef, teamRevealed] = useReveal();
-
-  const renderPartnerIcon = (index) => {
-    if (index === 0) return <Sprout size={24} aria-hidden="true" />;
-    if (index === 1) return <School size={24} aria-hidden="true" />;
-    return <Handshake size={24} aria-hidden="true" />;
-  };
 
   return (
     <section id="team" className="qt-section" aria-labelledby="team-title">
@@ -63,41 +57,23 @@ export default function Team() {
 
           <div>
             <h3 className="qt-subheading">{t.team.partnersTitle}</h3>
-            <div className="qt-partners-grid qt-partners-grid-3">
-              {t.team.partners.map((item, idx) => {
-                const cardBody = (
-                  <>
-                    <span className="qt-partner-tier">{item.tier}</span>
-                    <span className="qt-partner-icon">{renderPartnerIcon(idx)}</span>
-                    <h4>{item.name}</h4>
-                    <p>{item.desc}</p>
-                  </>
-                );
-
-                if (item.isCta) {
-                  return (
-                    <a
-                      key={item.name}
-                      href="#contacts"
-                      className="qt-partner-card qt-partner-cta qt-brick-card"
-                      style={{ '--reveal-delay': `${idx * 75}ms` }}
-                    >
-                      {cardBody}
-                    </a>
-                  );
-                }
-
-                return (
-                  <article
-                    key={item.name}
-                    className="qt-partner-card qt-brick-card"
-                    style={{ '--reveal-delay': `${idx * 75}ms` }}
-                  >
-                    {cardBody}
-                  </article>
-                );
-              })}
-            </div>
+            <ul className="qt-partner-badges" aria-label={t.team.partnersTitle}>
+              {CONFIG.PARTNERS.map((partner, idx) => (
+                <li
+                  key={partner}
+                  className="qt-partner-badge qt-brick-card"
+                  style={{ '--reveal-delay': `${idx * 65}ms` }}
+                >
+                  <span>{partner}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="qt-partner-cta-row">
+              <a href="#contacts" className="qt-inline-link">
+                <span>{t.team.becomePartner}</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </a>
+            </p>
           </div>
         </div>
       </div>

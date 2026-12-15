@@ -1,18 +1,21 @@
-import { useState } from 'react';
-import { ArrowUpRight, CalendarDays, Navigation, Zap } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CalendarDays, MapPin, Zap } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
 import { useReveal } from '../hooks/useReveal';
 
-const CAMPUS_IMAGE = '/venue-nis-aktobe.jpg';
-const CAMPUS_IMAGE_SRCSET = '/venue-nis-aktobe-800.jpg 800w, /venue-nis-aktobe.jpg 1280w';
+// Index of the step to highlight: the last step whose bounds contain now, or -1.
+function getCurrentIndex(boundsList, nowMs) {
+  let current = -1;
+  boundsList.forEach((bounds, idx) => {
+    if (nowMs >= Date.parse(bounds.start) && nowMs <= Date.parse(bounds.end)) current = idx;
+  });
+  return current;
+}
 
-function getStageStatus(bounds, nowMs) {
-  if (!bounds) return 'upcoming';
-  const startMs = Date.parse(bounds.start);
-  const endMs = Date.parse(bounds.end);
-  if (nowMs >= startMs && nowMs <= endMs) return 'current';
-  if (nowMs > endMs) return 'past';
+function getStageStatus(idx, currentIdx, bounds, nowMs) {
+  if (idx === currentIdx) return 'current';
+  if ((currentIdx >= 0 && idx < currentIdx) || (bounds && nowMs > Date.parse(bounds.end))) return 'past';
   return 'upcoming';
 }
 
@@ -21,7 +24,15 @@ export default function Schedule() {
   const [timelineRef, timelineRevealed] = useReveal();
   const [venueRef, venueRevealed] = useReveal();
 
-  const [nowMs] = useState(() => Date.now());
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  // Re-check the active step every minute so the highlight moves without a reload.
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const currentIdx = getCurrentIndex(CONFIG.SCHEDULE_BOUNDS, nowMs);
 
   return (
     <section id="schedule" className="qt-section qt-section-tinted" aria-labelledby="schedule-title">
@@ -37,11 +48,12 @@ export default function Schedule() {
           className={`qt-timeline qt-reveal ${timelineRevealed ? 'is-revealed' : ''}`}
         >
           {t.schedule.items.map((item, idx) => {
-            const status = getStageStatus(CONFIG.SCHEDULE_BOUNDS[idx], nowMs);
+            const status = getStageStatus(idx, currentIdx, CONFIG.SCHEDULE_BOUNDS[idx], nowMs);
             return (
               <li
                 key={item.date + item.title}
                 className={`qt-timeline-item is-${status}`}
+                aria-current={status === 'current' ? 'step' : undefined}
                 style={{ '--reveal-delay': `${idx * 70}ms` }}
               >
                 <div className="qt-timeline-node" aria-hidden="true">
@@ -67,52 +79,22 @@ export default function Schedule() {
 
         <div
           ref={venueRef}
-          className={`qt-venue-card qt-brick-card qt-reveal ${venueRevealed ? 'is-revealed' : ''}`}
+          className={`qt-venue-card qt-venue-card-single qt-brick-card qt-reveal ${venueRevealed ? 'is-revealed' : ''}`}
         >
-          <div className="qt-venue-photo">
-            <img
-              src={CAMPUS_IMAGE}
-              srcSet={CAMPUS_IMAGE_SRCSET}
-              sizes="(max-width: 1120px) calc(100vw - 32px), 512px"
-              alt={t.venue.photoAlt}
-              loading="lazy"
-              decoding="async"
-              width="1280"
-              height="720"
-            />
-          </div>
-
           <div className="qt-venue-body">
             <div className="qt-card-tag">{t.venue.label}</div>
-            <h3>{t.venue.school}</h3>
+            <h3>{t.venue.city}</h3>
             <p>{t.venue.desc}</p>
 
-            <div className="qt-venue-date">
-              <CalendarDays size={18} aria-hidden="true" />
-              <span>{t.venue.dateLine}</span>
-            </div>
-
-            <div className="qt-venue-actions">
-              <a
-                href={CONFIG.VENUE_2GIS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="qt-btn-primary"
-              >
-                <Navigation size={15} aria-hidden="true" />
-                <span>{t.venue.open2gis}</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
-
-              <a
-                href={CONFIG.VENUE_YANDEX_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="qt-btn-secondary"
-              >
-                <span>{t.venue.openYandex}</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
+            <div className="qt-venue-meta">
+              <div className="qt-venue-date">
+                <CalendarDays size={18} aria-hidden="true" />
+                <span>{t.venue.dateLine}</span>
+              </div>
+              <div className="qt-venue-date">
+                <MapPin size={18} aria-hidden="true" />
+                <span>{t.venue.addressNote}</span>
+              </div>
             </div>
           </div>
         </div>
