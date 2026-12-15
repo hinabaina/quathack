@@ -66,10 +66,18 @@ changes only inside the window, fee only for teams created after `fee_free_until
    away), or on with your own SMTP (the built-in mailer sends only a few emails per hour).
 2. Authentication → URL Configuration: Site URL = the site address; add `<site>/cabinet` to
    Redirect URLs.
-3. Admin account: create a user (Authentication → Add user), then in SQL:
-   `update public.profiles set role = 'admin' where id = (select id from auth.users where email = '…');`
-   (if the user has no profile yet, register through the site form or ask the developer).
-4. Judges: see the jury section in `/admin`.
+3. Organizer (admin) account: Authentication → Users → Add user (email, password, Auto Confirm User,
+   no metadata), then in the SQL Editor:
+   ```sql
+   insert into public.profiles (id, full_name, role)
+   select id, 'Full Name', 'admin' from auth.users where email = 'organizer@example.com'
+   on conflict (id) do update set role = 'admin';
+   ```
+   Organizer and jury profiles need no birth date, phone or school (migration 20261217).
+4. Jury: the jury is the organizing team. Admins score projects in `/judge`; extra jury accounts are
+   assigned in `/admin` → jury results (the account must exist in Authentication first).
+5. When the cases are published (26 December): `update public.registration_settings set cases_published = true;`
+   — captains can then choose a case in the cabinet.
 
 The free Supabase plan pauses a project after a week without requests.
 `.github/workflows/supabase-keepalive.yml` queries the database once a day and fails (GitHub emails
