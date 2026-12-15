@@ -9,12 +9,14 @@ import {
   Lock,
   RefreshCw,
 } from 'lucide-react';
-import { isBeforeSubmissionDeadline } from '../config';
+import { CONFIG, isBeforeSubmissionDeadline } from '../config';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import { useLanguage } from '../context/LanguageContext';
+import { usePortalLanguage } from '../hooks/usePortalLanguage';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { authText } from '../i18n/auth';
+import { formatDateTime } from '../i18n/community';
+import { useRegistrationSettings } from './communityHooks';
 import '../styles/portal.css';
 
 function isValidHttpsUrl(value, optional = false) {
@@ -23,8 +25,31 @@ function isValidHttpsUrl(value, optional = false) {
   return /^https:\/\/[^\s/$.?#].[^\s]*$/i.test(trimmed);
 }
 
+// The database accepts only a lower-case "https://" prefix (submissions_*_url_check), so a scheme
+// typed as "HTTPS://" or "Https://" is lower-cased before saving.
+function normalizeUrl(value) {
+  return (value || '').trim().replace(/^https:\/\//i, 'https://');
+}
+
+// Maps a Supabase error from saving a submission to a translated text; database messages
+// (table and constraint names) are never shown to the user.
+function saveErrorText(err, t, deadlinePassed) {
+  const code = String(err?.code || '');
+  const message = String(err?.message || '');
+  if (!code && /failed to fetch|network|load failed/i.test(message)) return t.portal.common.networkError;
+  if (code === '42501' || /row-level security/i.test(message)) {
+    return deadlinePassed ? t.portal.submit.errors.deadlinePassed : t.portal.submit.errors.notAllowed;
+  }
+  if (code === '23514') {
+    return /description/i.test(message) ? t.portal.submit.errors.descLimit : t.portal.submit.errors.httpsRequired;
+  }
+  // enforce_submission_rules: the team must have 2–4 members.
+  if (code === 'P0001' && /2.*4/.test(message)) return t.portal.submit.needTeamSizeNotice;
+  return t.portal.submit.errors.saveFailed;
+}
+
 export default function SubmitPage() {
-  const { language, t } = useLanguage();
+  const { language, t } = usePortalLanguage();
   useDocumentTitle('submit');
   const at = authText[language] || authText.ru;
   const { isConfigured, user, loading: authLoading } = useAuth();
@@ -49,7 +74,10 @@ export default function SubmitPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [savedNotice, setSavedNotice] = useState(false);
 
-  const deadlineOpen = isBeforeSubmissionDeadline();
+  // Deadline from registration_settings; the built-in date applies until the row has loaded.
+  const settings = useRegistrationSettings();
+  const deadlineIso = settings?.submission_deadline || CONFIG.SUBMISSION_DEADLINE_ISO;
+  const deadlineOpen = isBeforeSubmissionDeadline(deadlineIso);
 
   const [reloadTick, setReloadTick] = useState(0);
   const loadSubmission = useCallback(() => {
@@ -70,7 +98,7 @@ export default function SubmitPage() {
 
         if (!active) return;
         if (memErr) {
-          setError(memErr.message);
+          setError(t.portal.common.networkError);
           setLoading(false);
           return;
         }
@@ -98,7 +126,7 @@ export default function SubmitPage() {
 
         if (!active) return;
         if (teamRes.error) {
-          setError(teamRes.error.message);
+          setError(t.portal.common.networkError);
           setLoading(false);
           return;
         }
@@ -153,7 +181,7 @@ export default function SubmitPage() {
     setError('');
     setSavedNotice(false);
 
-    if (!isBeforeSubmissionDeadline()) {
+    if (!isBeforeSubmissionDeadline(deadlineIso)) {
       setError(t.portal.submit.errors.deadlinePassed);
       return;
     }
@@ -196,21 +224,24 @@ export default function SubmitPage() {
     try {
       const payload = {
         team_id: team.id,
-        repo_url: repoUrl.trim(),
-        video_url: videoUrl.trim(),
-        pdf_url: pdfUrl.trim(),
-        demo_url: demoUrl.trim() || null,
+        repo_url: normalizeUrl(repoUrl),
+        video_url: normalizeUrl(videoUrl),
+        pdf_url: normalizeUrl(pdfUrl),
+        demo_url: normalizeUrl(demoUrl) || null,
         description: description.trim(),
         data_sources: dataSources.trim(),
         self_made_confirmed: true,
       };
 
-      const { error: saveErr } = existingId
-        ? await supabase.from('submissions').update(payload).eq('id', existingId)
+      // An update the row-level policy filters out (deadline passed) returns no error and no rows.
+      const { data: saved, error: saveErr } = existingId
+        ? await supabase.from('submissions').update(payload).eq('id', existingId).select('id')
         : await supabase.from('submissions').insert(payload);
+      const refused = existingId && !saveErr && !(Array.isArray(saved) && saved.length);
 
-      if (saveErr) {
-        setError(saveErr.message);
+      if (saveErr || refused) {
+        const deadlinePassed = !isBeforeSubmissionDeadline(deadlineIso);
+        setError(saveErrorText(saveErr || { code: '42501' }, t, deadlinePassed));
         return;
       }
 
@@ -302,7 +333,7 @@ export default function SubmitPage() {
           {/* Deadline Note */}
           <div className="qt-portal-deadline" role="note">
             <CalendarClock size={18} aria-hidden="true" />
-            <span>{at.submit.deadlineNote}</span>
+            <span>{at.submit.deadlineNote.replace('{date}', formatDateTime(deadlineIso, language))}</span>
           </div>
 
           {!deadlineOpen && (

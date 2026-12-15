@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { isSupabaseConfigured } from '../lib/supabaseConfig';
 import { AuthContext } from '../hooks/useAuth';
 
@@ -34,17 +34,46 @@ function getSupabaseClient() {
   return supabasePromise;
 }
 
+// A password recovery link opens the site with "#access_token=…&type=recovery". supabase-js reports it
+// as PASSWORD_RECOVERY while it initializes, before this provider subscribes, so the fragment is read
+// on the first render, before the client removes it from the address bar.
+function hasRecoveryFragment() {
+  try {
+    return /(?:^#|&)type=recovery(?:&|$)/.test(window.location.hash);
+  } catch {
+    return false;
+  }
+}
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [authError, setAuthError] = useState(null);
   const [storedSession] = useState(() => isSupabaseConfigured && typeof window !== 'undefined' && hasStoredSession());
+  const [passwordRecovery, setPasswordRecovery] = useState(
+    () => isSupabaseConfigured && typeof window !== 'undefined' && hasRecoveryFragment(),
+  );
+  // Id of the signed-in user and a counter of profile requests: a response is applied only when it
+  // belongs to the current user and no newer request has started (account switches, token refreshes).
+  const userIdRef = useRef(null);
+  const requestRef = useRef(0);
+
+  const applySession = useCallback((nextSession) => {
+    const nextId = nextSession?.user?.id || null;
+    if (userIdRef.current !== nextId) {
+      userIdRef.current = nextId;
+      requestRef.current += 1;
+      setProfile(null);
+    }
+    setSession(nextSession);
+  }, []);
 
   const loadProfile = useCallback(async (userId, clientOverride = null) => {
+    const request = ++requestRef.current;
     const client = clientOverride || (await getSupabaseClient());
     if (!client || !userId) {
-      setProfile(null);
+      if (request === requestRef.current) setProfile(null);
       return null;
     }
 
@@ -70,33 +99,30 @@ export function AuthProvider({ children }) {
         .maybeSingle());
     }
 
+    // The account changed while the request was running: the data belongs to someone else.
+    if (userIdRef.current !== userId) return null;
+    const isLatest = request === requestRef.current;
+
     if (error) {
-      setAuthError(error.message);
+      if (isLatest) setAuthError(error.message);
       return null;
     }
 
-    setAuthError(null);
-    setProfile(data || null);
+    if (isLatest) {
+      setAuthError(null);
+      setProfile(data || null);
+    }
     return data || null;
   }, []);
 
   const refreshProfile = useCallback(async () => {
     const client = await getSupabaseClient();
-    if (!client) {
-      setProfile(null);
-      return null;
-    }
-    let uid = session?.user?.id;
-    if (!uid) {
-      const { data } = await client.auth.getSession();
-      uid = data?.session?.user?.id || null;
-    }
-    if (!uid) {
-      setProfile(null);
-      return null;
-    }
+    const uid = userIdRef.current;
+    if (!client || !uid) return null;
     return loadProfile(uid, client);
-  }, [loadProfile, session]);
+  }, [loadProfile]);
+
+  const clearPasswordRecovery = useCallback(() => setPasswordRecovery(false), []);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return undefined;
@@ -123,22 +149,19 @@ export function AuthProvider({ children }) {
           setLoading(false);
         } else {
           const nextSession = data?.session || null;
-          setSession(nextSession);
+          applySession(nextSession);
           if (nextSession?.user?.id) {
             await loadProfile(nextSession.user.id, client);
-          } else {
-            setProfile(null);
           }
           if (active) setLoading(false);
         }
 
-        const { data: sub } = client.auth.onAuthStateChange((_event, nextSession) => {
+        const { data: sub } = client.auth.onAuthStateChange((event, nextSession) => {
           if (!active) return;
-          setSession(nextSession);
+          if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
+          applySession(nextSession);
           if (nextSession?.user?.id) {
             loadProfile(nextSession.user.id, client);
-          } else {
-            setProfile(null);
           }
         });
         subscription = sub?.subscription || null;
@@ -165,28 +188,34 @@ export function AuthProvider({ children }) {
       }
       subscription?.unsubscribe();
     };
-  }, [loadProfile]);
+  }, [applySession, loadProfile]);
 
   const signOut = useCallback(async () => {
     const client = await getSupabaseClient();
     if (!client) return;
     await client.auth.signOut();
-    setSession(null);
-    setProfile(null);
-  }, []);
+    applySession(null);
+  }, [applySession]);
+
+  const user = session?.user || null;
+  // Personal fields are shown only from the profile row of the signed-in account.
+  const ownProfile = profile && user && profile.id === user.id ? profile : null;
 
   const value = {
     isConfigured: isSupabaseConfigured,
     session,
-    user: session?.user || null,
+    user,
     // True for a signed-in visitor, including the moment before the session has been read.
     signedIn: Boolean(session) || (loading && storedSession),
-    profile,
-    isAdmin: profile?.role === 'admin',
+    profile: ownProfile,
+    isAdmin: ownProfile?.role === 'admin',
     loading,
     authError,
     refreshProfile,
     signOut,
+    // True after a password recovery link was opened, until a new password is saved.
+    passwordRecovery,
+    clearPasswordRecovery,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

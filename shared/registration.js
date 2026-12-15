@@ -79,9 +79,10 @@ export function ageOnReferenceDate(birthDate) {
 }
 
 // Registration window state for a moment in time: 'upcoming' | 'open' | 'closed'.
-export function registrationState(nowMs = Date.now()) {
-  if (nowMs < Date.parse(REGISTRATION_OPENS_AT)) return 'upcoming';
-  if (nowMs > Date.parse(REGISTRATION_CLOSES_AT)) return 'closed';
+// opensAt/closesAt come from registration_settings when loaded; the constants are the fallback.
+export function registrationState(nowMs = Date.now(), opensAt = REGISTRATION_OPENS_AT, closesAt = REGISTRATION_CLOSES_AT) {
+  if (nowMs < Date.parse(opensAt || REGISTRATION_OPENS_AT)) return 'upcoming';
+  if (nowMs > Date.parse(closesAt || REGISTRATION_CLOSES_AT)) return 'closed';
   return 'open';
 }
 
@@ -198,4 +199,5 @@ export function toSignUpMetadata(data, lang = 'ru') {
 export const TEAM_FEE_KZT = 3000;
 export const FEE_FREE_UNTIL = '2026-12-18T23:59:59+05:00';
 export const KASPI_RECIPIENT = { name: 'Өмірәлі Әмірхан', phoneDisplay: '+7 708 471 08 15', phone: '+77084710815' };
-export const teamNeedsFee = (teamCreatedAtIso) => Date.parse(teamCreatedAtIso) > Date.parse(FEE_FREE_UNTIL);
+export const teamNeedsFee = (teamCreatedAtIso, feeFreeUntil = FEE_FREE_UNTIL) =>
+  Date.parse(teamCreatedAtIso) > Date.parse(feeFreeUntil || FEE_FREE_UNTIL);

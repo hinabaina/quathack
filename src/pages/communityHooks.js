@@ -29,6 +29,19 @@ export function useRegistrationSettings(tick = 0) {
   return settings;
 }
 
+// Maps a Supabase Auth error from updateUser to a key of profile.password.errors.
+export function passwordChangeErrorKey(error) {
+  const code = String(error?.code || '');
+  const message = String(error?.message || '').toLowerCase();
+  if (code === 'same_password' || message.includes('different from the old password')) return 'same';
+  if (code === 'weak_password' || message.includes('password should')) return 'weak_password';
+  if (code === 'reauthentication_needed' || code === 'session_not_found' || message.includes('session missing')) {
+    return 'session';
+  }
+  if (error?.name === 'AuthRetryableFetchError' || /failed to fetch|network|load failed/.test(message)) return 'network';
+  return 'unknown';
+}
+
 // RPCs may return a single row as an object or as a one-element array.
 export const asRow = (data) => (Array.isArray(data) ? data[0] ?? null : data ?? null);
 export const asRows = (data) => (Array.isArray(data) ? data : []);

@@ -23,19 +23,27 @@ import {
   Users,
 } from 'lucide-react';
 import {
+  FEE_FREE_UNTIL,
   KASPI_RECIPIENT,
   ROLES,
   TEAM_FEE_KZT,
   teamNeedsFee,
 } from '../../shared/registration.js';
-import { cancelJoinRequest, joinTeamByCode, leaveTeam, listMyRequests, respondJoinRequest } from '../lib/community.js';
+import {
+  cancelJoinRequest,
+  getTeamPublic,
+  joinTeamByCode,
+  leaveTeam,
+  listMyRequests,
+  respondJoinRequest,
+} from '../lib/community.js';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import { useLanguage } from '../context/LanguageContext';
+import { usePortalLanguage } from '../hooks/usePortalLanguage';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { authText } from '../i18n/auth';
-import { communityText, errorText, fill } from '../i18n/community';
-import { normalizeRequests, useRegistrationSettings } from './communityHooks';
+import { communityText, errorText, fill, formatDateTime } from '../i18n/community';
+import { asRow, normalizeRequests, useRegistrationSettings } from './communityHooks';
 import { ConfirmButton, JoinCodeBox, LiveStatus, RequestItem } from './communityShared';
 import CompleteProfileCard from './CompleteProfileCard';
 import '../styles/portal.css';
@@ -93,7 +101,7 @@ function normalizeJoinCode(value) {
 }
 
 export default function CabinetPage() {
-  const { language, t } = useLanguage();
+  const { language, t } = usePortalLanguage();
   useDocumentTitle('cabinet');
   const at = authText[language] || authText.ru;
   const ct = communityText[language] || communityText.ru;
@@ -147,6 +155,9 @@ export default function CabinetPage() {
     setReloadTick((n) => n + 1);
   }, []);
   const settings = useRegistrationSettings(reloadTick);
+  // Fee and free period from registration_settings; the built-in values apply until it has loaded.
+  const feeAmount = settings?.team_fee_kzt ?? TEAM_FEE_KZT;
+  const feeFreeUntil = settings?.fee_free_until || FEE_FREE_UNTIL;
 
   const participation =
     profile?.participation || user?.user_metadata?.participation || 'solo';
@@ -185,10 +196,10 @@ export default function CabinetPage() {
           return;
         }
 
-        const [teamRes, rosterRes, payRes, subRes, expectedRes] = await Promise.all([
+        const [teamRes, rosterRes, payRes, subRes, expectedRes, publicRes] = await Promise.all([
           supabase
             .from('teams')
-            .select('id, name, case_id, captain_id, status, created_at, join_code')
+            .select('id, name, case_id, captain_id, status, created_at')
             .eq('id', membership.team_id)
             .maybeSingle(),
           supabase.rpc('get_team_roster', { p_team_id: membership.team_id }),
@@ -211,6 +222,8 @@ export default function CabinetPage() {
             .select('id, position, full_name, telegram, school')
             .eq('team_id', membership.team_id)
             .order('position'),
+          // The join code is not readable from the teams table; the RPC returns it to team members only.
+          getTeamPublic(membership.team_id),
         ]);
 
         if (!active) return;
@@ -221,7 +234,7 @@ export default function CabinetPage() {
         }
 
         setError('');
-        setTeam(teamRes.data || null);
+        setTeam(teamRes.data ? { ...teamRes.data, join_code: asRow(publicRes.data)?.join_code || null } : null);
         setRoster(Array.isArray(rosterRes.data) ? rosterRes.data : []);
         setPayment(payRes.data || null);
         setSubmission(subRes.data || null);
@@ -390,7 +403,7 @@ export default function CabinetPage() {
           .from('payments')
           .update({
             receipt_path: objectPath,
-            amount_kzt: TEAM_FEE_KZT,
+            amount_kzt: feeAmount,
             receipt_uploaded_at: uploadedAt,
             kaspi_transaction_id: null,
           })
@@ -400,7 +413,7 @@ export default function CabinetPage() {
         const res = await supabase.from('payments').insert({
           team_id: team.id,
           receipt_path: objectPath,
-          amount_kzt: TEAM_FEE_KZT,
+          amount_kzt: feeAmount,
           receipt_uploaded_at: uploadedAt,
           status: 'pending',
         });
@@ -616,7 +629,7 @@ export default function CabinetPage() {
     );
   }
 
-  const needsFee = team ? teamNeedsFee(team.created_at) : false;
+  const needsFee = team ? teamNeedsFee(team.created_at, feeFreeUntil) : false;
 
   const paymentStatusKey =
     payment?.status === 'confirmed'
@@ -736,8 +749,8 @@ export default function CabinetPage() {
         paymentStatusKey === 'rejected'
           ? at.cabinet.nextStepPayRejectedDesc
           : isCaptain
-            ? at.cabinet.nextStepPayCaptainDesc
-            : at.cabinet.nextStepPayMemberDesc,
+            ? at.cabinet.nextStepPayCaptainDesc.replace('{amount}', formatKzt(feeAmount))
+            : at.cabinet.nextStepPayMemberDesc.replace('{amount}', formatKzt(feeAmount)),
       action: isCaptain ? (
         <button
           type="button"
@@ -1283,14 +1296,14 @@ export default function CabinetPage() {
               {!needsFee ? (
                 <div className="qt-alert qt-alert-ok" role="status" style={{ marginBottom: 0 }}>
                   <CheckCircle2 size={18} aria-hidden="true" />
-                  <span>{at.cabinet.feeFreeNote}</span>
+                  <span>{at.cabinet.feeFreeNote.replace('{date}', formatDateTime(feeFreeUntil, language))}</span>
                 </div>
               ) : (
                 <>
                   <div className="qt-subpanel qt-fee-details">
                     <div className="qt-fee-row">
                       <span className="qt-small-muted">{at.cabinet.feeAmountLabel}</span>
-                      <span className="qt-fee-amount">{formatKzt(TEAM_FEE_KZT)}</span>
+                      <span className="qt-fee-amount">{formatKzt(feeAmount)}</span>
                     </div>
 
                     <div className="qt-fee-row">

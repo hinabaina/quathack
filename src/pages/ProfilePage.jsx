@@ -16,7 +16,7 @@ import {
   fill,
   normalizeHandle,
 } from '../i18n/community';
-import { asRow } from './communityHooks';
+import { asRow, passwordChangeErrorKey } from './communityHooks';
 import { Avatar, PortalError, PortalLoading } from './communityShared';
 import '../styles/portal.css';
 
@@ -47,19 +47,6 @@ function validate(form, pe) {
     if (handle && !HANDLE_PATTERNS[kind].test(handle)) errors[kind] = pe[kind];
   }
   return errors;
-}
-
-// Maps a Supabase Auth error from updateUser to a key of profile.password.errors.
-function passwordChangeErrorKey(error) {
-  const code = String(error?.code || '');
-  const message = String(error?.message || '').toLowerCase();
-  if (code === 'same_password' || message.includes('different from the old password')) return 'same';
-  if (code === 'weak_password' || message.includes('password should')) return 'weak_password';
-  if (code === 'reauthentication_needed' || code === 'session_not_found' || message.includes('session missing')) {
-    return 'session';
-  }
-  if (error?.name === 'AuthRetryableFetchError' || /failed to fetch|network|load failed/.test(message)) return 'network';
-  return 'unknown';
 }
 
 // New password + repeat, same rules as at sign-up; the change applies to the signed-in account.

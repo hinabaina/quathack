@@ -142,6 +142,9 @@ export default function RegistrationSection() {
   const [touched, setTouched] = useState({});
   const [showPassword, setShowPassword] = useState(false);
   const [regState, setRegState] = useState(() => registrationState(Date.now()));
+  // Registration window from registration_settings (changed by organizers without a deploy);
+  // the built-in dates apply until it loads or when it cannot be read.
+  const [regWindow, setRegWindow] = useState({ opensAt: REGISTRATION_OPENS_AT, closesAt: REGISTRATION_CLOSES_AT });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formAlertKey, setFormAlertKey] = useState(null);
   const [submitErrorAnnounce, setSubmitErrorAnnounce] = useState('');
@@ -172,13 +175,38 @@ export default function RegistrationSection() {
 
   useEffect(() => {
     formStartedAtRef.current = Date.now();
-    const opensAtMs = Date.parse(REGISTRATION_OPENS_AT);
-    const closesAtMs = Date.parse(REGISTRATION_CLOSES_AT);
+  }, []);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return undefined;
+    let active = true;
+    const load = () => {
+      getSupabaseClient()
+        .then((client) => client?.from('registration_settings').select('opens_at, closes_at').maybeSingle())
+        .then((res) => {
+          const row = res?.data;
+          if (active && row?.opens_at && row?.closes_at) setRegWindow({ opensAt: row.opens_at, closesAt: row.closes_at });
+        })
+        .catch(() => {});
+    };
+    // Loaded when the browser is idle so the first screen of the landing page is not delayed.
+    const idle = typeof window.requestIdleCallback === 'function';
+    const id = idle ? window.requestIdleCallback(load, { timeout: 1500 }) : window.setTimeout(load, 0);
+    return () => {
+      active = false;
+      if (idle) window.cancelIdleCallback(id);
+      else window.clearTimeout(id);
+    };
+  }, []);
+
+  useEffect(() => {
+    const opensAtMs = Date.parse(regWindow.opensAt);
+    const closesAtMs = Date.parse(regWindow.closesAt);
     let timerId = 0;
 
     const syncAndSchedule = () => {
       const now = Date.now();
-      setRegState(registrationState(now));
+      setRegState(registrationState(now, regWindow.opensAt, regWindow.closesAt));
 
       let targetMs = null;
       if (now < opensAtMs) {
@@ -197,7 +225,7 @@ export default function RegistrationSection() {
     return () => {
       if (timerId) window.clearTimeout(timerId);
     };
-  }, []);
+  }, [regWindow]);
 
   useEffect(() => {
     if (successMode && successPanelRef.current) {

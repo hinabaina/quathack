@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, RefreshCw } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import { useLanguage } from '../context/LanguageContext';
+import { usePortalLanguage } from '../hooks/usePortalLanguage';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { authText } from '../i18n/auth';
 import '../styles/portal.css';
@@ -29,7 +29,7 @@ function isRateLimited(err) {
 }
 
 export default function LoginPage() {
-  const { language, t } = useLanguage();
+  const { language, t } = usePortalLanguage();
   useDocumentTitle('login');
   const at = authText[language] || authText.ru;
   const { isConfigured, user } = useAuth();
@@ -181,7 +181,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/login`,
+        redirectTo: `${window.location.origin}/reset-password`,
       });
       if (resetError) {
         if (isNetworkFailure(resetError)) {

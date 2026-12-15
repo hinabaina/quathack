@@ -17,10 +17,11 @@ import LightningDivider from './components/LightningDivider';
 import ChatBotLauncher from './components/ChatBotLauncher';
 import { CONFIG } from './config';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { useDocumentTitle } from './hooks/useDocumentTitle';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const CabinetPage = lazy(() => import('./pages/CabinetPage'));
 const SubmitPage = lazy(() => import('./pages/SubmitPage'));
@@ -55,13 +56,25 @@ function HomePage() {
   );
 }
 
+function anchorId(hash) {
+  if (!hash || hash.length < 2 || hash.includes('=')) return '';
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return '';
+  }
+}
+
 function ScrollHandler() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (hash) {
-      const target = document.querySelector(hash);
+    // Supabase auth links put "#access_token=…&type=recovery" or "#error=…" into the fragment;
+    // supabase-js reads those, so only plain anchor ids are looked up here.
+    const id = anchorId(hash);
+    if (id) {
+      const target = document.getElementById(id);
       if (target) {
         target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
         return;
@@ -93,6 +106,15 @@ function ScrollHandler() {
   }, []);
 
   return null;
+}
+
+// A password recovery link may land on any page (Supabase falls back to the Site URL when the
+// redirect address is not allowed). The fragment is kept so supabase-js can still read the session.
+function RecoveryRedirect() {
+  const { passwordRecovery } = useAuth();
+  const { pathname, hash } = useLocation();
+  if (!passwordRecovery || pathname === '/reset-password') return null;
+  return <Navigate to={{ pathname: '/reset-password', hash }} replace />;
 }
 
 function PageFallback() {
@@ -152,6 +174,7 @@ function AppShell() {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/lobby" element={<Navigate to="/teams" replace />} />
               <Route path="/people" element={<PeoplePage />} />
@@ -181,6 +204,7 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter>
           <ScrollHandler />
+          <RecoveryRedirect />
           <AppShell />
         </BrowserRouter>
       </AuthProvider>

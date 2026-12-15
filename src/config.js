@@ -89,8 +89,9 @@ export const CONFIG = {
   REGULATIONS_PDF_URL: '/docs/quatathon-2027-regulations-ru.pdf',
 };
 
-export function isBeforeSubmissionDeadline(nowMs = Date.now()) {
-  const deadlineMs = Date.parse(CONFIG.SUBMISSION_DEADLINE_ISO);
+// deadlineIso is registration_settings.submission_deadline when loaded; the constant is the fallback.
+export function isBeforeSubmissionDeadline(deadlineIso = CONFIG.SUBMISSION_DEADLINE_ISO, nowMs = Date.now()) {
+  const deadlineMs = Date.parse(deadlineIso || CONFIG.SUBMISSION_DEADLINE_ISO);
   if (Number.isNaN(deadlineMs)) return false;
   return nowMs < deadlineMs;
 }

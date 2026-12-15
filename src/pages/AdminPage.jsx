@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import { useLanguage } from '../context/LanguageContext';
+import { usePortalLanguage } from '../hooks/usePortalLanguage';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { adminText } from '../i18n/admin';
 import { downloadCsv } from '../lib/csv';
@@ -46,7 +46,7 @@ function getTodayDateString() {
 }
 
 export default function AdminPage() {
-  const { language, t } = useLanguage();
+  const { language, t } = usePortalLanguage();
   useDocumentTitle('admin');
   const at = adminText[language] || adminText.ru;
 
@@ -369,9 +369,11 @@ export default function AdminPage() {
       const nameMatch = (reg.full_name || '').toLowerCase().includes(q);
       const schoolMatch = (reg.school_or_university || '').toLowerCase().includes(q);
       const phoneRaw = reg.phone || '';
+      // Compare phone digits only when the query has digits; '' would match every phone.
+      const qDigits = q.replace(/\D/g, '');
       const phoneMatch =
         phoneRaw.toLowerCase().includes(q) ||
-        phoneRaw.replace(/\D/g, '').includes(q.replace(/\D/g, ''));
+        (qDigits !== '' && phoneRaw.replace(/\D/g, '').includes(qDigits));
 
       if (!nameMatch && !schoolMatch && !phoneMatch) {
         return false;
@@ -385,7 +387,8 @@ export default function AdminPage() {
   const handleDownloadParticipantsCsv = () => {
     const dateStr = getTodayDateString();
     const filename = `quatathon-participants-${dateStr}.csv`;
-    const listToExport = filteredRegistrations.length > 0 ? filteredRegistrations : registrations;
+    // Exactly what the table shows: an empty selection never widens to every participant.
+    const listToExport = filteredRegistrations;
     const h = at.csv.participantsHeaders;
     const headers = [
       h.id,
@@ -1024,7 +1027,7 @@ export default function AdminPage() {
                   type="button"
                   className="qt-admin-btn-csv"
                   onClick={handleDownloadParticipantsCsv}
-                  disabled={registrations.length === 0}
+                  disabled={filteredRegistrations.length === 0}
                 >
                   <Download size={15} aria-hidden="true" />
                   <span>{at.actions.downloadParticipantsCsv}</span>
