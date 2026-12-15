@@ -297,6 +297,8 @@ export const communityText = {
       },
     },
     cabinet: {
+      staffTitle: 'Кабинет организатора',
+      staffDesc: 'Это аккаунт организатора: он не участвует в командах. Оценки проектов, оплаты и регистрации — в разделах ниже.',
       requestsTitle: 'Заявки и приглашения',
       incoming: 'Входящие',
       outgoing: 'Исходящие',
@@ -579,6 +581,8 @@ export const communityText = {
       },
     },
     cabinet: {
+      staffTitle: 'Ұйымдастырушы кабинеті',
+      staffDesc: 'Бұл — ұйымдастырушы аккаунты: ол командаларға қатыспайды. Жобаларды бағалау, төлемдер мен тіркелулер — төмендегі бөлімдерде.',
       requestsTitle: 'Өтінімдер мен шақырулар',
       incoming: 'Келгендер',
       outgoing: 'Жіберілгендер',
@@ -861,6 +865,8 @@ export const communityText = {
       },
     },
     cabinet: {
+      staffTitle: 'Organizer dashboard',
+      staffDesc: 'This is an organizer account: it does not take part in teams. Project scoring, payments and registrations are in the sections below.',
       requestsTitle: 'Applications and invitations',
       incoming: 'Incoming',
       outgoing: 'Outgoing',

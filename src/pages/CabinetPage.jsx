@@ -558,6 +558,51 @@ export default function CabinetPage() {
     );
   }
 
+  // Organizer and jury accounts do not join teams: show their tools instead of the participant flow.
+  if (['admin', 'judge', 'staff'].includes(profile?.role)) {
+    return (
+      <section className="qt-page qt-portal-shell">
+        <div className="qt-container">
+          <div className="qt-portal-head">
+            <div>
+              <div className="qt-card-tag">{t.portal.common.roles[profile.role] || profile.role}</div>
+              <h1 className="qt-portal-h1">{ct.cabinet.staffTitle}</h1>
+              <p className="qt-portal-sub">{ct.cabinet.staffDesc}</p>
+            </div>
+            <div className="qt-portal-head-actions">
+              <button type="button" className="qt-btn-secondary" onClick={signOut}>
+                <LogOut size={15} aria-hidden="true" />
+                {t.portal.nav.logout}
+              </button>
+            </div>
+          </div>
+          <div className="qt-portal-head-actions">
+            {(profile.role === 'admin' || profile.role === 'judge') && (
+              <Link to="/judge" className="qt-regbtn qt-regbtn-sm">
+                <CheckCircle2 size={16} aria-hidden="true" />
+                {t.portal.common.roles.judge}
+              </Link>
+            )}
+            {isAdmin && (
+              <Link to="/admin" className="qt-btn-primary">
+                <Shield size={15} aria-hidden="true" />
+                {t.portal.nav.admin}
+              </Link>
+            )}
+            <Link to="/teams" className="qt-btn-secondary">
+              <Users size={15} aria-hidden="true" />
+              {ct.cabinet.findTeams}
+            </Link>
+            <Link to="/people" className="qt-btn-secondary">
+              <Search size={15} aria-hidden="true" />
+              {ct.cabinet.findPeople}
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   const needsFee = team ? teamNeedsFee(team.created_at) : false;
 
   const paymentStatusKey =

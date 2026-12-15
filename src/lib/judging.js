@@ -34,6 +34,9 @@ export const ERROR_CODES = [
   'invalid_case',
   'already_in_team',
   'results_not_published',
+  'invalid_email',
+  'invalid_name',
+  'user_not_found',
 ];
 
 let clientPromise = null;
@@ -182,9 +185,19 @@ export async function adminListJudges() {
   return rows(await rpc('admin_list_judges'));
 }
 
-/** data: { id, email, has_profile, full_name, role, judge_case_id, in_team } or null. */
-export async function adminFindAccount(email) {
-  return row(await rpc('admin_find_account', { p_email: email }));
+/**
+ * Makes an existing account (by email) a jury member; creates its profile when there is none.
+ * fullName is optional; caseId: 'case1' | 'case2' | null (all cases).
+ * data: { id, email, full_name, role, judge_case_id, created }.
+ * Errors: user_not_found (no account with this email), invalid_email, invalid_name, invalid_case,
+ * already_in_team, not_eligible (an organizer), not_admin.
+ */
+export async function adminInviteJudge({ email, fullName = null, caseId = null }) {
+  return row(await rpc('admin_invite_judge', {
+    p_email: email,
+    p_full_name: fullName || null,
+    p_case_id: caseId || null,
+  }));
 }
 
 /** caseId: 'case1' | 'case2' | null (all cases). */

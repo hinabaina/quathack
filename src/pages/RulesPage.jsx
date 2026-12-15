@@ -22,7 +22,8 @@ function Clause({ clause }) {
   );
 }
 
-function CriteriaRubric({ rubric, ui }) {
+// Criterion cards continue the clause numbering of their section, so their numbers never repeat a clause number.
+function CriteriaRubric({ rubric, ui, sectionNumber, firstIndex }) {
   const [openIds, setOpenIds] = useState(() => new Set());
   const allOpen = openIds.size === rubric.items.length;
 
@@ -89,7 +90,9 @@ function CriteriaRubric({ rubric, ui }) {
             <article key={item.id} id={`rules-crit-${item.id}`} className="qt-rules-criterion">
               <div className="qt-rules-crit-head">
                 <div className="qt-rules-crit-title-group">
-                  <span className="qt-rules-crit-index">6.{index + 1}</span>
+                  <span className="qt-rules-crit-index">
+                    {sectionNumber}.{firstIndex + index}
+                  </span>
                   <h3 className="qt-rules-crit-name">{item.name}</h3>
                 </div>
                 <div className="qt-rules-crit-actions">
@@ -315,7 +318,14 @@ export default function RulesPage() {
                   <Clause key={clause.num} clause={clause} />
                 ))}
               </div>
-              {section.criteriaRubric && <CriteriaRubric rubric={section.criteriaRubric} ui={ui} />}
+              {section.criteriaRubric && (
+                <CriteriaRubric
+                  rubric={section.criteriaRubric}
+                  ui={ui}
+                  sectionNumber={section.number}
+                  firstIndex={section.clauses.length + 1}
+                />
+              )}
               {section.hasContactsBlock && <ContactsBlock language={language} ui={ui} />}
             </section>
           ))}

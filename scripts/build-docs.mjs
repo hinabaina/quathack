@@ -7,7 +7,10 @@ import { RULE_LANGS, rulesContent, getOrganizerContacts } from '../src/i18n/rule
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const DOCS_PDF_DIR = path.join(ROOT_DIR, 'public', 'docs');
-const FONT_PATH = path.join(ROOT_DIR, 'public', 'fonts', 'quatathon-sans.woff2');
+// The site font (public/fonts/quatathon-sans.woff2) is a variable font: Chrome embeds variable fonts in PDF
+// as Type 3, and PDF viewers then cannot search or copy the text properly. The document uses the static
+// macOS font Helvetica Neue instead (Cyrillic, all Kazakh letters and ₸); Chrome embeds a TrueType subset.
+const PDF_FONT_STACK = '"Helvetica Neue", Arial, sans-serif';
 const CHROME_PATH = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 function escapeHtml(value) {
@@ -20,8 +23,11 @@ function escapeHtml(value) {
 }
 
 function renderCriteriaSection(doc) {
-  const rubric = doc.sections.find((s) => s.criteriaRubric)?.criteriaRubric;
+  const section = doc.sections.find((s) => s.criteriaRubric);
+  const rubric = section?.criteriaRubric;
   if (!rubric) return '';
+  // Criterion cards continue the clause numbering of the section.
+  const firstIndex = section.clauses.length + 1;
 
   const summaryRows = rubric.items
     .map(
@@ -40,7 +46,7 @@ function renderCriteriaSection(doc) {
       <div class="criterion-card">
         <div class="criterion-head">
           <div class="criterion-title-wrap">
-            <span class="criterion-index">6.${index + 1}</span>
+            <span class="criterion-index">${escapeHtml(section.number)}.${firstIndex + index}</span>
             <h4>${escapeHtml(item.name)}</h4>
           </div>
           <span class="criterion-badge">${item.weight} ${escapeHtml(doc.ui.pointsUnit)} · ${item.weight}%</span>
@@ -166,7 +172,7 @@ function renderContactsSection(doc, lang) {
     </div>`;
 }
 
-function buildHtml(lang, fontBase64) {
+function buildHtml(lang) {
   const doc = rulesContent[lang];
   const tocItems = doc.sections
     .map(
@@ -221,14 +227,6 @@ function buildHtml(lang, fontBase64) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(doc.pageTitle)}</title>
   <style>
-    @font-face {
-      font-family: "Golos Text";
-      src: url("data:font/woff2;base64,${fontBase64}") format("woff2");
-      font-style: normal;
-      font-weight: 400 900;
-      font-display: swap;
-    }
-
     @page {
       size: A4;
       margin: 18mm 15mm 18mm 15mm;
@@ -256,7 +254,9 @@ function buildHtml(lang, fontBase64) {
       padding: 0;
       color: var(--ink);
       background: #FFFFFF;
-      font-family: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: ${PDF_FONT_STACK};
+      /* Ligature glyphs (ﬁ, ﬃ) break text search in PDF viewers. */
+      font-variant-ligatures: none;
       font-size: 10.2pt;
       line-height: 1.5;
       -webkit-print-color-adjust: exact;
@@ -870,13 +870,13 @@ async function renderPdf(cdp, htmlPath, pdfPath, doc) {
   });
 
   const headerTemplate = `
-    <div style="width:100%;padding:0 15mm;font-size:8px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#4A465C;display:flex;justify-content:space-between;align-items:center;">
+    <div style="width:100%;padding:0 15mm;font-size:8px;font-family:${PDF_FONT_STACK.replaceAll('"', "'")};font-variant-ligatures:none;color:#4A465C;display:flex;justify-content:space-between;align-items:center;">
       <span>${escapeHtml(doc.meta.footerDoc)}</span>
       <span>${escapeHtml(doc.meta.versionLabel)} ${escapeHtml(doc.meta.version)} · ${escapeHtml(doc.meta.effectiveDate)}</span>
     </div>`;
 
   const footerTemplate = `
-    <div style="width:100%;padding:0 15mm;font-size:8px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#4A465C;display:flex;justify-content:space-between;align-items:center;">
+    <div style="width:100%;padding:0 15mm;font-size:8px;font-family:${PDF_FONT_STACK.replaceAll('"', "'")};font-variant-ligatures:none;color:#4A465C;display:flex;justify-content:space-between;align-items:center;">
       <span>${escapeHtml(doc.meta.timezoneNote)}</span>
       <span>${escapeHtml(doc.meta.pageLabel)} <span class="pageNumber"></span> ${escapeHtml(doc.meta.ofLabel)} <span class="totalPages"></span></span>
     </div>`;
@@ -903,9 +903,6 @@ async function main() {
   if (!fs.existsSync(CHROME_PATH)) {
     throw new Error(`Google Chrome not found at ${CHROME_PATH}`);
   }
-  if (!fs.existsSync(FONT_PATH)) {
-    throw new Error(`Font not found at ${FONT_PATH}`);
-  }
 
   fs.mkdirSync(DOCS_PDF_DIR, { recursive: true });
 
@@ -916,11 +913,10 @@ async function main() {
   let ws = null;
 
   try {
-    const fontBase64 = fs.readFileSync(FONT_PATH).toString('base64');
     const htmlPaths = {};
     for (const lang of RULE_LANGS) {
       const htmlPath = path.join(workDir, `regulations.${lang}.html`);
-      fs.writeFileSync(htmlPath, buildHtml(lang, fontBase64), 'utf8');
+      fs.writeFileSync(htmlPath, buildHtml(lang), 'utf8');
       htmlPaths[lang] = htmlPath;
     }
 

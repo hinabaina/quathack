@@ -326,12 +326,12 @@
 .qt-judge-judge-actions select { width: auto; min-height: 44px; }
 .qt-judge-judge-actions .qt-btn-danger-sm { min-height: 44px; }
 
-.qt-judge-assign { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
+.qt-judge-assign { display: flex; flex-direction: column; gap: 10px; max-width: 880px; }
 .qt-judge-assign h4 { margin: 0; font-size: 14px; font-weight: 800; color: var(--ink); }
+.qt-judge-assign-hint { margin: 0; max-width: 72ch; }
 .qt-judge-assign-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
-.qt-judge-assign-row .qt-field { flex: 1 1 240px; }
+.qt-judge-assign-row .qt-field { flex: 1 1 200px; min-width: 0; }
 .qt-judge-assign-row button { min-height: 44px; }
-.qt-judge-found p { margin: 0 0 8px; font-size: 14px; color: var(--ink); }
 
 @media (max-width: 960px) {
   .qt-judge-layout { grid-template-columns: minmax(0, 1fr); }

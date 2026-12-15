@@ -431,6 +431,204 @@ describe('Supabase jury scoring', { skip, concurrency: false }, () => {
   });
 });
 
+// supabase/migrations/20261217_staff_accounts.sql: jury accounts without participant data.
+describe('Supabase staff accounts', { skip, concurrency: false }, () => {
+  const u = {};
+  let caseA = 'case1';
+  let caseB = 'case2';
+  let teamA = '';
+  let joinCode = '';
+
+  // Account created the way an organizer does it in Supabase Dashboard: email and password, no metadata.
+  async function createStaffAccount(name) {
+    const email = emailFor(name);
+    const created = await request('/auth/v1/signup', { method: 'POST', body: { email, password } });
+    assert.equal(created.status, 200, `signup failed for ${name}: ${JSON.stringify(created.data)}`);
+    const id = created.data.id ?? created.data.user?.id;
+    psql(`update auth.users set email_confirmed_at = now() where id = '${id}'`);
+    return { id, email };
+  }
+
+  async function signIn(email) {
+    const signedIn = await request('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
+    assert.equal(signedIn.status, 200, `sign-in failed for ${email}: ${JSON.stringify(signedIn.data)}`);
+    return signedIn.data.access_token;
+  }
+
+  const invite = (body, token = u.admin.token) => rpc('admin_invite_judge', body, token);
+
+  // Runs a statement that must fail and returns the error text.
+  function psqlError(query) {
+    try {
+      psql(query);
+    } catch (error) {
+      return String(error.stderr || error.message);
+    }
+    assert.fail(`Expected an error from: ${query}`);
+  }
+
+  before(async () => {
+    const constraint = psql(`select pg_get_constraintdef(oid) from pg_constraint where conname = 'teams_case_id_check'`);
+    if (!constraint.includes('case1')) {
+      caseA = 'olzha';
+      caseB = 'alur';
+    }
+    u.admin = await createUser('st-admin', 'admin');
+    u.participant = await createUser('st-participant', 'participant');
+    u.captain = await createUser('st-captain', 'participant');
+    u.staff = await createStaffAccount('st-judge');
+    teamA = createTeam('st-a', caseA, u.captain.id);
+    const captainB = createAccount('st-captain-b');
+    insertProfile(captainB, 'st-captain-b', 'participant');
+    createTeam('st-b', caseB, captainB);
+    joinCode = psql(`select join_code from public.teams where id = '${teamA}'`);
+  });
+
+  after(() => {
+    psql(`delete from public.teams where captain_id in (
+            select id from auth.users where email like 'qt-jdg-${run}-%@example.kz')`);
+    psql(`delete from auth.users where email like 'qt-jdg-${run}-%@example.kz'`);
+  });
+
+  it('participant profiles still require birth date, phone and school', () => {
+    const id = createAccount('st-incomplete');
+    const base = (fields) => `insert into public.profiles (id, full_name, birth_date, phone, school_or_university, grade,
+                                                            role, participation, preferred_role, consent_at)
+                              values ('${id}', 'Judging incomplete', ${fields}, 10, 'captain', 'captain', 'backend', now())`;
+    assert.match(psqlError(base(`null, '+77001234567', 'Test School'`)), /invalid_birth_date/);
+    assert.match(psqlError(base(`'2010-06-01', null, 'Test School'`)), /profiles_participant_fields_check/);
+    assert.match(psqlError(base(`'2010-06-01', '+77001234567', null`)), /profiles_participant_fields_check/);
+    assert.equal(psql(`select count(*) from public.profiles where id = '${id}'`), '0');
+
+    // A staff profile cannot be turned into a participant without the participant data.
+    psql(`insert into public.profiles (id, full_name, role) values ('${id}', 'Judging incomplete', 'judge')`);
+    assert.match(psqlError(`update public.profiles set role = 'participant' where id = '${id}'`),
+      /profiles_participant_fields_check/);
+  });
+
+  it('registration without a birth date is still rejected', async () => {
+    const result = await request('/auth/v1/signup', {
+      method: 'POST',
+      body: {
+        email: emailFor('st-no-birth'),
+        password,
+        data: {
+          full_name: 'No Birth', phone: '+77001234567', school_or_university: 'Test School', grade: '10',
+          education_level: 'school', participation: 'solo', preferred_role: 'backend',
+          consent_at: new Date().toISOString(), registration_lang: 'ru',
+        },
+      },
+    });
+    assert.ok(result.status >= 400, `Expected a rejected signup, got HTTP ${result.status}`);
+    assert.equal(psql(`select count(*) from auth.users where email = '${emailFor('st-no-birth')}'`), '0');
+  });
+
+  it('an account created without metadata gets no participant profile', () => {
+    assert.equal(psql(`select count(*) from public.profiles where id = '${u.staff.id}'`), '0');
+    // Supabase Dashboard -> Add user stores only email_verified in the metadata.
+    const id = psql(`insert into auth.users (id, email, raw_user_meta_data)
+                     values (gen_random_uuid(), '${emailFor('st-dashboard')}', '{"email_verified": true}'::jsonb)
+                     returning id`);
+    assert.equal(psql(`select count(*) from public.profiles where id = '${id}'`), '0');
+  });
+
+  it('only an admin invites jury members', async () => {
+    const body = { p_email: u.staff.email, p_full_name: 'Jury Member', p_case_id: caseA };
+    assertDenied(await rpc('admin_invite_judge', body));
+    for (const token of [u.participant.token, u.captain.token]) {
+      assertRpcError(await invite(body, token), 'not_admin');
+    }
+    assert.equal(psql(`select count(*) from public.profiles where id = '${u.staff.id}'`), '0');
+  });
+
+  it('rejects invalid input and unknown emails', async () => {
+    assertRpcError(await invite({ p_email: 'not-an-email', p_full_name: null, p_case_id: null }), 'invalid_email');
+    assertRpcError(await invite({ p_email: '', p_full_name: null, p_case_id: null }), 'invalid_email');
+    assertRpcError(await invite({ p_email: u.staff.email, p_full_name: 'X', p_case_id: null }), 'invalid_name');
+    assertRpcError(await invite({ p_email: u.staff.email, p_full_name: 'x'.repeat(101), p_case_id: null }), 'invalid_name');
+    assertRpcError(await invite({ p_email: u.staff.email, p_full_name: null, p_case_id: 'case9' }), 'invalid_case');
+    assertRpcError(await invite({ p_email: emailFor('nobody'), p_full_name: null, p_case_id: null }), 'user_not_found');
+    assertRpcError(await invite({ p_email: u.captain.email, p_full_name: null, p_case_id: null }), 'already_in_team');
+    assertRpcError(await invite({ p_email: u.admin.email, p_full_name: null, p_case_id: null }), 'not_eligible');
+    assert.equal(psql(`select count(*) from public.profiles where id = '${u.staff.id}'`), '0');
+  });
+
+  it('creates a jury profile without birth date, phone or school', async () => {
+    const made = assertOk(await invite({
+      p_email: `  ${u.staff.email.toUpperCase()} `, p_full_name: '  Aigerim   Jury ', p_case_id: caseA,
+    }));
+    assert.deepEqual(made[0], {
+      id: u.staff.id, email: u.staff.email, full_name: 'Aigerim Jury', role: 'judge', judge_case_id: caseA, created: true,
+    });
+    assert.equal(
+      psql(`select concat_ws('|', birth_date, phone, school_or_university, grade, is_public)
+            from public.profiles where id = '${u.staff.id}'`),
+      'f',
+    );
+
+    // Without a name the profile is named after the email; a second invite updates case and name.
+    const other = await createStaffAccount('st-judge-2');
+    const unnamed = assertOk(await invite({ p_email: other.email, p_full_name: null, p_case_id: null }));
+    assert.equal(unnamed[0].full_name, other.email.split('@')[0]);
+    assert.equal(unnamed[0].judge_case_id, null);
+    const renamed = assertOk(await invite({ p_email: other.email, p_full_name: 'Second Jury', p_case_id: caseB }));
+    assert.deepEqual([renamed[0].full_name, renamed[0].judge_case_id, renamed[0].created], ['Second Jury', caseB, false]);
+    const kept = assertOk(await invite({ p_email: other.email, p_full_name: '', p_case_id: caseB }));
+    assert.equal(kept[0].full_name, 'Second Jury');
+
+    const judges = assertOk(await rpc('admin_list_judges', {}, u.admin.token));
+    assert.equal(judges.find((j) => j.id === u.staff.id).email, u.staff.email);
+  });
+
+  it('the invited jury member signs in, reads the profile and sees the teams of the case', async () => {
+    u.staff.token = await signIn(u.staff.email);
+    const profile = assertOk(await request(`/rest/v1/profiles?select=id,role,judge_case_id,birth_date&id=eq.${u.staff.id}`, {
+      token: u.staff.token,
+    }));
+    assert.deepEqual(profile, [{ id: u.staff.id, role: 'judge', judge_case_id: caseA, birth_date: null }]);
+
+    const teams = assertOk(await rpc('judge_list_teams', { p_round: 'online' }, u.staff.token));
+    const names = teams.map((t) => t.team_name).filter((n) => n.startsWith(`JDG ${run.slice(0, 8)} st-`));
+    assert.deepEqual(names, [`JDG ${run.slice(0, 8)} st-a`]);
+    assert.ok(teams.every((t) => t.case_id === caseA));
+
+    // The jury member cannot change the own role or join a team.
+    const selfPromote = await request(`/rest/v1/profiles?id=eq.${u.staff.id}`, {
+      method: 'PATCH', token: u.staff.token, body: { role: 'admin' }, headers: { Prefer: 'return=minimal' },
+    });
+    assert.ok(selfPromote.status >= 400, `role change must fail, got HTTP ${selfPromote.status}`);
+    assertRpcError(await rpc('join_team_by_code', { p_code: joinCode, p_role: null }, u.staff.token), 'not_eligible');
+  });
+
+  it('inviting a participant cancels pending team requests', async () => {
+    psql(`insert into public.team_join_requests (team_id, profile_id, kind, status)
+          values ('${teamA}', '${u.participant.id}', 'request', 'pending')`);
+    const made = assertOk(await invite({ p_email: u.participant.email, p_full_name: null, p_case_id: caseB }));
+    assert.equal(made[0].role, 'judge');
+    assert.equal(made[0].full_name, 'Judging st-participant');
+    assert.equal(made[0].created, false);
+    assert.equal(psql(`select status from public.team_join_requests where profile_id = '${u.participant.id}'`), 'cancelled');
+  });
+
+  it('removing the jury role: participants return to participant, staff accounts become staff', async () => {
+    const back = assertOk(await rpc('admin_unset_judge', { p_profile_id: u.participant.id }, u.admin.token));
+    assert.equal(back[0].role, 'participant');
+
+    const staff = assertOk(await rpc('admin_unset_judge', { p_profile_id: u.staff.id }, u.admin.token));
+    assert.deepEqual([staff[0].role, staff[0].judge_case_id], ['staff', null]);
+    assertRpcError(await rpc('judge_list_teams', { p_round: 'online' }, u.staff.token), 'not_judge');
+    assertRpcError(await rpc('join_team_by_code', { p_code: joinCode, p_role: null }, u.staff.token), 'not_eligible');
+    const people = assertOk(await rpc('list_people', {
+      p_query: 'Aigerim', p_role: null, p_city: null, p_looking: null, p_limit: 50, p_offset: 0,
+    }, u.participant.token));
+    assert.equal(people.some((p) => p.id === u.staff.id), false);
+
+    // A staff account can be invited again.
+    const again = assertOk(await invite({ p_email: u.staff.email, p_full_name: null, p_case_id: null }));
+    assert.deepEqual([again[0].role, again[0].judge_case_id, again[0].full_name], ['judge', null, 'Aigerim Jury']);
+  });
+});
+
 describe('Jury scoring client helpers', () => {
   it('uses the 100-point scale from the regulations', () => {
     assert.deepEqual(CRITERIA.map((c) => [c.id, c.max]), [

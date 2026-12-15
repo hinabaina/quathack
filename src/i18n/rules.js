@@ -141,7 +141,7 @@ export const rulesContent = {
         clauses: [
           {
             num: '3.1',
-            text: 'Регистрация на хакатон осуществляется через создание личного аккаунта на официальном сайте платформы. После создания аккаунта участник заполняет личный профиль (ФИО, дата рождения, город, учебное заведение, уровень обучения и класс или курс, предпочитаемая роль, навыки и контакты для связи).',
+            text: 'Регистрация на хакатон осуществляется через создание личного аккаунта на официальном сайте. При регистрации участник заполняет анкету: ФИО, дата рождения, номер телефона, учебное заведение, уровень обучения (школа, колледж или вуз) и класс или курс, формат участия и предпочитаемая роль в команде, а также даёт согласие на обработку персональных данных. Город, навыки, краткое описание и ники в Telegram, GitHub и Instagram участник по желанию добавляет в свой профиль на сайте.',
           },
           {
             num: '3.2',
@@ -159,7 +159,7 @@ export const rulesContent = {
           },
           {
             num: '3.4',
-            text: 'Оплата организационного взноса при регистрации с 19 декабря 2026 года производится переводом через сервис Kaspi по реквизитам организатора (+7 708 471 08 15, Өмірәлі Әмірхан) с обязательной загрузкой квитанции (чека) об оплате в личном кабинете команды на сайте для последующей проверки организаторами.',
+            text: 'Команды, созданные с 19 декабря 2026 года, оплачивают организационный взнос переводом через сервис Kaspi по реквизитам организатора (+7 708 471 08 15, Өмірәлі Әмірхан); капитан загружает квитанцию (чек) об оплате в личном кабинете команды на сайте, и организаторы её проверяют.',
           },
           {
             num: '3.5',
@@ -257,19 +257,31 @@ export const rulesContent = {
         clauses: [
           {
             num: '6.1',
-            text: 'Проекты на онлайн-этапе и в очном финале оцениваются по единой 100-балльной шкале, состоящей из пяти критериев.',
+            text: 'Проекты онлайн-этапа и очного финала оцениваются по единой 100-балльной шкале из пяти критериев: «Работоспособность и техническая сложность» — 30 баллов, «Практическая польза для партнёра» — 25, «Презентация и ответы жюри» — 20, «Инновационность» — 15, «UI/UX» — 10. Что оценивается по каждому критерию, шкала уровней и примеры приведены в таблице и описаниях критериев ниже.',
           },
           {
             num: '6.2',
-            text: 'Проекты оценивает экспертное жюри. Состав жюри определяется организаторами и публикуется на сайте и в официальных каналах.',
+            text: 'Проекты оценивает жюри, в которое входят организаторы QUATATHON. При анализе проектов (репозиторий, демо, видео, презентация) жюри использует инструменты искусственного интеллекта: они помогают проверить и сравнить работы, но баллы по критериям ставят и утверждают члены жюри. Организаторы могут закрепить члена жюри за одним кейсом или за всеми кейсами; член жюри оценивает команды закреплённых за ним кейсов.',
           },
           {
             num: '6.3',
-            text: 'Каждый член жюри оценивает проекты независимо по утверждённым критериям и шкале уровней. Итоговый балл команды рассчитывается как среднее арифметическое оценок всех членов жюри, оценивавших данный проект.',
+            text: 'На онлайн-этапе оцениваются команды, сдавшие решение в срок (пункт 5.1), кроме дисквалифицированных организаторами; в финале — команды-финалисты.',
           },
           {
             num: '6.4',
-            text: 'Правило отбора и разрешения равенства баллов (тай-брейк): отбор в финал осуществляется по рейтингу итоговых баллов. При равенстве итоговых баллов более высокое место занимает команда с большим баллом по критерию «Работоспособность и техническая сложность», а при повторном равенстве — с большим баллом по критерию «Практическая польза для партнёра».',
+            text: 'Каждый член жюри оценивает проект независимо и не видит оценок других членов жюри. По каждому критерию он выставляет целое число баллов от 0 до максимума критерия, ориентируясь на шкалу уровней ниже, и может оставить комментарий для организаторов. Пока оценивание этапа открыто, член жюри может исправить свою оценку.',
+          },
+          {
+            num: '6.5',
+            text: 'Итог команды рассчитывается так: по каждому критерию берётся среднее арифметическое баллов всех членов жюри, оценивших проект; итоговый балл — сумма пяти средних (максимум 100). Это равно среднему арифметическому итоговых оценок членов жюри.',
+          },
+          {
+            num: '6.6',
+            text: 'Рейтинг составляется отдельно по каждому кейсу этапа. При равенстве итоговых баллов (тай-брейк) выше стоит команда с большим средним баллом по критерию «Работоспособность и техническая сложность», при дальнейшем равенстве — с большим средним баллом по критерию «Практическая польза для партнёра». Команды, у которых совпадают все три показателя, делят место.',
+          },
+          {
+            num: '6.7',
+            text: 'Отбор в финал проводится по рейтингу онлайн-этапа (пункт 4.3), места в финале определяются по рейтингу финала по тем же правилам (раздел 7). Итоги этапов публикуются организаторами на сайте и в официальных каналах; оценки отдельных членов жюри и их комментарии участникам не раскрываются.',
           },
         ],
         criteriaRubric: {
@@ -736,7 +748,7 @@ export const rulesContent = {
         clauses: [
           {
             num: '3.1',
-            text: 'Хакатонға тіркелу платформаның ресми сайтында жеке аккаунт құру арқылы жүзеге асырылады. Аккаунт ашқан соң қатысушы профилін толтырады (Т.А.Ә., туған күні, қаласы, оқу орны, оқу деңгейі мен сыныбы немесе курсы, таңдаған рөлі, дағдылары және байланыс деректері).',
+            text: 'Хакатонға тіркелу ресми сайтта жеке аккаунт құру арқылы жүзеге асырылады. Тіркелу кезінде қатысушы сауалнаманы толтырады: Т.А.Ә., туған күні, телефон нөмірі, оқу орны, оқу деңгейі (мектеп, колледж немесе ЖОО) және сыныбы немесе курсы, қатысу форматы және командадағы қалаған рөлі, сондай-ақ дербес деректерді өңдеуге келісім береді. Қаласын, дағдыларын, қысқаша сипаттамасын және Telegram, GitHub, Instagram никтерін қатысушы қалауы бойынша сайттағы профиліне қосады.',
           },
           {
             num: '3.2',
@@ -754,7 +766,7 @@ export const rulesContent = {
           },
           {
             num: '3.4',
-            text: '2026 жылғы 19 желтоқсаннан бастап тіркелген кезде ұйымдастыру жарнасын төлеу Kaspi сервисі арқылы ұйымдастырушының деректемелеріне (+7 708 471 08 15, Өмірәлі Әмірхан) аудару жолымен жүргізіледі. Төлем туралы түбіртек (чек) сайттағы команданың жеке кабинетіне міндетті түрде жүктеліп, ұйымдастырушылар тарапынан тексеріледі.',
+            text: '2026 жылғы 19 желтоқсаннан бастап құрылған командалар ұйымдастыру жарнасын Kaspi сервисі арқылы ұйымдастырушының деректемелеріне (+7 708 471 08 15, Өмірәлі Әмірхан) аударып төлейді; капитан төлем түбіртегін (чекті) сайттағы команданың жеке кабинетіне жүктейді, ұйымдастырушылар оны тексереді.',
           },
           {
             num: '3.5',
@@ -852,19 +864,31 @@ export const rulesContent = {
         clauses: [
           {
             num: '6.1',
-            text: 'Онлайн-кезеңдегі және финалдағы жобалар бес критерийден тұратын бірыңғай 100 балдық шкала бойынша бағаланады.',
+            text: 'Онлайн-кезең мен бетпе-бет финалдың жобалары бес критерийден тұратын бірыңғай 100 балдық шкала бойынша бағаланады: «Жұмыс істеу қабілеті және техникалық күрделілігі» — 30 балл, «Серіктес үшін практикалық пайдасы» — 25, «Презентация және қазылар сұрақтарына жауаптар» — 20, «Инновациялылығы» — 15, «UI/UX» — 10. Әр критерий бойынша не бағаланатыны, деңгейлер шкаласы және мысалдар төмендегі кестеде және критерийлер сипаттамасында келтірілген.',
           },
           {
             num: '6.2',
-            text: 'Жобаларды сарапшылар алқасы (қазылар) бағалайды. Қазылар алқасының құрамын ұйымдастырушылар айқындайды және сайт пен ресми арналарда жариялайды.',
+            text: 'Жобаларды QUATATHON ұйымдастырушылары кіретін қазылар алқасы бағалайды. Жобаларды (репозиторий, демо, бейне, презентация) талдауда қазылар жасанды интеллект құралдарын пайдаланады: олар жұмыстарды тексеруге және салыстыруға көмектеседі, ал критерийлер бойынша ұпайларды қазылар қояды және бекітеді. Ұйымдастырушылар қазыны бір кейске немесе барлық кейске бекіте алады; қазы өзіне бекітілген кейстердің командаларын бағалайды.',
           },
           {
             num: '6.3',
-            text: 'Қазылар алқасының әрбір мүшесі жобаларды бекітілген критерийлер мен деңгейлер шкаласы бойынша тәуелсіз бағалайды. Команданың қорытынды балы осы жобаны бағалаған барлық қазылар алқасы мүшелерінің бағаларының арифметикалық ортасы ретінде есептеледі.',
+            text: 'Онлайн-кезеңде шешімін мерзімінде тапсырған командалар бағаланады (5.1-тармақ), ұйымдастырушылар дисквалификациялаған командалар бағаланбайды; финалда финалист командалар бағаланады.',
           },
           {
             num: '6.4',
-            text: 'Іріктеу және балдар тең болған жағдайдағы шешу ережесі (тай-брейк): финалға іріктеу қорытынды балдар рейтингі бойынша жүзеге асырылады. Қорытынды балдар тең болған кезде алдымен «Жұмыс істеу қабілеті және техникалық күрделілігі» критерийі бойынша жоғары балл алған команда, ал бұл көрсеткіш тең болса — «Серіктес үшін практикалық пайдасы» критерийі бойынша жоғары балл алған команда басымдыққа ие болады.',
+            text: 'Әр қазы жобаны тәуелсіз бағалайды және басқа қазылардың бағаларын көрмейді. Әр критерий бойынша ол төмендегі деңгейлер шкаласын басшылыққа ала отырып, 0-ден критерийдің ең жоғары балына дейінгі бүтін сан қояды және ұйымдастырушыларға арналған пікір қалдыра алады. Кезеңде бағалау ашық тұрғанда қазы өз бағасын түзете алады.',
+          },
+          {
+            num: '6.5',
+            text: 'Команданың қорытындысы былай есептеледі: әр критерий бойынша жобаны бағалаған барлық қазылардың балдарының арифметикалық ортасы алынады; қорытынды балл — бес орташа балдың қосындысы (ең көбі 100). Бұл қазылардың қорытынды бағаларының арифметикалық ортасына тең.',
+          },
+          {
+            num: '6.6',
+            text: 'Рейтинг кезеңнің әр кейсі бойынша бөлек құрылады. Қорытынды балдар тең болса (тай-брейк), «Жұмыс істеу қабілеті және техникалық күрделілігі» критерийі бойынша орташа балы жоғары команда жоғары тұрады, бұл да тең болса — «Серіктес үшін практикалық пайдасы» критерийі бойынша орташа балы жоғары команда. Үш көрсеткіші де бірдей командалар орынды бөліседі.',
+          },
+          {
+            num: '6.7',
+            text: 'Финалға іріктеу онлайн-кезең рейтингі бойынша жүргізіледі (4.3-тармақ), финалдағы орындар финал рейтингі бойынша осы ережелермен анықталады (7-бөлім). Кезеңдердің қорытындысын ұйымдастырушылар сайт пен ресми арналарда жариялайды; жекелеген қазылардың бағалары мен пікірлері қатысушыларға ашылмайды.',
           },
         ],
         criteriaRubric: {
@@ -1331,7 +1355,7 @@ export const rulesContent = {
         clauses: [
           {
             num: '3.1',
-            text: 'Registration takes place by creating a personal account on the official website. After signing up, the participant completes their profile (full name, date of birth, city, educational institution, education level and grade or course, preferred role, skills, and social handles).',
+            text: 'Registration takes place by creating a personal account on the official website. When signing up, the participant fills in the form: full name, date of birth, phone number, educational institution, education level (school, college or university) and grade or course, participation format and preferred team role, and gives consent to personal data processing. City, skills, a short bio and Telegram, GitHub and Instagram handles are optional and can be added to the profile on the website.',
           },
           {
             num: '3.2',
@@ -1349,7 +1373,7 @@ export const rulesContent = {
           },
           {
             num: '3.4',
-            text: 'For teams registering from December 19, 2026 onward, the participation fee is paid via Kaspi transfer to the organizer payment details (+7 708 471 08 15, Amirkhan Omirali) with mandatory upload of the payment receipt in the team cabinet on the website for verification by the organizers.',
+            text: 'Teams created on or after December 19, 2026 pay the participation fee by Kaspi transfer to the organizer payment details (+7 708 471 08 15, Amirkhan Omirali); the captain uploads the payment receipt in the team cabinet on the website, and the organizers verify it.',
           },
           {
             num: '3.5',
@@ -1447,19 +1471,31 @@ export const rulesContent = {
         clauses: [
           {
             num: '6.1',
-            text: 'Projects in both the online stage and the onsite final are evaluated on a single unified 100-point scale across five weighted criteria.',
+            text: 'Projects of the online stage and the onsite final are evaluated on a single 100-point scale of five criteria: “Functionality & Technical Complexity” — 30 points, “Practical Value for the Partner” — 25, “Presentation & Jury Q&A” — 20, “Innovation” — 15, “UI/UX” — 10. What each criterion covers, the level scale and examples are given in the table and the criterion descriptions below.',
           },
           {
             num: '6.2',
-            text: 'Projects are evaluated by an expert jury. The jury composition is determined by the organizers and published on the website and official channels.',
+            text: 'Projects are evaluated by a jury made up of the QUATATHON organizers. To analyse projects (repository, demo, video, presentation) the jury uses artificial intelligence tools: they help check and compare the work, while the scores for each criterion are set and approved by jury members. The organizers may assign a jury member to one case or to all cases; a jury member evaluates the teams of the assigned cases.',
           },
           {
             num: '6.3',
-            text: 'Each jury member scores projects independently using the approved rubric and scoring bands. A team’s final score is the arithmetic mean of the scores assigned by all jury members who evaluated that project.',
+            text: 'In the online stage, teams that submitted their solution on time (clause 5.1) are evaluated, except teams disqualified by the organizers; in the final, the finalist teams are evaluated.',
           },
           {
             num: '6.4',
-            text: 'Selection and Tie-breaker Rule: advancement to the final is determined by the ranking of total scores. If two or more teams have the same total score, the tie is broken first by the higher score in «Functionality & Technical Complexity», and if still tied, by the higher score in «Practical Value for the Partner».',
+            text: 'Each jury member evaluates a project independently and does not see the scores of other jury members. For each criterion they give a whole number of points from 0 to the criterion maximum, guided by the level scale below, and may leave a comment for the organizers. While scoring for the stage is open, a jury member may correct their score.',
+          },
+          {
+            num: '6.5',
+            text: 'A team’s result is calculated as follows: for each criterion, the arithmetic mean of the points of all jury members who evaluated the project is taken; the total score is the sum of the five means (maximum 100). This equals the arithmetic mean of the jury members’ total scores.',
+          },
+          {
+            num: '6.6',
+            text: 'The ranking is compiled separately for each case of the stage. If total scores are equal (tie-breaker), the team with the higher mean score for “Functionality & Technical Complexity” ranks higher; if still equal, the team with the higher mean score for “Practical Value for the Partner”. Teams equal on all three share the place.',
+          },
+          {
+            num: '6.7',
+            text: 'Selection for the final follows the online stage ranking (clause 4.3); places in the final are determined by the final ranking under the same rules (Section 7). Stage results are published by the organizers on the website and official channels; scores and comments of individual jury members are not disclosed to participants.',
           },
         ],
         criteriaRubric: {

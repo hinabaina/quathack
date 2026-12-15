@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ChevronDown, ChevronUp, Download, RefreshCw, Search, UserMinus } from 'lucide-react';
+import { AlertCircle, ChevronDown, ChevronUp, Download, RefreshCw, UserMinus, UserPlus } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { fill, judgeText } from '../i18n/judge';
 import { downloadCsv } from '../lib/csv';
@@ -8,7 +8,7 @@ import {
   JUDGE_CASES,
   MAX_TOTAL,
   ROUNDS,
-  adminFindAccount,
+  adminInviteJudge,
   adminListJudges,
   adminResults,
   adminRoundScores,
@@ -47,7 +47,7 @@ export default function JudgeResultsPanel() {
   const [message, setMessage] = useState(null); // { kind: 'ok' | 'error', text }
 
   const [email, setEmail] = useState('');
-  const [found, setFound] = useState(null); // { account } | { missing: true }
+  const [fullName, setFullName] = useState('');
   const [assignCase, setAssignCase] = useState('');
 
   const loadKey = `${round}:${tick}`;
@@ -153,50 +153,42 @@ export default function JudgeResultsPanel() {
     runAction('publish', () => adminSetJudging(round, { resultsPublished: !roundSettings.results_published }), null);
   };
 
-  const findAccount = async (event) => {
+  const invite = async (event) => {
     event.preventDefault();
     const value = email.trim();
     if (!value) return;
-    setBusy('find');
+    setBusy('invite');
     setMessage(null);
-    setFound(null);
-    const { data: account, error } = await adminFindAccount(value);
+    const { data: judge, error } = await adminInviteJudge({ email: value, fullName: fullName.trim(), caseId: assignCase });
     setBusy('');
     if (error) {
       setMessage({ kind: 'error', text: errorText(error.code) });
       return;
     }
-    setFound(account ? { account } : { missing: true });
-    setAssignCase(account?.judge_case_id || '');
+    setMessage({
+      kind: 'ok',
+      text: fill(pt.assigned, {
+        name: judge?.full_name || value,
+        case: judge?.judge_case_id ? caseName(judge.judge_case_id) : pt.allCasesJudge,
+      }),
+    });
+    setEmail('');
+    setFullName('');
+    setAssignCase('');
+    reload();
   };
 
-  const assign = async (profileId, name, caseId) => {
-    const ok = await runAction(
-      `assign:${profileId}`,
-      () => adminSetJudge(profileId, caseId || null),
-      fill(pt.assigned, { name, case: caseId ? caseName(caseId) : pt.allCasesJudge }),
+  const changeCase = (judge, caseId) =>
+    runAction(
+      `assign:${judge.id}`,
+      () => adminSetJudge(judge.id, caseId || null),
+      fill(pt.assigned, { name: judge.full_name, case: caseId ? caseName(caseId) : pt.allCasesJudge }),
     );
-    if (ok) {
-      setFound(null);
-      setEmail('');
-    }
-  };
 
   const unassign = (judge) => {
     if (!window.confirm(fill(pt.confirmRemove, { name: judge.full_name }))) return;
     runAction(`remove:${judge.id}`, () => adminUnsetJudge(judge.id), fill(pt.removed, { name: judge.full_name }));
   };
-
-  const account = found?.account;
-  const accountBlock = account
-    ? !account.has_profile
-      ? pt.noProfile
-      : account.role === 'admin'
-        ? pt.isAdmin
-        : account.in_team
-          ? pt.inTeam
-          : null
-    : null;
 
   return (
     <div className="qt-judge qt-judge-panel">
@@ -438,7 +430,7 @@ export default function JudgeResultsPanel() {
                       className="qt-inline-input"
                       value={j.judge_case_id || ''}
                       disabled={Boolean(busy)}
-                      onChange={(e) => assign(j.id, j.full_name, e.target.value)}
+                      onChange={(e) => changeCase(j, e.target.value)}
                     >
                       <option value="">{pt.allCasesJudge}</option>
                       {JUDGE_CASES.map((c) => (
@@ -467,67 +459,49 @@ export default function JudgeResultsPanel() {
           </ul>
         )}
 
-        <form className="qt-judge-assign" onSubmit={findAccount}>
+        <form className="qt-judge-assign" onSubmit={invite} aria-describedby="judge-assign-hint">
           <h4>{pt.assignTitle}</h4>
+          <p id="judge-assign-hint" className="qt-small-muted qt-judge-assign-hint">
+            {pt.assignHint}
+          </p>
           <div className="qt-judge-assign-row">
             <label className="qt-field">
               <span>{pt.emailLabel}</span>
               <input
                 type="email"
                 autoComplete="off"
+                maxLength={254}
                 value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setFound(null);
-                }}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </label>
-            <button type="submit" className="qt-btn-secondary" disabled={busy === 'find' || !email.trim()}>
-              <Search size={16} aria-hidden="true" />
-              {pt.find}
+            <label className="qt-field">
+              <span>{pt.nameLabel}</span>
+              <input
+                type="text"
+                autoComplete="off"
+                maxLength={100}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+              />
+            </label>
+            <label className="qt-field">
+              <span>{pt.judgeCase}</span>
+              <select value={assignCase} onChange={(e) => setAssignCase(e.target.value)}>
+                <option value="">{pt.allCasesJudge}</option>
+                {JUDGE_CASES.map((c) => (
+                  <option key={c} value={c}>
+                    {caseName(c)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className="qt-regbtn qt-regbtn-sm" disabled={Boolean(busy) || !email.trim()}>
+              <UserPlus size={16} aria-hidden="true" />
+              {pt.assign}
             </button>
           </div>
-          {found?.missing && (
-            <p className="qt-judge-note" role="status">
-              {pt.notFoundAccount}
-            </p>
-          )}
-          {account && (
-            <div className="qt-judge-found" role="status">
-              <p>
-                {fill(pt.foundAccount, {
-                  name: account.full_name || account.email,
-                  role: account.role ? pt.roles[account.role] || account.role : '—',
-                })}
-              </p>
-              {accountBlock ? (
-                <p className="qt-judge-note">{accountBlock}</p>
-              ) : (
-                <div className="qt-judge-assign-row">
-                  <label className="qt-field">
-                    <span>{pt.judgeCase}</span>
-                    <select value={assignCase} onChange={(e) => setAssignCase(e.target.value)}>
-                      <option value="">{pt.allCasesJudge}</option>
-                      {JUDGE_CASES.map((c) => (
-                        <option key={c} value={c}>
-                          {caseName(c)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button
-                    type="button"
-                    className="qt-regbtn qt-regbtn-sm"
-                    disabled={Boolean(busy)}
-                    onClick={() => assign(account.id, account.full_name, assignCase)}
-                  >
-                    {account.role === 'judge' ? pt.changeCase : pt.assign}
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
         </form>
       </section>
     </div>
