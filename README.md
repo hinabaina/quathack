@@ -1,96 +1,89 @@
-# QUATATHON 2026
+# QUATATHON 2027
 
-## 1. What This Is
-QUATATHON 2026 landing page, participant registration, and Supabase-based participant portal:
-- **Landing Page:** Event overview, schedule, problem tracks, FAQ, contacts, and an interactive AI assistant chatbot (`/api/chat`).
-- **Registration Flow:** Landing page registration form (`/#register`) that creates a Supabase Auth account (email + password) with participant profile metadata.
-- **Participant Portal (Supabase):**
-  - `/login`: User authentication, email confirmation resend, and password reset.
-  - `/cabinet`: Next-step guidance by participation role, team creation (captain selects case) / joining by team ID, roster management, Kaspi payment receipt confirmation, and project submission (`/cabinet/submit`).
-  - `/lobby`: Matchmaking board for solo participants and teams seeking members.
-  - `/admin`: Organizer backoffice for viewing participants, managing teams, and confirming payments.
+Site of the republican AI hackathon QUATATHON 2027 (Kazakhstan): landing page, accounts, participant
+profiles, people and team catalogs, join requests and invitations, Kaspi fee receipts, project
+submission, jury scoring and the official regulations (PDF in ru/kz/en).
+
+Facts on the site come from the official Instagram (@quatathon): online stage 26–28 December 2026,
+final on 6 January 2027 in Aktobe, ages 13–18, teams of 2–4, prize pool 850 000 ₸, free registration
+through 18 December, then 3 000 ₸ per team.
+
+## 1. Pages
+
+| Route | What it does |
+|---|---|
+| `/` | Landing: about, schedule, what to do, cases, criteria, prizes, team and partners, FAQ, registration form, contacts |
+| `/#register` | Registration: creates a Supabase Auth account with the participant profile (school grade 7–12, or college/university year 1–4) |
+| `/login` | Sign in, resend confirmation, password reset |
+| `/cabinet` | Next step, create a team / join by 6-character code, team code, requests and invitations, case choice after publication, leaving a team, fee receipt, submission |
+| `/cabinet/submit` | Project submission (links) |
+| `/people`, `/people/:id` | People catalog with search and filters, public profiles, "invite to my team" for captains |
+| `/teams`, `/teams/:id` | Team catalog, team page, applications; captains manage description, needed roles, code, members |
+| `/profile` | Edit own public profile: city, bio, skills, Telegram/GitHub/Instagram, "looking for a team", visibility |
+| `/rules` | Regulations with full scoring criteria and PDF downloads |
+| `/judge` | Jury: score assigned teams on 5 weighted criteria |
+| `/admin` | Organizers: payments, teams, registrations, jury results (ranking, CSV, judge assignment) |
+
+Participants are minors, so the catalogs and profiles are visible only to signed-in users, and phone
+numbers and emails are never returned by the catalog functions. Anonymous visitors see only counters.
 
 ## 2. Requirements
-- **Node.js ≥ 22.13**
-- **npm:** Package management and script runner.
-- **Docker:** (Optional) For running the local Supabase development environment.
+- Node.js ≥ 22.13, npm.
+- Docker for the local Supabase used by tests and local development.
 
-## 3. Local Development
-1. Install dependencies:
-   ```bash
-   npm ci
-   ```
-2. Copy `.env.example` to `.env` and fill in secrets:
-   ```bash
-   cp .env.example .env
-   ```
-   > **Warning (Groq API Key):** Revoke the old Groq keys, then put a newly issued key in `.env` as `GROQ_API_KEY`. The Groq key is used only by the server. Do not rename it to `VITE_GROQ_API_KEY` or place it in client-side code.
-
-3. **Local Testing with a Local Supabase:**
-   To test authentication and registration flows locally without contacting the live Supabase project, start the local Supabase containers:
-   ```bash
-   npx supabase start
-   ```
-   Export the local Supabase URL and anon key before running the dev server so the live project is never contacted:
-   ```bash
-   set -a; . .work/local-supabase.env; set +a
-   npm run dev
-   ```
-
-4. Run the development server:
-   ```bash
-   npm run dev
-   ```
-   Vite serves the client application and proxies/handles local server endpoints (`/api/chat`).
-
-## 4. Production
-Build the frontend and start the Node.js server:
+## 3. Local development
 ```bash
-npm run build && npm start
+npm ci
+npx supabase start                       # local Supabase (API 127.0.0.1:54321, Mailpit 127.0.0.1:54324)
+set -a; . .work/local-supabase.env; set +a   # local URL and anon key, so the live project is never used
+npm run dev
 ```
-The production server (`server.js`) serves static assets from `dist/` and hosts the `/api/chat` endpoint on the same origin. Production hosting must support a running Node.js process; static-only hosting cannot run the server endpoints.
+Variables already set in the environment take priority over `.env`, so the dev server talks to the
+local Supabase.
 
-Configure `PORT` (default `4173`) and `HOST` (defaults to `0.0.0.0` in production, `127.0.0.1` otherwise).
+## 4. Database
 
-## 5. Registration Architecture & Database Validation
-Registration directly creates a Supabase Auth user account (email + password) via the landing form (`supabase.auth.signUp`).
-Server-side validation rules are strictly enforced inside the database via migration `supabase/migrations/20261122_registration_v2.sql` (and `supabase/schema.sql`):
-- **Registration Window:** Window bounds are defined in the `public.registration_settings` table (`opens_at`: 2026-11-23 00:00:00+05:00, `closes_at`: 2026-12-03 23:59:59+05:00). A `before insert` trigger on `public.profiles` checks the current timestamp and raises `registration_closed` if outside the window.
-- **Eligibility & Grades:** Participants are school students in grades 7–12. Grade is required (7–12). Birth date is kept as a sanity check (ages 8–25).
-- **Phone Format:** Must match Kazakhstan phone format `^\+7\d{10}$` (trigger raises `invalid_phone`).
-- **Consent:** Mandatory personal data processing consent timestamp `consent_at` (trigger raises `consent_required`).
-- **No Parental Consent:** Parental consent is not required for anyone.
-- **Participation Fee:** 4,000 ₸ per team (teams of 2–4 people). First registration week (teams created in the cabinet 23–29 November 2026) is free; teams created from 30 November to 3 December pay 4,000 ₸. Paid via one Kaspi transfer per team to +7 708 471 08 15 (Өмірәлі Әмірхан), transfer comment = team name; captain attaches receipt in cabinet; organizers confirm payment. Non-refundable except if organizers cancel hackathon.
-- **Atomic Abort:** Because profile creation runs inside the user creation transaction, any trigger exception automatically aborts the entire sign-up transaction, preventing orphan auth users.
-- **Team creation fix:** the original role guard blocked the `participant → captain` change made by `on_team_created`, so creating a team in the cabinet failed ("Пользователю запрещено изменять собственную роль"). The migration allows that one change only from inside the trigger; users still cannot change their own role.
+Path for a new Supabase project (SQL Editor or `psql`), in this order, each file once:
 
-## 6. Supabase Dashboard Checklist (Owner)
-1. **Run Database Migration:**
-   Execute `supabase/migrations/20261122_registration_v2.sql`, then `supabase/migrations/20261122_grants.sql` in the Supabase SQL Editor (new Supabase projects do not grant table privileges to `authenticated` automatically; without the second file the cabinet cannot create teams). For a brand-new project run `supabase/schema.sql` instead: it already contains both.
-2. **Authentication → Sign In / Providers → Email:**
-   - Either turn **OFF** "Confirm email" (participants can log in immediately after registering), or
-   - Keep it **ON** and configure custom SMTP (**Authentication → Emails → SMTP**), because the built-in Supabase mailer sends only to project team members and is limited to a few emails per hour.
-3. **Authentication → URL Configuration:**
-   - Set **Site URL** to the production domain.
-   - Add `<site>/cabinet` to **Redirect URLs**.
-4. **Optional Security & Rate Limits:**
-   - **Attack Protection → CAPTCHA:** Enable Cloudflare Turnstile (free).
-   - **Rate Limits:** Configure rate limits for sign-ups under the dashboard rate limit settings.
+1. `supabase/schema.sql`
+2. every file in `supabase/migrations/` in name order
 
-## 7. Tests and Checks
-Verify code quality and system integrity:
+The migrations are idempotent: running them again is safe. Running `schema.sql` again on top of the
+migrations is not supported.
+
+Settings that change without a deploy live in `public.registration_settings` (one row):
+`opens_at`, `closes_at` (registration and team changes), `team_fee_kzt`, `fee_free_until`,
+`submission_deadline`, `cases_published` (turn on when the cases are published: captains can then
+choose a case). Jury rounds are opened and closed in `/admin` → jury results.
+
+Rules enforced inside the database (the browser checks the same rules from `shared/registration.js`):
+registration window, age 13–18 on 26 December 2026, school grade or college/university year,
+Kazakhstan phone `+7XXXXXXXXXX`, consent, team size 2–4 (max 4), one person — one team, team
+changes only inside the window, fee only for teams created after `fee_free_until`.
+
+## 5. Supabase dashboard (owner)
+1. Authentication → Sign In / Providers → Email: "Confirm email" off (participants sign in right
+   away), or on with your own SMTP (the built-in mailer sends only a few emails per hour).
+2. Authentication → URL Configuration: Site URL = the site address; add `<site>/cabinet` to
+   Redirect URLs.
+3. Admin account: create a user (Authentication → Add user), then in SQL:
+   `update public.profiles set role = 'admin' where id = (select id from auth.users where email = '…');`
+   (if the user has no profile yet, register through the site form or ask the developer).
+4. Judges: see the jury section in `/admin`.
+
+The free Supabase plan pauses a project after a week without requests.
+`.github/workflows/supabase-keepalive.yml` queries the database once a day and fails (GitHub emails
+the repository owner) when it does not answer. Scheduled workflows run only from the default branch.
+
+## 6. Hosting
+Render Static Site from the `feature/production` branch: build `npm ci && npm run build`, publish
+`dist`, rewrite `/*` → `/index.html`. Public build values (Supabase URL and anon key) are in
+`.env.production`. The AI chat (`server/chatApi.js`, `CONFIG.CHAT_ENABLED`) is switched off.
+
+## 7. Checks
 ```bash
-# Run unit and integration tests
-npm test
-
-# Run Oxlint linter
+npm test        # unit + integration tests (integration tests need the local Supabase)
 npm run lint
-
-# Build client production bundle
 npm run build
+npm run docs:pdf   # regenerate the regulations PDFs from src/i18n/rules.js
 ```
-
-## 8. Before Launch Checklist
-- [ ] Set `CONFIG.TELEGRAM_URL` in `src/config.js` (Telegram community links in the navigation bar and footer remain hidden while this string is empty).
-- [ ] Confirm second case partner name, description, and task data.
-- [x] Participation fee confirmed: 4,000 ₸ per team; first registration week (Nov 23–29) free; Kaspi to +7 708 471 08 15 (Өмірәлі Әмірхан), receipt attached in cabinet.

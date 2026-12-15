@@ -24,7 +24,7 @@ const JudgeResultsPanel = lazy(() => import('./JudgeResultsPanel'));
 
 const BASE_PROFILE_COLUMNS =
   'id, full_name, birth_date, phone, school_or_university, role, created_at';
-const EXTENDED_PROFILE_COLUMNS = `${BASE_PROFILE_COLUMNS}, participation, preferred_role, grade`;
+const EXTENDED_PROFILE_COLUMNS = `${BASE_PROFILE_COLUMNS}, participation, preferred_role, grade, education_level, course, city, telegram`;
 
 function currentIsoTimestamp() {
   return new Date().toISOString();
@@ -41,6 +41,17 @@ function getTodayDateString() {
 export default function AdminPage() {
   const { language, t } = useLanguage();
   const at = adminText[language] || adminText.ru;
+
+  // School grade, or college / university with the year of study.
+  const studyLabel = (reg) => {
+    const level = reg.education_level || (reg.grade ? 'school' : '');
+    if (level === 'school') return reg.grade ? at.grades?.[reg.grade] || String(reg.grade) : '';
+    if (level === 'college' || level === 'university') {
+      const course = reg.course ? `, ${at.education.course.replace('{n}', String(reg.course))}` : '';
+      return `${at.education[level]}${course}`;
+    }
+    return '';
+  };
   const { isConfigured, user, isAdmin, loading: authLoading } = useAuth();
 
   const [tab, setTab] = useState('payments'); // 'payments' | 'teams' | 'registrations' | 'judging'
@@ -327,7 +338,12 @@ export default function AdminPage() {
     }
 
     if (gradeFilter !== 'all') {
-      if (String(reg.grade ?? '') !== gradeFilter) return false;
+      const level = reg.education_level || 'school';
+      if (gradeFilter === 'college' || gradeFilter === 'university') {
+        if (level !== gradeFilter) return false;
+      } else if (level !== 'school' || String(reg.grade ?? '') !== gradeFilter) {
+        return false;
+      }
     }
 
     if (searchQuery.trim()) {
@@ -376,7 +392,7 @@ export default function AdminPage() {
           reg.role ||
           at.csv.none,
         reg.school_or_university || '',
-        reg.grade != null ? String(reg.grade) : '',
+        studyLabel(reg),
         reg.phone || '',
         reg.birth_date || '',
         reg.created_at || '',
@@ -964,6 +980,8 @@ export default function AdminPage() {
                       {at.grades?.[g] || `${g} класс`}
                     </option>
                   ))}
+                  <option value="college">{at.education.college}</option>
+                  <option value="university">{at.education.university}</option>
                 </select>
               </div>
 
@@ -1068,7 +1086,7 @@ export default function AdminPage() {
                             {reg.school_or_university || '—'}
                           </td>
                           <td data-label={at.table.grade}>
-                            {reg.grade ? (at.grades?.[reg.grade] || `${reg.grade} класс`) : '—'}
+                            {studyLabel(reg) || '—'}
                           </td>
                           <td data-label={at.table.phone}>{reg.phone || '—'}</td>
                           <td data-label={at.table.birthDate}>{reg.birth_date || '—'}</td>
