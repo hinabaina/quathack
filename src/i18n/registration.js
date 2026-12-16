@@ -75,11 +75,11 @@ export const registrationText = {
         },
         member: {
           title: 'Вступлю в команду — код даст капитан',
-          desc: 'Вступите по коду команды или подайте заявку в каталоге команд',
+          desc: 'Вступите по коду команды или примите приглашение капитана',
         },
         solo: {
           title: 'Пока без команды — найду на сайте',
-          desc: 'Каталог участников и команд, заявки и приглашения',
+          desc: 'Капитаны увидят вас в каталоге участников и смогут пригласить',
         },
       },
       role: {
@@ -257,11 +257,11 @@ export const registrationText = {
         },
         member: {
           title: 'Командаға қосыламын — кодты капитан береді',
-          desc: 'Команда коды арқылы қосыласыз немесе каталогта өтінім бересіз',
+          desc: 'Команда коды арқылы қосыласыз немесе капитанның шақыруын қабылдайсыз',
         },
         solo: {
           title: 'Әзірге командасыз — сайттан табамын',
-          desc: 'Қатысушылар мен командалар каталогы, өтінімдер мен шақырулар',
+          desc: 'Капитандар сізді қатысушылар каталогынан көріп, шақыра алады',
         },
       },
       role: {
@@ -439,11 +439,11 @@ export const registrationText = {
         },
         member: {
           title: 'Join a team — captain shares the code',
-          desc: 'Join with the team code or send a request in the team catalog',
+          desc: 'Join with the team code or accept a captain’s invitation',
         },
         solo: {
           title: 'No team yet — find one on the site',
-          desc: 'People and team catalogs, requests and invitations',
+          desc: 'Captains will find you in the participant directory and can invite you',
         },
       },
       role: {

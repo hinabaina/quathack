@@ -22,6 +22,7 @@ import { formatDateTime, formatKzt } from '../i18n/community';
 import { judgeText } from '../i18n/judge';
 import { broadcast, createAnnouncement, telegramOverview } from '../lib/telegram';
 import { telegramText } from '../i18n/telegram';
+import '../styles/portal.css';
 import '../styles/admin.css';
 
 const JudgeResultsPanel = lazy(() => import('./JudgeResultsPanel'));

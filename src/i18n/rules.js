@@ -148,7 +148,7 @@ export const rulesContent = {
           },
           {
             num: '2.6',
-            text: 'Участник, не имеющий сформированной команды на момент регистрации, может создать аккаунт индивидуально с отметкой о поиске команды, воспользоваться каталогом участников и команд на сайте либо официальным Telegram-каналом поиска команды. Для участия в онлайн-этапе и сдачи проекта необходимо объединиться в команду из 2–4 человек до закрытия регистрации.',
+            text: 'Участник, не имеющий сформированной команды на момент регистрации, может создать аккаунт индивидуально с отметкой о поиске команды, и найти команду через каталог участников на сайте: капитаны могут пригласить его в свою команду. Для участия в онлайн-этапе и сдачи проекта необходимо объединиться в команду из 2–4 человек до закрытия регистрации.',
           },
         ],
       },
@@ -163,7 +163,7 @@ export const rulesContent = {
           },
           {
             num: '3.2',
-            text: 'Формирование команды происходит в личном кабинете на сайте: капитан создаёт новую команду и получает уникальный 6-символьный код приглашения, а остальные участники присоединяются по коду команды, подают заявку на вступление через каталог команд либо принимают приглашение от капитана.',
+            text: 'Формирование команды происходит в личном кабинете на сайте: капитан создаёт новую команду и получает уникальный 6-символьный код приглашения, а остальные участники присоединяются по коду команды либо принимают приглашение от капитана.',
           },
           {
             num: '3.3',
@@ -613,7 +613,7 @@ export const rulesContent = {
           },
           {
             num: '10.4',
-            text: 'С учётом возраста участников профили участников и каталог команд доступны для просмотра только авторизованным пользователям платформы. Анонимные посетители сайта видят только общую обезличенную статистику без персональных данных.',
+            text: 'С учётом возраста участников профили участников доступны для просмотра только авторизованным пользователям платформы, а состав команды видят только её участники и организаторы. Анонимные посетители сайта видят только общую обезличенную статистику без персональных данных.',
           },
           {
             num: '10.5',
@@ -741,7 +741,7 @@ export const rulesContent = {
           },
           {
             num: '2.6',
-            text: 'Тіркелу кезінде дайын командасы жоқ қатысушы сайтта команда іздеу белгісімен жеке тіркелгі ашып, қатысушылар мен командалар каталогын немесе команда іздеуге арналған ресми Telegram-арнаны пайдалана алады. Онлайн-кезеңге қатысу және жобаны тапсыру үшін тіркеу жабылғанға дейін 2–4 адамнан тұратын командаға бірігу қажет.',
+            text: 'Тіркелу кезінде дайын командасы жоқ қатысушы сайтта команда іздеу белгісімен жеке тіркелгі ашып, сайттағы қатысушылар каталогы арқылы команда таба алады: капитандар оны өз командасына шақыра алады. Онлайн-кезеңге қатысу және жобаны тапсыру үшін тіркеу жабылғанға дейін 2–4 адамнан тұратын командаға бірігу қажет.',
           },
         ],
       },
@@ -756,7 +756,7 @@ export const rulesContent = {
           },
           {
             num: '3.2',
-            text: 'Команда құру сайттағы жеке кабинетте жүргізіледі: капитан жаңа команда ашып, бірегей 6 таңбалы шақыру кодын алады, ал қалған қатысушылар команда коды арқылы қосылады, командалар каталогы арқылы өтінім жібереді немесе капитанның шақыруын қабылдайды.',
+            text: 'Команда құру сайттағы жеке кабинетте жүргізіледі: капитан жаңа команда ашып, бірегей 6 таңбалы шақыру кодын алады, ал қалған қатысушылар команда коды арқылы қосылады немесе капитанның шақыруын қабылдайды.',
           },
           {
             num: '3.3',
@@ -1206,7 +1206,7 @@ export const rulesContent = {
           },
           {
             num: '10.4',
-            text: 'Қатысушылардың жасын ескере отырып, қатысушылардың профильдері мен командалар каталогы тек платформаға кірген авторизацияланған пайдаланушыларға ғана көрінеді. Сайтқа кірмеген келушілер дербес деректерсіз тек жалпы статистиканы көреді.',
+            text: 'Қатысушылардың жасын ескере отырып, қатысушылардың профильдері тек платформаға кірген авторизацияланған пайдаланушыларға ғана көрінеді, ал команда құрамын тек оның мүшелері мен ұйымдастырушылар көреді. Сайтқа кірмеген келушілер дербес деректерсіз тек жалпы статистиканы көреді.',
           },
           {
             num: '10.5',
@@ -1334,7 +1334,7 @@ export const rulesContent = {
           },
           {
             num: '2.6',
-            text: 'A participant registering without an existing team may create an individual account marked as looking for a team and use the website people/team directories or the official team-finder Telegram channel. To compete in the online stage and submit a project, participants must form or join a team of 2–4 members before registration closes.',
+            text: 'A participant registering without an existing team may create an individual account marked as looking for a team and find a team through the participant directory on the website, where captains can invite them. To compete in the online stage and submit a project, participants must form or join a team of 2–4 members before registration closes.',
           },
         ],
       },
@@ -1349,7 +1349,7 @@ export const rulesContent = {
           },
           {
             num: '3.2',
-            text: 'Teams are formed inside the user cabinet on the website: a captain creates a team and receives a unique 6-character join code, while teammates join using the code, submit a join request via the team directory, or accept an invitation from the captain.',
+            text: 'Teams are formed inside the user cabinet on the website: a captain creates a team and receives a unique 6-character join code, while teammates join using the code or accept an invitation from the captain.',
           },
           {
             num: '3.3',
@@ -1799,7 +1799,7 @@ export const rulesContent = {
           },
           {
             num: '10.4',
-            text: 'Given that participants include minors, participant profiles and team directories are visible only to authenticated platform users. Anonymous visitors only see aggregate anonymized statistics with no personal data.',
+            text: 'Given that participants include minors, participant profiles are visible only to authenticated platform users, and a team’s roster is visible only to its members and the organizers. Anonymous visitors only see aggregate anonymized statistics with no personal data.',
           },
           {
             num: '10.5',
