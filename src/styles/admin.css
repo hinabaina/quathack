@@ -49,9 +49,7 @@
   color: var(--muted, #B0B8D9);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 
 /* Tab header toolbar with search, filters and CSV button */
@@ -322,20 +320,21 @@
     align-items: stretch;
   }
 
+  /* In a column a flex-basis sets the height, so the desktop bases (320px, 100%) are reset here;
+     with wrapping on, each tall select would start a new column wider than the screen. */
   .qt-admin-filters-group {
+    flex: 0 0 auto;
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
     width: 100%;
   }
 
-  .qt-admin-select {
-    width: 100%;
-    flex: 1 1 100%;
-  }
-
+  .qt-admin-select,
   .qt-admin-search-wrap {
+    flex: 0 0 auto;
     width: 100%;
-    flex: 1 1 100%;
+    min-width: 0;
   }
 
   .qt-admin-toolbar-right {

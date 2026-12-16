@@ -390,7 +390,7 @@ export default function TeamPage() {
           </div>
 
           {(isCaptain || (isMember && team.join_code)) && (
-            <aside className="qt-stack">
+            <div className="qt-stack">
               {isCaptain && (
                 <section className="qt-elevated-card" aria-labelledby="team-requests">
                   <h2 id="team-requests" className="qt-portal-h2">
@@ -453,7 +453,7 @@ export default function TeamPage() {
                   />
                 </section>
               )}
-            </aside>
+            </div>
           )}
         </div>
       </>

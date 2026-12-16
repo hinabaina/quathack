@@ -160,7 +160,7 @@ export default function PersonPage() {
           </section>
         </article>
 
-        <aside className="qt-profile-side">
+        <div className="qt-profile-side">
           <div className="qt-elevated-card">
             <h2 className="qt-portal-h2">{ct.person.links}</h2>
             {links.length ? (
@@ -206,7 +206,7 @@ export default function PersonPage() {
               {fill(ct.common.inTeam, { team: person.team_name || '' })}
             </Link>
           )}
-        </aside>
+        </div>
       </div>
     );
   }

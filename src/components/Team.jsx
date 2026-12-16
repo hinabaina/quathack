@@ -4,7 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useReveal } from '../hooks/useReveal';
 
 export default function Team() {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const [teamRef, teamRevealed] = useReveal();
 
   return (
@@ -19,41 +19,13 @@ export default function Team() {
           ref={teamRef}
           className={`qt-team-stack qt-reveal ${teamRevealed ? 'is-revealed' : ''}`}
         >
-          <div className="qt-team-top">
-            <div>
-              <h3 className="qt-subheading">{t.team.organizersTitle}</h3>
-              <div className="qt-organizers-grid">
-                {CONFIG.ORGANIZERS.map((person, idx) => (
-                  <article
-                    className="qt-organizer-card"
-                    key={person.name.en}
-                    style={{ '--reveal-delay': `${idx * 65}ms` }}
-                  >
-                    <div className="qt-organizer-avatar" aria-hidden="true">
-                      {(person.name[language] || person.name.ru).split(' ').map((word) => word[0]).join('')}
-                    </div>
-                    <div className="qt-organizer-info">
-                      <span className="qt-partner-tier">{person.role}</span>
-                      <h4>{person.name[language] || person.name.ru}</h4>
-                      <a href="#contacts" className="qt-inline-link">
-                        <span>{t.team.contactLink}</span>
-                        <ArrowRight size={14} aria-hidden="true" />
-                      </a>
-                    </div>
-                  </article>
-                ))}
-              </div>
+          <article className="qt-jury-card qt-brick-card">
+            <div className="qt-partner-icon">
+              <Award size={24} aria-hidden="true" />
             </div>
-
-            <article className="qt-jury-card qt-brick-card">
-              <div className="qt-partner-icon">
-                <Award size={24} aria-hidden="true" />
-              </div>
-              <span className="qt-partner-tier">{t.team.juryTitle}</span>
-              <h3>{t.team.juryTitle}</h3>
-              <p>{t.team.juryDesc}</p>
-            </article>
-          </div>
+            <h3>{t.team.juryTitle}</h3>
+            <p>{t.team.juryDesc}</p>
+          </article>
 
           <div>
             <h3 className="qt-subheading">{t.team.partnersTitle}</h3>

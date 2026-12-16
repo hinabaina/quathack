@@ -1,7 +1,6 @@
-import { ArrowUpRight, Mail, MessageCircle, Phone, Send } from 'lucide-react';
+import { ArrowUpRight, Bot, Send } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
-import { useReveal } from '../hooks/useReveal';
 
 function InstagramIcon() {
   return (
@@ -13,12 +12,31 @@ function InstagramIcon() {
   );
 }
 
-export default function Contacts() {
-  const { language, t } = useLanguage();
-  const [gridRef, gridRevealed] = useReveal();
+export function ChannelLinks({ buttons = false }) {
+  const { t } = useLanguage();
+  const channels = [
+    { href: CONFIG.INSTAGRAM_URL, label: t.contacts.instagramBtn, primary: true, icon: <InstagramIcon /> },
+    { href: CONFIG.TELEGRAM_URL, label: t.contacts.tgBtn, icon: <Send size={15} aria-hidden="true" /> },
+    { href: CONFIG.TELEGRAM_BOT_URL, label: t.contacts.botBtn, icon: <Bot size={15} aria-hidden="true" /> },
+  ].filter(({ href }) => href);
 
-  const hasTelegram = Boolean(CONFIG.TELEGRAM_URL);
-  const hasInstagram = Boolean(CONFIG.INSTAGRAM_URL);
+  return channels.map(({ href, label, icon, primary }) => (
+    <a
+      key={href}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={buttons ? (primary ? 'qt-btn-primary' : 'qt-btn-secondary') : undefined}
+    >
+      {buttons && icon}
+      <span>{label}</span>
+      {buttons && <ArrowUpRight size={15} aria-hidden="true" />}
+    </a>
+  ));
+}
+
+export default function Contacts() {
+  const { t } = useLanguage();
 
   return (
     <section id="contacts" className="qt-section qt-section-tinted" aria-labelledby="contacts-title">
@@ -29,82 +47,15 @@ export default function Contacts() {
           <p className="qt-lead">{t.contacts.subtitle}</p>
         </div>
 
-        <div
-          ref={gridRef}
-          className={`qt-contacts-grid qt-reveal ${gridRevealed ? 'is-revealed' : ''}`}
-        >
-          {CONFIG.CONTACTS.map((person, idx) => (
-            <article
-              className="qt-contact-card qt-brick-card"
-              key={person.email}
-              style={{ '--reveal-delay': `${idx * 70}ms` }}
-            >
-              <span className="qt-partner-tier">{t.contacts.roleLabel}</span>
-              <h3>{person.name[language] || person.name.ru}</h3>
-
-              <a href={`mailto:${person.email}`} className="qt-contact-row">
-                <Mail size={17} aria-hidden="true" />
-                <span>{person.email}</span>
-              </a>
-
-              <a href={person.phoneHref} className="qt-contact-row">
-                <Phone size={17} aria-hidden="true" />
-                <span>
-                  {person.phoneDisplay} ({t.contacts.phoneLabel})
-                </span>
-              </a>
-
-              <div className="qt-contact-actions">
-                <a
-                  href={person.whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="qt-btn-secondary"
-                >
-                  <MessageCircle size={15} aria-hidden="true" />
-                  <span>{t.contacts.whatsappBtn}</span>
-                  <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {(hasInstagram || hasTelegram) && (
-          <div className="qt-tg-banner qt-social-banner qt-brick-card">
-            <div>
-              <h3>{t.contacts.socialTitle}</h3>
-              <p>{t.contacts.socialDesc}</p>
-            </div>
-
-            <div className="qt-social-actions">
-              {hasInstagram && (
-                <a
-                  href={CONFIG.INSTAGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="qt-btn-primary"
-                >
-                  <InstagramIcon />
-                  <span>{t.contacts.instagramBtn}</span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
-              )}
-              {hasTelegram && (
-                <a
-                  href={CONFIG.TELEGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="qt-btn-secondary"
-                >
-                  <Send size={15} aria-hidden="true" />
-                  <span>{t.contacts.tgBtn}</span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
-              )}
-            </div>
+        <div className="qt-tg-banner qt-social-banner qt-brick-card">
+          <div>
+            <h3>{t.contacts.socialTitle}</h3>
+            <p>{t.contacts.socialDesc}</p>
           </div>
-        )}
+          <div className="qt-social-actions">
+            <ChannelLinks buttons />
+          </div>
+        </div>
       </div>
     </section>
   );

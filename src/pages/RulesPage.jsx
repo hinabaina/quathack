@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, ChevronDown, Download, FileText, Printer } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { PDF_FILES, RULE_LANGS, getOrganizerContacts, rulesContent } from '../i18n/rules';
+import { anchorId } from '../lib/anchor';
+import { PDF_FILES, RULE_LANGS, rulesContent } from '../i18n/rules';
 import '../styles/rules.css';
 
 function Clause({ clause }) {
@@ -12,7 +13,17 @@ function Clause({ clause }) {
       <p className="qt-rules-clause-text">
         <span className="qt-rules-clause-num">{clause.num}.</span> {clause.text}
       </p>
-      {clause.bullets && (
+      {clause.channels ? (
+        <div className="qt-rules-info-box">
+          <ul>
+            {clause.channels.map(({ label, url }) => (
+              <li key={url}>
+                <a href={url} target="_blank" rel="noopener noreferrer">{label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : clause.bullets && (
         <ul className="qt-rules-bullets">
           {clause.bullets.map((bullet) => (
             <li key={bullet}>{bullet}</li>
@@ -168,59 +179,6 @@ function CriteriaRubric({ rubric, ui, sectionNumber, firstIndex }) {
   );
 }
 
-function ContactsBlock({ language, ui }) {
-  const { organizers, contacts, channels } = getOrganizerContacts(language);
-  return (
-    <div className="qt-rules-contacts">
-      <div className="qt-rules-contacts-sub">
-        <h3>{ui.contactsDirectHeading}</h3>
-        <div className="qt-rules-contact-cards">
-          {contacts.map((person) => (
-            <div key={person.email} className="qt-rules-contact-card">
-              <span className="qt-rules-contact-name">{person.name}</span>
-              <span>
-                {ui.emailLabel}: <a href={`mailto:${person.email}`}>{person.email}</a>
-              </span>
-              <span>
-                {ui.phoneLabel}: <a href={person.phoneHref}>{person.phoneDisplay}</a>
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="qt-rules-contacts-split">
-        <div className="qt-rules-info-box qt-rules-contacts-sub">
-          <h3>{ui.contactsOrgHeading}</h3>
-          <ul>
-            {organizers.map((org) => (
-              <li key={org.role}>
-                <strong>{org.name}</strong> — {org.role}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="qt-rules-info-box qt-rules-contacts-sub">
-          <h3>{ui.channelsHeading}</h3>
-          <ul>
-            <li>
-              {ui.instagramLabel}:{' '}
-              <a href={channels.instagramUrl} target="_blank" rel="noopener noreferrer">
-                {channels.instagramHandle}
-              </a>
-            </li>
-            <li>
-              {ui.telegramLabel}:{' '}
-              <a href={channels.telegramUrl} target="_blank" rel="noopener noreferrer">
-                {channels.telegramUrl}
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function RulesPage() {
   const { language } = useLanguage();
   useDocumentTitle('rules');
@@ -230,8 +188,8 @@ export default function RulesPage() {
 
   // The global scroll handler runs before this lazily loaded page renders, so deep links like /rules#section-6 are handled here.
   useEffect(() => {
-    if (!hash) return;
-    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+    const id = anchorId(hash);
+    if (id) document.getElementById(id)?.scrollIntoView();
   }, [hash]);
 
   return (
@@ -328,7 +286,6 @@ export default function RulesPage() {
                   firstIndex={section.clauses.length + 1}
                 />
               )}
-              {section.hasContactsBlock && <ContactsBlock language={language} ui={ui} />}
             </section>
           ))}
         </div>

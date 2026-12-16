@@ -45,6 +45,8 @@ function saveErrorText(err, t, deadlinePassed) {
   }
   // enforce_submission_rules: the team must have 2–4 members.
   if (code === 'P0001' && /2.*4/.test(message)) return t.portal.submit.needTeamSizeNotice;
+  // enforce_submission_case: the team has not chosen a case yet.
+  if (code === 'P0001' && /case_required/.test(message)) return t.portal.submit.errors.caseRequired;
   return t.portal.submit.errors.saveFailed;
 }
 
@@ -163,7 +165,9 @@ export default function SubmitPage() {
 
   const isCaptain = Boolean(team && user && team.captain_id === user.id);
   const validTeamSize = memberCount >= 2 && memberCount <= 4;
-  const canEdit = deadlineOpen && isCaptain && validTeamSize;
+  // A submission is accepted only after the team has chosen a published case (enforce_submission_case).
+  const hasCase = Boolean(team?.case_id);
+  const canEdit = deadlineOpen && isCaptain && validTeamSize && hasCase;
 
   const clearFieldError = (key) => {
     setFieldErrors((prev) => {
@@ -359,7 +363,9 @@ export default function SubmitPage() {
             <>
               <div className="qt-team-meta" style={{ marginBottom: 16 }}>
                 <span className="qt-tag">{team.name}</span>
-                <span className="qt-tag">{t.portal.common.cases[team.case_id] || team.case_id}</span>
+                {hasCase && (
+                  <span className="qt-tag">{t.portal.common.cases[team.case_id] || team.case_id}</span>
+                )}
                 {linksVerified && (
                   <span className="qt-status-badge qt-status-confirmed">
                     <CheckCircle2 size={14} aria-hidden="true" />
@@ -403,13 +409,20 @@ export default function SubmitPage() {
                 </ul>
               </div>
 
-              {deadlineOpen && !isCaptain && (
+              {deadlineOpen && !hasCase && (
+                <div className="qt-alert qt-alert-warn" role="status">
+                  <Lock size={18} aria-hidden="true" />
+                  <span>{t.portal.submit.caseRequiredNotice}</span>
+                </div>
+              )}
+
+              {deadlineOpen && hasCase && !isCaptain && (
                 <div className="qt-alert qt-alert-info">
                   <span>{t.portal.submit.notCaptainNotice}</span>
                 </div>
               )}
 
-              {deadlineOpen && isCaptain && !validTeamSize && (
+              {deadlineOpen && hasCase && isCaptain && !validTeamSize && (
                 <div className="qt-alert qt-alert-warn">
                   <AlertCircle size={18} aria-hidden="true" />
                   <span>{t.portal.submit.needTeamSizeNotice}</span>
@@ -593,11 +606,11 @@ export default function SubmitPage() {
                   </p>
                 )}
 
-                {canEdit && (
+                {(canEdit || (deadlineOpen && isCaptain && !hasCase)) && (
                   <button
                     type="submit"
                     className="qt-regbtn qt-btn-full"
-                    disabled={submitting}
+                    disabled={submitting || !canEdit}
                   >
                     {submitting ? t.portal.common.saving : t.portal.submit.submitBtn}
                   </button>

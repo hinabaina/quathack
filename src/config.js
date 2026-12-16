@@ -6,6 +6,8 @@ import {
 
 // QUATATHON 2027 configuration
 export const CONFIG = {
+  SITE_URL: 'https://quathack.onrender.com/',
+  TELEGRAM_BOT_URL: '',
   TELEGRAM_URL: 'https://t.me/+DsUe8W1OHXszZjgy',
   INSTAGRAM_URL: 'https://www.instagram.com/quatathon/',
 
@@ -14,53 +16,6 @@ export const CONFIG = {
 
   // Partner brands confirmed for QUATATHON 2027
   PARTNERS: ['DEVS.KZ', 'Turan SAT', 'TAKSIM', 'Vinterio', 'Wokpoint'],
-
-  // Organizing team shown in the Team section (roles are kept in English in every language).
-  ORGANIZERS: [
-    { name: { ru: 'Ислам', kz: 'Ислам', en: 'Islam' }, role: 'Head of Organization' },
-    { name: { ru: 'Чингиз', kz: 'Чингиз', en: 'Chingiz' }, role: 'Head of Product & Tech' },
-    { name: { ru: 'Рус', kz: 'Рус', en: 'Rus' }, role: 'Head of Operations' },
-    { name: { ru: 'Муслима', kz: 'Муслима', en: 'Muslima' }, role: 'Head of Marketing & Media' },
-    { name: { ru: 'Хасен', kz: 'Хасен', en: 'Khasen' }, role: 'Head of Partnerships' },
-    { name: { ru: 'Мирас', kz: 'Мирас', en: 'Miras' }, role: 'Head of Access & Event Production' },
-  ],
-
-  // Контакты организаторов
-  CONTACTS: [
-    {
-      name: {
-        ru: 'Космухамбетов Рустэм',
-        kz: 'Қосмұхамбетов Рустэм',
-        en: 'Rustem Kosmukhambetov',
-      },
-      email: 'rustem19.02.09@gmail.com',
-      phoneDisplay: '8 705 974 33 52',
-      phoneHref: 'tel:+77059743352',
-      whatsappHref: 'https://wa.me/77059743352',
-    },
-    {
-      name: {
-        ru: 'Өмірәлі Әмірхан',
-        kz: 'Өмірәлі Әмірхан',
-        en: 'Amirkhan Omirali',
-      },
-      email: '1amir1top1@gmail.com',
-      phoneDisplay: '8 708 471 08 15',
-      phoneHref: 'tel:+77084710815',
-      whatsappHref: 'https://wa.me/77084710815',
-    },
-    {
-      name: {
-        ru: 'Байна Чингиз',
-        kz: 'Байна Чингиз',
-        en: 'Chingiz Baina',
-      },
-      email: 'chingizbaina@gmail.com',
-      phoneDisplay: '8 775 165 39 80',
-      phoneHref: 'tel:+77751653980',
-      whatsappHref: 'https://wa.me/77751653980',
-    },
-  ],
 
   // Key dates (UTC+5, Kazakhstan time)
   REG_OPEN_ISO: REGISTRATION_OPENS_AT,

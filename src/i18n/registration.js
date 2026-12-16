@@ -21,7 +21,7 @@ export const registrationText = {
       step3Before: 'Капитан создаёт команду и делится её кодом, участники вступают по коду или по заявке, а участники без команды находят её в ',
       step3Lobby: 'каталоге команд',
       step3After: '.',
-      step4: 'Команды, созданные до 18 декабря включительно, участвуют бесплатно. С 19 декабря — взнос 3\u00A0000\u00A0₸ за всю команду одним переводом на Kaspi +7 708 471 08 15, капитан прикрепляет чек в кабинете.',
+      step4: 'Команды, созданные до 18 декабря включительно, участвуют бесплатно. С 19 декабря капитан переводит 3\u00A0000\u00A0₸ за команду одним платежом через Kaspi. Номер для перевода и форма загрузки чека — в кабинете капитана.',
       step5: '26 декабря публикуются кейсы и стартует онлайн-этап (26–28 декабря). Финал — 6 января 2027 в Актобе.',
       privacyTitle: 'Конфиденциальность',
       privacyNote: 'Ваши данные используются исключительно для организации хакатона и не передаются третьим лицам.',
@@ -94,7 +94,7 @@ export const registrationText = {
       consent: {
         label: 'Я согласен(на) на обработку персональных данных для организации QUATATHON 2027',
         summary: 'Как мы используем ваши данные',
-        details: 'Данные используются исключительно для организации хакатона (связь с участниками, формирование команд, допуск к финалу), хранятся на сервере организаторов, не передаются третьим лицам и удаляются по запросу на email организаторов.',
+        details: 'Данные используются исключительно для организации хакатона (связь с участниками, формирование команд, допуск к финалу), хранятся на сервере организаторов, не передаются третьим лицам и удаляются по запросу через официальные каналы из раздела 11 положения.',
       },
       website: {
         label: 'Веб-сайт (оставьте пустым)',
@@ -203,7 +203,7 @@ export const registrationText = {
       step3Before: 'Капитан команда құрып, оның кодын бөліседі, қатысушылар код немесе өтінім арқылы қосылады, ал командасыз қатысушылар команданы ',
       step3Lobby: 'командалар каталогынан',
       step3After: ' табады.',
-      step4: '18 желтоқсанды қоса алғанда құрылған командалар тегін қатысады. 19 желтоқсаннан бастап — бүкіл команда үшін 3\u00A0000\u00A0₸ жарна, Kaspi +7 708 471 08 15 нөміріне бір аударыммен төленеді, капитан чекті кабинетке жүктейді.',
+      step4: '18 желтоқсанды қоса алғанда құрылған командалар тегін қатысады. 19 желтоқсаннан бастап капитан команда үшін Kaspi арқылы бір аударыммен 3\u00A0000\u00A0₸ төлейді. Аударым жасалатын нөмір мен түбіртекті жүктеу формасы капитанның жеке кабинетінде.',
       step5: '26 желтоқсанда кейстер жарияланып, онлайн-кезең басталады (26–28 желтоқсан). Финал — 2027 жылғы 6 қаңтарда Ақтөбеде.',
       privacyTitle: 'Құпиялылық',
       privacyNote: 'Деректеріңіз тек хакатонды ұйымдастыру үшін пайдаланылады және үшінші тұлғаларға берілмейді.',
@@ -276,7 +276,7 @@ export const registrationText = {
       consent: {
         label: 'QUATATHON 2027 ұйымдастыру мақсатында дербес деректерімді өңдеуге келісім беремін',
         summary: 'Деректерді қалай қолданамыз',
-        details: 'Деректер тек хакатонды ұйымдастыру мақсатында (қатысушылармен байланысу, командаларды жасақтау, финалға жіберу) пайдаланылады, ұйымдастырушылардың серверінде сақталады, үшінші тұлғаларға берілмейді және ұйымдастырушылардың email-іне сұраныс бойынша жойылады.',
+        details: 'Деректер тек хакатонды ұйымдастыру мақсатында (қатысушылармен байланысу, командаларды жасақтау, финалға жіберу) пайдаланылады, ұйымдастырушылардың серверінде сақталады, үшінші тұлғаларға берілмейді және ереженің 11-бөліміндегі ресми арналар арқылы жіберілген сұрау бойынша жойылады.',
       },
       website: {
         label: 'Веб-сайт (бос қалдырыңыз)',
@@ -385,7 +385,7 @@ export const registrationText = {
       step3Before: 'The captain creates a team and shares its code, members join by the code or by a request, and participants without a team find one in the ',
       step3Lobby: 'team catalog',
       step3After: '.',
-      step4: 'Teams created through 18 December take part for free. From 19 December the fee is 3\u00A0000\u00A0₸ per team, paid with one Kaspi transfer to +7 708 471 08 15; the captain attaches the receipt in the cabinet.',
+      step4: 'Teams created through December 18 participate for free. From December 19, the captain pays 3\u00A0000\u00A0₸ per team in one Kaspi transfer. The captain’s dashboard shows the transfer number and the receipt upload form.',
       step5: 'On 26 December the cases are published and the online stage begins (26–28 December). The final is on 6 January 2027 in Aktobe.',
       privacyTitle: 'Privacy',
       privacyNote: 'Your data is used solely for organizing the hackathon and is never shared with third parties.',
@@ -458,7 +458,7 @@ export const registrationText = {
       consent: {
         label: 'I agree to the processing of my personal data for organizing QUATATHON 2027',
         summary: 'How we use your data',
-        details: 'Data is used solely to organize the hackathon (contacting participants, forming teams, admission to the final), stored on the organizers\' server, not passed to third parties, and deleted upon request via email to the organizers.',
+        details: 'Data is used solely to organize the hackathon (contacting participants, forming teams, admission to the final), stored on the organizers\' server, not passed to third parties, and deleted upon request via the official channels in Section 11 of the regulations.',
       },
       website: {
         label: 'Website (leave blank)',

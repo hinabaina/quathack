@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { RULE_LANGS, rulesContent, getOrganizerContacts } from '../src/i18n/rules.js';
+import { RULE_LANGS, rulesContent } from '../src/i18n/rules.js';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const DOCS_PDF_DIR = path.join(ROOT_DIR, 'public', 'docs');
@@ -125,53 +125,6 @@ function renderCriteriaSection(doc) {
     </div>`;
 }
 
-function renderContactsSection(doc, lang) {
-  const { organizers, contacts, channels } = getOrganizerContacts(lang);
-
-  const directCards = contacts
-    .map(
-      (person) => `
-      <div class="contact-card">
-        <div class="contact-name">${escapeHtml(person.name)}</div>
-        <div class="contact-line">${escapeHtml(doc.ui.emailLabel)}: ${escapeHtml(person.email)}</div>
-        <div class="contact-line">${escapeHtml(doc.ui.phoneLabel)}: <span class="nowrap">${escapeHtml(person.phoneDisplay)}</span></div>
-      </div>`,
-    )
-    .join('');
-
-  const orgRows = organizers
-    .map(
-      (org) => `
-      <li><strong>${escapeHtml(org.name)}</strong> — ${escapeHtml(org.role)}</li>`,
-    )
-    .join('');
-
-  return `
-    <div class="contacts-layout">
-      <div class="contacts-group">
-        <h4>${escapeHtml(doc.ui.contactsDirectHeading)}</h4>
-        <div class="contacts-grid">
-          ${directCards}
-        </div>
-      </div>
-      <div class="contacts-split">
-        <div class="contacts-box">
-          <h4>${escapeHtml(doc.ui.contactsOrgHeading)}</h4>
-          <ul class="bullet-list compact">
-            ${orgRows}
-          </ul>
-        </div>
-        <div class="contacts-box">
-          <h4>${escapeHtml(doc.ui.channelsHeading)}</h4>
-          <ul class="bullet-list compact">
-            <li><strong>${escapeHtml(doc.ui.instagramLabel)}:</strong> ${escapeHtml(channels.instagramHandle)} (${escapeHtml(channels.instagramUrl)})</li>
-            <li><strong>${escapeHtml(doc.ui.telegramLabel)}:</strong> ${escapeHtml(channels.telegramUrl)}</li>
-          </ul>
-        </div>
-      </div>
-    </div>`;
-}
-
 function buildHtml(lang) {
   const doc = rulesContent[lang];
   const tocItems = doc.sections
@@ -202,11 +155,7 @@ function buildHtml(lang) {
         )
         .join('');
 
-      const extraHtml = sec.criteriaRubric
-        ? renderCriteriaSection(doc)
-        : sec.hasContactsBlock
-          ? renderContactsSection(doc, lang)
-          : '';
+      const extraHtml = sec.criteriaRubric ? renderCriteriaSection(doc) : '';
 
       return `
         <section id="${escapeHtml(sec.id)}" class="reg-section">
@@ -444,11 +393,6 @@ function buildHtml(lang) {
       margin-bottom: 3px;
     }
 
-    .bullet-list.compact {
-      margin-left: 16px;
-      font-size: 9.2pt;
-    }
-
     .rubric-intro {
       margin: 8px 0 8px;
       font-weight: 600;
@@ -628,70 +572,6 @@ function buildHtml(lang) {
 
     .example-box p {
       margin: 0;
-    }
-
-    .contacts-layout {
-      margin-top: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .contacts-group,
-    .contacts-split {
-      break-inside: avoid;
-    }
-
-    .nowrap {
-      white-space: nowrap;
-    }
-
-    .contacts-group h4,
-    .contacts-box h4 {
-      margin: 0 0 6px;
-      font-size: 9.2pt;
-      font-weight: 700;
-      color: var(--purple-deep);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .contacts-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .contact-card {
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      padding: 8px 10px;
-      background: var(--tint);
-      font-size: 8.8pt;
-    }
-
-    .contact-name {
-      font-weight: 800;
-      margin-bottom: 3px;
-      color: var(--ink);
-    }
-
-    .contact-line {
-      color: var(--muted);
-      word-break: break-word;
-    }
-
-    .contacts-split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .contacts-box {
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      padding: 8px 10px;
-      background: #FFFFFF;
     }
   </style>
 </head>

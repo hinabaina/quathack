@@ -12,7 +12,7 @@ through 18 December, then 3 000 ₸ per team.
 
 | Route | What it does |
 |---|---|
-| `/` | Landing: about, schedule, what to do, cases, criteria, prizes, team and partners, FAQ, registration form, contacts |
+| `/` | Landing: about, schedule, what to do, cases, criteria, prizes, jury and partners, FAQ, registration form, official channels |
 | `/#register` | Registration: creates a Supabase Auth account with the participant profile (school grade 7–12) |
 | `/login` | Sign in, resend confirmation, password reset |
 | `/cabinet` | Next step, create or rename a team, join by 6-character code, captain notices, requests and invitations, case choice after publication, leaving a team, fee receipt, submission |
@@ -87,6 +87,10 @@ the repository owner) when it does not answer. Scheduled workflows run only from
 Render Static Site from the `feature/production` branch: build `npm ci && npm run build`, publish
 `dist`, rewrite `/*` → `/index.html`. Public build values (Supabase URL and anon key) are in
 `.env.production`. The AI chat (`server/chatApi.js`, `CONFIG.CHAT_ENABLED`) is switched off.
+
+Public links are configured in `src/config.js`. Leave `CONFIG.TELEGRAM_BOT_URL` empty until
+the bot is available. After changing a channel URL, run `npm run docs:pdf` before building
+the site to keep the three downloadable regulations in sync with `/rules`.
 
 ## 7. Checks
 ```bash

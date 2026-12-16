@@ -621,58 +621,7 @@
   color: var(--ink, #0B0A10);
 }
 
-/* Section 11: Contacts Grid */
-.qt-rules-contacts {
-  margin-top: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.qt-rules-contacts-sub h3 {
-  margin: 0 0 8px;
-  font-size: 13px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--purple-deep, #5B21B6);
-}
-
-.qt-rules-contact-cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.qt-rules-contact-card {
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--line, #DDD9EB);
-  background: var(--surface-tint, #F6F4FB);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13.5px;
-}
-
-.qt-rules-contact-name {
-  font-weight: 800;
-  font-size: 14.5px;
-  color: var(--ink, #0B0A10);
-}
-
-.qt-rules-contact-card a {
-  color: var(--purple-deep, #5B21B6);
-  text-decoration: underline;
-  overflow-wrap: anywhere;
-}
-
-.qt-rules-contacts-split {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
+/* Section 11: Official channels */
 .qt-rules-info-box {
   padding: 14px 16px;
   border-radius: 10px;
@@ -713,9 +662,7 @@
 }
 
 @media (max-width: 767px) {
-  .qt-rules-examples,
-  .qt-rules-contact-cards,
-  .qt-rules-contacts-split {
+  .qt-rules-examples {
     grid-template-columns: 1fr;
   }
 
@@ -774,7 +721,6 @@
 
   .qt-rules-criterion,
   .qt-rules-table-wrap,
-  .qt-rules-contact-card,
   .qt-rules-info-box {
     break-inside: avoid;
     page-break-inside: avoid;

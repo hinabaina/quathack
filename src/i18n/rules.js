@@ -8,11 +8,36 @@ export const PDF_FILES = {
   en: '/docs/quatathon-2027-regulations-en.pdf',
 };
 
-export const OFFICIAL_CHANNELS = {
-  instagramUrl: 'https://www.instagram.com/quatathon/',
-  instagramHandle: '@quatathon',
-  telegramUrl: 'https://t.me/+DsUe8W1OHXszZjgy',
-};
+// Section 11 links: the site renders `channels`, the PDF builder prints `bullets` as plain text.
+function getOfficialChannels(lang) {
+  const labels = {
+    ru: ['Сайт хакатона', 'Telegram-канал поиска команды', 'Telegram-бот'],
+    kz: ['Хакатон сайты', 'Команда іздеуге арналған Telegram-арна', 'Telegram-бот'],
+    en: ['Hackathon website', 'Team-finder Telegram channel', 'Telegram bot'],
+  };
+  const [site, telegram, bot] = labels[lang] || labels.ru;
+  return [
+    { label: site, url: CONFIG.SITE_URL },
+    { label: 'Instagram @quatathon', url: CONFIG.INSTAGRAM_URL },
+    { label: telegram, url: CONFIG.TELEGRAM_URL },
+    { label: bot, url: CONFIG.TELEGRAM_BOT_URL },
+  ].filter(({ url }) => url);
+}
+
+function officialChannelsSection(lang, title, text) {
+  const channels = getOfficialChannels(lang);
+  return {
+    id: 'section-11',
+    number: '11',
+    title,
+    clauses: [{
+      num: '11.1',
+      text,
+      channels,
+      bullets: channels.map(({ label, url }) => `${label} — ${url}`),
+    }],
+  };
+}
 
 export const rulesContent = {
   ru: {
@@ -62,13 +87,6 @@ export const rulesContent = {
       percentCol: 'Доля',
       pointsCol: 'Баллы',
       descCol: 'Описание уровня',
-      contactsOrgHeading: 'Организационная команда',
-      contactsDirectHeading: 'Прямые контакты организаторов',
-      channelsHeading: 'Официальные каналы',
-      emailLabel: 'Эл. почта',
-      phoneLabel: 'Телефон / WhatsApp',
-      instagramLabel: 'Instagram',
-      telegramLabel: 'Telegram-канал поиска команды',
     },
     sections: [
       {
@@ -91,11 +109,11 @@ export const rulesContent = {
           },
           {
             num: '1.3',
-            text: 'Организатор хакатона — команда QUATATHON. QUATATHON — молодёжная организация, которая проводит хакатоны, технологические мероприятия и практическое обучение: путь от идеи до работающего прототипа.',
+            text: 'Хакатон проходит в два этапа. Сначала команды решают бизнес-задачу онлайн. В очном финале в Актобе они получают новый кейс.',
           },
           {
             num: '1.4',
-            text: 'Официальные каналы информирования участников: сайт хакатона, страница в Instagram (@quatathon) и Telegram-канал поиска команды.',
+            text: 'Ссылки на официальные каналы хакатона приведены в разделе 11.',
           },
           {
             num: '1.5',
@@ -159,7 +177,7 @@ export const rulesContent = {
           },
           {
             num: '3.4',
-            text: 'Команды, созданные с 19 декабря 2026 года, оплачивают организационный взнос переводом через сервис Kaspi по реквизитам организатора (+7 708 471 08 15, Өмірәлі Әмірхан); капитан загружает квитанцию (чек) об оплате в личном кабинете команды на сайте, и организаторы её проверяют.',
+            text: 'Команды, созданные с 19 декабря 2026 года, оплачивают взнос одним переводом через Kaspi. Номер для перевода указан в личном кабинете капитана. Капитан указывает название команды в комментарии к переводу и загружает чек в кабинете для проверки организаторами.',
           },
           {
             num: '3.5',
@@ -603,22 +621,15 @@ export const rulesContent = {
           },
           {
             num: '10.6',
-            text: 'Участник вправе самостоятельно отредактировать сведения профиля или скрыть профиль из каталога участников в профиле на сайте. Полное удаление учётной записи и персональных данных выполняется по запросу участника либо его законного представителя, направленному организаторам по официальным контактам из раздела 11.',
+            text: 'Участник вправе самостоятельно отредактировать сведения профиля или скрыть профиль из каталога участников в профиле на сайте. Полное удаление учётной записи и персональных данных выполняется по запросу участника либо его законного представителя, направленному организаторам через официальные каналы из раздела 11.',
           },
         ],
       },
-      {
-        id: 'section-11',
-        number: '11',
-        title: 'Контакты организаторов',
-        clauses: [
-          {
-            num: '11.1',
-            text: 'По вопросам регистрации, оплаты организационного взноса, правил участия, партнёрства и удаления персональных данных участники и их законные представители могут обращаться к команде организаторов QUATATHON 2027:',
-          },
-        ],
-        hasContactsBlock: true,
-      },
+      officialChannelsSection(
+        'ru',
+        'Официальные каналы',
+        'По вопросам регистрации, оплаты, правил участия, партнёрства и удаления персональных данных участники и их законные представители могут написать в Instagram @quatathon.',
+      ),
     ],
   },
 
@@ -669,13 +680,6 @@ export const rulesContent = {
       percentCol: 'Үлесі',
       pointsCol: 'Балл',
       descCol: 'Деңгей сипаттамасы',
-      contactsOrgHeading: 'Ұйымдастырушылар тобы',
-      contactsDirectHeading: 'Ұйымдастырушылармен тікелей байланыс',
-      channelsHeading: 'Ресми арналар',
-      emailLabel: 'Эл. пошта',
-      phoneLabel: 'Телефон / WhatsApp',
-      instagramLabel: 'Instagram',
-      telegramLabel: 'Команда іздеуге арналған Telegram-арна',
     },
     sections: [
       {
@@ -698,11 +702,11 @@ export const rulesContent = {
           },
           {
             num: '1.3',
-            text: 'Хакатонның ұйымдастырушысы — QUATATHON командасы. QUATATHON — хакатондар, технологиялық іс-шаралар және тәжірибелік оқыту өткізетін жастар ұйымы: идеядан жұмыс істейтін прототипке дейінгі жол.',
+            text: 'Хакатон екі кезеңнен тұрады. Алдымен командалар бизнес мәселесін онлайн шешеді. Ақтөбеде өтетін офлайн финалда оларға жаңа кейс беріледі.',
           },
           {
             num: '1.4',
-            text: 'Қатысушыларды ақпараттандырудың ресми арналары: хакатон сайты, Instagram-дағы парақша (@quatathon) және команда іздеуге арналған Telegram-арна.',
+            text: 'Хакатонның ресми арналарына сілтемелер 11-бөлімде берілген.',
           },
           {
             num: '1.5',
@@ -766,7 +770,7 @@ export const rulesContent = {
           },
           {
             num: '3.4',
-            text: '2026 жылғы 19 желтоқсаннан бастап құрылған командалар ұйымдастыру жарнасын Kaspi сервисі арқылы ұйымдастырушының деректемелеріне (+7 708 471 08 15, Өмірәлі Әмірхан) аударып төлейді; капитан төлем түбіртегін (чекті) сайттағы команданың жеке кабинетіне жүктейді, ұйымдастырушылар оны тексереді.',
+            text: '2026 жылғы 19 желтоқсаннан бастап құрылған командалар жарнаны Kaspi арқылы бір аударыммен төлейді. Аударым жасалатын нөмір капитанның жеке кабинетінде көрсетілген. Капитан аударымның түсініктемесіне команда атауын жазып, түбіртекті тексеру үшін жеке кабинетіне жүктейді.',
           },
           {
             num: '3.5',
@@ -1210,22 +1214,15 @@ export const rulesContent = {
           },
           {
             num: '10.6',
-            text: 'Қатысушы сайттағы профилінде мәліметтерін өз бетінше өңдеуге немесе профилін қатысушылар каталогынан жасыруға құқылы. Есептік жазбаны және дербес деректерді толық жою қатысушының не оның заңды өкілінің 11-бөлімде көрсетілген ресми байланыстар арқылы ұйымдастырушыларға жіберген сұрауы бойынша орындалады.',
+            text: 'Қатысушы сайттағы профилінде мәліметтерін өз бетінше өңдеуге немесе профилін қатысушылар каталогынан жасыруға құқылы. Есептік жазбаны және дербес деректерді толық жою қатысушының не оның заңды өкілінің 11-бөлімде көрсетілген ресми арналар арқылы ұйымдастырушыларға жіберген сұрауы бойынша орындалады.',
           },
         ],
       },
-      {
-        id: 'section-11',
-        number: '11',
-        title: 'Ұйымдастырушылардың байланыс деректері',
-        clauses: [
-          {
-            num: '11.1',
-            text: 'Тіркелу, ұйымдастыру жарнасын төлеу, қатысу ережелері, серіктестік және дербес деректерді жою мәселелері бойынша қатысушылар мен олардың заңды өкілдері QUATATHON 2027 ұйымдастырушылар тобына хабарласа алады:',
-          },
-        ],
-        hasContactsBlock: true,
-      },
+      officialChannelsSection(
+        'kz',
+        'Ресми арналар',
+        'Қатысушылар мен олардың заңды өкілдері тіркелу, жарна төлеу, қатысу ережелері, серіктестік және дербес деректерді жою мәселелері бойынша Instagram желісіндегі @quatathon парақшасына жаза алады.',
+      ),
     ],
   },
 
@@ -1276,13 +1273,6 @@ export const rulesContent = {
       percentCol: 'Share',
       pointsCol: 'Points',
       descCol: 'Level description',
-      contactsOrgHeading: 'Organizing Team',
-      contactsDirectHeading: 'Direct Organizer Contacts',
-      channelsHeading: 'Official Channels',
-      emailLabel: 'Email',
-      phoneLabel: 'Phone / WhatsApp',
-      instagramLabel: 'Instagram',
-      telegramLabel: 'Team-finder Telegram channel',
     },
     sections: [
       {
@@ -1305,11 +1295,11 @@ export const rulesContent = {
           },
           {
             num: '1.3',
-            text: 'The hackathon is organized by the QUATATHON team. QUATATHON is a youth organization that runs hackathons, tech events, and hands-on learning: the path from an idea to a working prototype.',
+            text: 'The hackathon has two stages. Teams first solve a business problem online. Finalists receive a new case at the in-person final in Aktobe.',
           },
           {
             num: '1.4',
-            text: 'Official communication channels: the hackathon website, the Instagram account (@quatathon), and the team-finder Telegram channel.',
+            text: 'Section 11 lists links to the official hackathon channels.',
           },
           {
             num: '1.5',
@@ -1373,7 +1363,7 @@ export const rulesContent = {
           },
           {
             num: '3.4',
-            text: 'Teams created on or after December 19, 2026 pay the participation fee by Kaspi transfer to the organizer payment details (+7 708 471 08 15, Amirkhan Omirali); the captain uploads the payment receipt in the team cabinet on the website, and the organizers verify it.',
+            text: 'Teams created on or after December 19, 2026 pay the fee in one Kaspi transfer. The transfer number is available in the captain’s dashboard. The captain includes the team name in the transfer comment and uploads the receipt to the dashboard for verification by the organizers.',
           },
           {
             num: '3.5',
@@ -1817,40 +1807,15 @@ export const rulesContent = {
           },
           {
             num: '10.6',
-            text: 'Participants may edit their profile information or hide their profile from the participant directory at any time in their profile on the website. Full deletion of an account and personal data is carried out upon request by the participant or their legal representative sent to the organizers via the official contacts in Section 11.',
+            text: 'Participants may edit their profile information or hide their profile from the participant directory at any time in their profile on the website. Full deletion of an account and personal data is carried out upon request by the participant or their legal representative sent to the organizers via the official channels in Section 11.',
           },
         ],
       },
-      {
-        id: 'section-11',
-        number: '11',
-        title: 'Organizer Contacts',
-        clauses: [
-          {
-            num: '11.1',
-            text: 'For questions regarding registration, participation fee payment, competition rules, partnerships, or personal data deletion, participants and their legal representatives may contact the QUATATHON 2027 organizing team:',
-          },
-        ],
-        hasContactsBlock: true,
-      },
+      officialChannelsSection(
+        'en',
+        'Official Channels',
+        'Participants and their legal representatives can message @quatathon on Instagram about registration, fees, participation rules, partnerships or personal data deletion.',
+      ),
     ],
   },
 };
-
-export function getOrganizerContacts(lang = 'ru') {
-  const key = RULE_LANGS.includes(lang) ? lang : 'ru';
-  return {
-    organizers: CONFIG.ORGANIZERS.map((org) => ({
-      name: org.name[key] || org.name.ru,
-      role: org.role,
-    })),
-    contacts: CONFIG.CONTACTS.map((person) => ({
-      name: person.name[key] || person.name.ru,
-      email: person.email,
-      phoneDisplay: person.phoneDisplay,
-      phoneHref: person.phoneHref,
-      whatsappHref: person.whatsappHref,
-    })),
-    channels: OFFICIAL_CHANNELS,
-  };
-}

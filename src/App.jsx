@@ -19,6 +19,7 @@ import { CONFIG } from './config';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { useDocumentTitle } from './hooks/useDocumentTitle';
+import { anchorId } from './lib/anchor';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
@@ -54,15 +55,6 @@ function HomePage() {
       <Contacts />
     </>
   );
-}
-
-function anchorId(hash) {
-  if (!hash || hash.length < 2 || hash.includes('=')) return '';
-  try {
-    return decodeURIComponent(hash.slice(1));
-  } catch {
-    return '';
-  }
 }
 
 function ScrollHandler() {

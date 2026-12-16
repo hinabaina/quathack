@@ -55,13 +55,16 @@ function TeamCard({ team, ct, isMine }) {
           <Crown size={14} aria-hidden="true" />
           {fill(ct.teams.captain, { name: team.captain_name || '—' })}
         </span>
-        <span className="qt-members-meter" aria-label={`${ct.common.members}: ${fill(ct.common.membersCount, { count })}`}>
+        <span className="qt-members-meter">
           <span className="qt-members-dots" aria-hidden="true">
             {Array.from({ length: TEAM_MAX_MEMBERS }, (_, i) => (
               <span key={i} className={i < count ? 'is-filled' : ''} />
             ))}
           </span>
-          <span aria-hidden="true">{fill(ct.common.membersCount, { count })}</span>
+          <span>
+            <span className="qt-visually-hidden">{ct.common.members}: </span>
+            {fill(ct.common.membersCount, { count })}
+          </span>
         </span>
       </div>
     </li>
