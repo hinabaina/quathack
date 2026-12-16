@@ -1110,7 +1110,7 @@ export default function RegistrationSection() {
                 <span className="qt-reg-step-num" aria-hidden="true">3</span>
                 <div>
                   <span>{t.aside.step3Before}</span>
-                  <Link to="/teams" className="qt-inline-link">
+                  <Link to="/people" className="qt-inline-link">
                     {t.aside.step3Lobby}
                   </Link>
                   <span>{t.aside.step3After}</span>

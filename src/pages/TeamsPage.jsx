@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Crown, Plus, Search } from 'lucide-react';
 import { ROLES } from '../../shared/registration.js';
 import { listTeams } from '../lib/community.js';
@@ -75,7 +75,7 @@ export default function TeamsPage() {
   const { language } = useLanguage();
   useDocumentTitle('teams');
   const ct = communityText[language] || communityText.ru;
-  const { user, loading: authLoading } = useAuth();
+  const { user, profile, isAdmin, loading: authLoading } = useAuth();
   const myTeam = useMyTeam(user?.id);
 
   const [params, setParams] = useSearchParams();
@@ -87,7 +87,7 @@ export default function TeamsPage() {
   const list = usePagedList(
     fetchTeams,
     { query: query || null, looking: looking ? true : null, role: role || null },
-    Boolean(user),
+    Boolean(user && isAdmin),
   );
 
   const updateParam = (key, value) => {
@@ -107,6 +107,9 @@ export default function TeamsPage() {
     resetText();
     setParams(new URLSearchParams(), { replace: true });
   };
+
+  // Teams are confidential: participants see their own team in the cabinet.
+  if (!authLoading && !isAdmin && (!user || profile)) return <Navigate to="/cabinet" replace />;
 
   return (
     <section className="qt-page qt-portal-shell">

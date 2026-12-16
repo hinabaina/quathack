@@ -141,20 +141,40 @@ describe('Supabase security fixes', { skip, concurrency: false }, () => {
     assert.equal(sees(cap, invited), 'f', 'an invitation does not open the invitee\'s private profile');
   });
 
-  it('list_teams hides the name of a private captain from outsiders only', () => {
-    const cap = participant({ isPublic: false });
+  it('teams and their captains are visible only to members and admins', () => {
+    const cap = participant();
     const teamId = team(cap);
     const outsider = participant();
     committed(`${asUser(outsider)}; select public.request_to_join('${teamId}', null)`);
     const nameFor = (viewer) => inRollback(`${asUser(viewer)};
-      select coalesce(captain_name, 'null') from public.list_teams(p_limit => 100) where id = '${teamId}'`);
-    assert.equal(nameFor(outsider), 'null');
+      select coalesce((select coalesce(captain_name, 'null') from public.list_teams(p_limit => 100)
+        where id = '${teamId}'), 'hidden')`);
+    assert.equal(nameFor(outsider), 'hidden', 'a requester does not see the team in the catalog');
+    assert.equal(nameFor(participant()), 'hidden');
     assert.equal(nameFor(cap), `Sec ${cap.slice(0, 8)}`);
     const member = participant();
     join(member, codeOf(teamId));
     assert.equal(nameFor(member), `Sec ${cap.slice(0, 8)}`);
-    psql(`update public.profiles set is_public = true where id = '${cap}'`);
-    assert.equal(nameFor(outsider), `Sec ${cap.slice(0, 8)}`);
+    const admin = participant();
+    psql(`update public.profiles set role = 'admin' where id = '${admin}'`);
+    assert.equal(nameFor(admin), `Sec ${cap.slice(0, 8)}`);
+
+    // A pending request keeps the team page open to the requester; strangers get not_found.
+    assert.equal(inRollback(`${asUser(outsider)}; select name from public.get_team_public('${teamId}')`), `Sec ${cap.slice(0, 6)}`);
+    assert.throws(() => inRollback(`${asUser(participant())}; select * from public.get_team_public('${teamId}')`), /not_found/);
+
+    // Members of a team disappear from the catalog and their cards for other participants.
+    const listed = (viewer, target) => inRollback(`${asUser(viewer)};
+      select coalesce((select coalesce(team_id::text, 'listed')
+        from public.list_people(p_query => 'Sec ${target.slice(0, 8)}') where id = '${target}'), 'absent')`);
+    const stranger = participant();
+    assert.equal(listed(stranger, cap), 'absent', 'a public captain is not listed');
+    assert.equal(listed(stranger, member), 'absent');
+    assert.equal(listed(stranger, outsider), 'listed', 'people without a team stay in the catalog');
+    assert.equal(listed(admin, member), teamId, 'admins see everyone with their team');
+    assert.throws(() => inRollback(`${asUser(stranger)}; select * from public.get_person('${member}')`), /not_found/);
+    assert.equal(inRollback(`${asUser(member)}; select team_id from public.get_person('${cap}')`), teamId);
+    assert.equal(inRollback(`${asUser(stranger)}; select coalesce(team_id::text, 'null') from public.get_person('${outsider}')`), 'null');
   });
 
   it('limits name and school length for new values and keeps legacy rows editable', () => {

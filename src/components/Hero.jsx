@@ -185,7 +185,7 @@ export default function Hero() {
                   <ArrowUpRight size={19} aria-hidden="true" />
                 </a>
               )}
-              <Link to="/teams" className="qt-hero-outline">
+              <Link to="/people" className="qt-hero-outline">
                 <span>{t.hero.teamsBtn}</span>
                 <Users size={16} aria-hidden="true" />
               </Link>

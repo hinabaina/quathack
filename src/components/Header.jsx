@@ -14,7 +14,7 @@ const navLinks = [
   { href: '#schedule', key: 'schedule' },
   { to: '/rules', key: 'criteria' },
   { to: '/people', key: 'people' },
-  { to: '/teams', key: 'teams' },
+  { to: '/teams', key: 'teams', adminOnly: true },
   { href: '#faq', key: 'faq' },
 ];
 
@@ -69,6 +69,8 @@ export default function Header() {
   const { language, setLanguage, t } = useLanguage();
   const { signedIn, isAdmin, profile } = useAuth();
   const canJudge = isAdmin || profile?.role === 'judge';
+  // The team catalog is confidential: only organizers see it in the menu.
+  const visibleLinks = navLinks.filter((item) => !item.adminOnly || isAdmin);
   const ct = { nav: navText[language] || navText.ru };
   const location = useLocation();
   const navigate = useNavigate();
@@ -171,7 +173,7 @@ export default function Header() {
         </Link>
 
         <nav className="qt-nav" aria-label={ct.nav.mainNav}>
-          {navLinks.map((item) => renderNavItem(item))}
+          {visibleLinks.map((item) => renderNavItem(item))}
         </nav>
 
         <div className="qt-header-actions">
@@ -260,7 +262,7 @@ export default function Header() {
 
       {menuOpen && (
         <nav id="qt-mobile-nav" className="qt-mobile-drawer" aria-label={ct.nav.mobileNav}>
-          {navLinks.map((item) => renderNavItem(item))}
+          {visibleLinks.map((item) => renderNavItem(item))}
 
           <div className="qt-mobile-divider" />
 

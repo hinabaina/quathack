@@ -266,20 +266,20 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
     assert.equal(second.status, 201);
     teams.b = second.data[0];
 
-    const asOutsider = await rpc('get_team_public', { p_id: teams.a.id }, users.outsider.token);
-    assert.equal(asOutsider.status, 200);
-    assert.equal(asOutsider.data[0].join_code, null);
-    assert.equal(asOutsider.data[0].member_count, 1);
-    assert.equal(asOutsider.data[0].is_member, false);
-    assert.deepEqual(asOutsider.data[0].members, [
+    // Teams are confidential: outsiders neither list nor open them; a captain sees only the own team.
+    assertRpcError(await rpc('get_team_public', { p_id: teams.a.id }, users.outsider.token), 'not_found');
+    assert.equal(asCaptain.data[0].member_count, 1);
+    assert.deepEqual(asCaptain.data[0].members, [
       { id: users.cap.id, full_name: users.cap.name, role_in_team: 'pm', is_captain: true },
     ]);
 
     const list = await rpc('list_teams', { p_query: run.slice(0, 6) }, users.outsider.token);
     assert.equal(list.status, 200);
-    assert.deepEqual(list.data.map((row) => row.id).sort(), [teams.a.id, teams.b.id].sort());
-    assert.ok(list.data.every((row) => !('join_code' in row)));
-    assert.equal(list.data.find((row) => row.id === teams.a.id).captain_name, users.cap.name);
+    assert.deepEqual(list.data, []);
+    const own = await rpc('list_teams', { p_query: run.slice(0, 6) }, users.cap.token);
+    assert.deepEqual(own.data.map((row) => row.id), [teams.a.id]);
+    assert.ok(own.data.every((row) => !('join_code' in row)));
+    assert.equal(own.data[0].captain_name, users.cap.name);
 
     const captain = await request('/rest/v1/profiles?select=role,looking_for_team&id=eq.' + users.cap.id, { token: users.cap.token });
     assert.deepEqual(captain.data, [{ role: 'captain', looking_for_team: false }]);
@@ -408,7 +408,7 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
     assert.equal(joined.data.team_id, teams.a.id);
     assert.equal(psql(`select role_in_team from public.team_members where profile_id = '${users.m3.id}'`), 'design');
 
-    const full = await rpc('get_team_public', { p_id: teams.a.id }, users.outsider.token);
+    const full = await rpc('get_team_public', { p_id: teams.a.id }, users.cap.token);
     assert.equal(full.data[0].member_count, 4);
     assert.equal(full.data[0].looking_for_members, false);
     assert.equal(psql(`select status from public.team_join_requests where id = '${pending.data.id}'`), 'cancelled');
@@ -424,7 +424,8 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
     const codeB = psql(`select join_code from public.teams where id = '${teams.b.id}'`);
     assertRpcError(await rpc('join_team_by_code', { p_code: codeB }, users.m1.token), 'already_in_team');
     assertRpcError(await rpc('request_to_join', { p_team_id: teams.b.id }, users.m1.token), 'already_in_team');
-    assertRpcError(await rpc('invite_to_team', { p_profile_id: users.m1.id }, users.cap2.token), 'already_in_team');
+    // A member of another team is invisible to other captains, so the invitation finds no one.
+    assertRpcError(await rpc('invite_to_team', { p_profile_id: users.m1.id }, users.cap2.token), 'not_found');
     const ownTeam = await request('/rest/v1/teams', {
       method: 'POST', token: users.m1.token, body: { name: 'Second team', captain_id: users.m1.id },
     });
@@ -497,7 +498,7 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
       id: teams.a.id, description: 'AI for farmers', looking_for_members: true, needed_roles: ['ml', 'design'],
     });
     assertRpcError(await rpc('update_team_profile', { p_description: 'x' }, users.m1.token), 'not_captain');
-    const byRole = await rpc('list_teams', { p_role: 'ml', p_looking: true, p_query: run.slice(0, 6) }, users.outsider.token);
+    const byRole = await rpc('list_teams', { p_role: 'ml', p_looking: true, p_query: run.slice(0, 6) }, users.cap.token);
     assert.deepEqual(byRole.data.map((row) => row.id), [teams.a.id]);
 
     const regenerated = await rpc('regenerate_join_code', {}, users.cap.token);
@@ -512,9 +513,7 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
   it('a hidden profile is visible to its own team, not to others', async () => {
     const joined = await rpc('join_team_by_code', { p_code: teams.a.join_code }, users.hidden.token);
     assert.equal(joined.status, 200);
-    const asOutsider = await rpc('get_team_public', { p_id: teams.a.id }, users.outsider.token);
-    const hiddenMember = asOutsider.data[0].members.find((member) => member.id === users.hidden.id);
-    assert.equal(hiddenMember.full_name, null);
+    assertRpcError(await rpc('get_team_public', { p_id: teams.a.id }, users.outsider.token), 'not_found');
     const asTeammate = await rpc('get_team_public', { p_id: teams.a.id }, users.m1.token);
     assert.equal(asTeammate.data[0].members.find((member) => member.id === users.hidden.id).full_name, users.hidden.name);
     assertRpcError(await rpc('get_person', { p_id: users.hidden.id }, users.outsider.token), 'not_found');

@@ -88,11 +88,7 @@ export default function Participants() {
             <p>{t.participants.noTeamDesc}</p>
           </div>
           <div className="qt-noteam-actions">
-            <Link to="/teams" className="qt-btn-primary">
-              <Users size={15} aria-hidden="true" />
-              <span>{t.participants.teamsCatalogBtn}</span>
-            </Link>
-            <Link to="/people" className="qt-btn-secondary">
+            <Link to="/people" className="qt-btn-primary">
               <UserSearch size={15} aria-hidden="true" />
               <span>{t.participants.peopleCatalogBtn}</span>
             </Link>

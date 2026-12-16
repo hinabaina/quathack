@@ -714,7 +714,7 @@ export default function CabinetPage() {
         title: at.cabinet.nextStepSoloTitle,
         desc: at.cabinet.nextStepSoloDesc,
         action: (
-          <Link to="/teams" className="qt-regbtn qt-regbtn-sm">
+          <Link to="/profile" className="qt-regbtn qt-regbtn-sm">
             {at.cabinet.nextStepSoloBtn}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -736,8 +736,8 @@ export default function CabinetPage() {
             {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
             {copied ? t.portal.common.copied : at.cabinet.nextStepNeedMembersCta}
           </button>
-          <Link to="/teams" className="qt-btn-secondary">
-            {t.portal.cabinet.openLobbyBtn}
+          <Link to="/people" className="qt-btn-secondary">
+            {ct.cabinet.findPeople}
           </Link>
         </>
       ),
@@ -830,9 +830,9 @@ export default function CabinetPage() {
           </div>
 
           <div className="qt-portal-head-actions">
-            <Link to="/teams" className="qt-btn-secondary">
+            <Link to="/people" className="qt-btn-secondary">
               <Users size={15} aria-hidden="true" />
-              {t.portal.cabinet.openLobbyBtn}
+              {ct.cabinet.findPeople}
             </Link>
             {isAdmin && (
               <Link to="/admin" className="qt-btn-primary">
@@ -987,9 +987,6 @@ export default function CabinetPage() {
                     <span>
                       <strong>{t.portal.cabinet.noTeamTitle}.</strong> {t.portal.cabinet.noTeamDesc}
                     </span>
-                    <Link to="/teams" className="qt-btn-ghost-sm">
-                      {t.portal.cabinet.openLobbyBtn}
-                    </Link>
                   </div>
                 </div>
 
@@ -1279,10 +1276,6 @@ export default function CabinetPage() {
                   )}
                 </div>
                 <div className="qt-portal-head-actions">
-                  <Link to="/teams" className="qt-btn-secondary">
-                    <Search size={15} aria-hidden="true" />
-                    {ct.cabinet.findTeams}
-                  </Link>
                   <Link to="/people" className="qt-btn-secondary">
                     <Users size={15} aria-hidden="true" />
                     {ct.cabinet.findPeople}
