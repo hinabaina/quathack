@@ -16,10 +16,18 @@ export function normalizePhone(value) {
   return /^[78]\d{10}$/.test(digits) ? '+7' + digits.slice(1) : null;
 }
 
+// Short enough to type on a phone: 10 characters without look-alike letters and digits,
+// always with an upper-case letter, a lower-case letter and a digit (~57 bits of entropy).
+const PASSWORD_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 function password() {
-  const random = crypto.getRandomValues(new Uint8Array(24));
-  return 'Qa7!' + Array.from(random, byte => byte.toString(16).padStart(2, '0')).join('');
+  for (;;) {
+    const random = crypto.getRandomValues(new Uint8Array(10));
+    const value = Array.from(random, byte => PASSWORD_ALPHABET[byte % PASSWORD_ALPHABET.length]).join('');
+    if (/[A-Z]/.test(value) && /[a-z]/.test(value) && /\d/.test(value)) return value;
+  }
 }
+
+const escapeHtml = value => String(value).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]);
 
 function content(message) {
   const media = ['photo','video','voice','audio','document','animation','sticker','video_note']
@@ -192,8 +200,10 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
     if (user?.status !== 'verified') return send(id, t.denied);
     const next = password();
     await db('/auth/v1/admin/users/' + user.id, { password: next }, 'PUT');
-    return send(id, [t.email + ': ' + user.email, t.temporary + ': ' + next, t.warn].join('\n'),
-      { protect_content: true });
+    // Monospace values can be copied with one tap in Telegram, so nobody has to retype them.
+    return send(id, [t.email + ': <code>' + escapeHtml(user.email) + '</code>',
+      t.temporary + ': <code>' + escapeHtml(next) + '</code>', '', escapeHtml(t.warn)].join('\n'),
+      { parse_mode: 'HTML' });
   }
 
   async function reset(id, result, t, verified) {

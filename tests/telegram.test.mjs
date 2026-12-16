@@ -8,6 +8,12 @@ import { createBot, normalizePhone } from '../supabase/functions/telegram-bot/bo
 import { telegramText } from '../src/i18n/telegram.js';
 import { messages, language, keyboard } from '../supabase/functions/telegram-bot/messages.js';
 
+// A password message: login and a short, typeable password as copyable monospace text.
+const PASSWORD_RE = /<code>[ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789]{10}<\/code>/;
+const passwordOf = (m) => PASSWORD_RE.exec(m.text)[0].slice(6, -7);
+const isPassword = (m) => Boolean(m && m.parse_mode === 'HTML' && PASSWORD_RE.test(m.text || ''));
+
+
 const api = 'http://127.0.0.1:54321';
 let skip, anonKey;
 try {
@@ -85,7 +91,7 @@ const chat = (...args) => webhook(message(...args));
 async function challenge(id) {
   const prompt = await chat(id, '/password');
   assert.ok(messages.ru.emailPrompt && prompt.text === messages.ru.emailPrompt);
-  assert.ok(!prompt.protect_content);
+  assert.ok(!isPassword(prompt));
 }
 
 it('normalizes Telegram languages, contact button and KZ phone numbers', () => {
@@ -215,8 +221,8 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     const result = await webhook(input);
     assert.deepEqual(sent.at(-2), { method: 'deleteMessage', chat_id: id, message_id: input.message_id });
     assert.equal(sql(`select blocked from telegram_links where telegram_id=${id}`), 'f');
-    assert.ok(result.protect_content && result.text.includes(email('member')));
-    assert.ok((await ok(login('member', result.text.split('\n')[1].split(': ')[1]))).access_token);
+    assert.ok(isPassword(result) && result.text.includes(email('member')));
+    assert.ok((await ok(login('member', passwordOf(result)))).access_token);
   });
 
   it('opens a replyable ticket for duplicate phones and case-insensitive handles without binding or sharing contacts', async () => {
@@ -276,9 +282,9 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     const msg = message(base, email('captain'));
     const update = ++seq;
     const result = await webhook(msg, update);
-    assert.equal(result.protect_content, true);
+    assert.equal(isPassword(result), true);
     assert.ok(result.text.includes(email('captain')) && result.text.includes(messages.ru.warn));
-    const next = result.text.split('\n')[1].split(': ')[1];
+    const next = passwordOf(result);
     const count = sent.length;
     await webhook(msg, update);
     assert.equal(sent.length, count);
@@ -287,7 +293,7 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     const offset = sent.length;
     await challenge(base);
     await Promise.all(Array.from({ length: 5 }, () => chat(base, email('captain'))));
-    assert.equal(sent.slice(offset).filter(x => x.protect_content).length, 1);
+    assert.equal(sent.slice(offset).filter(x => isPassword(x)).length, 1);
     assert.ok(!sent.slice(offset).some(x => x.chat_id === group));
     for (let i=0; i<4; i++) {
       await challenge(base);
@@ -297,7 +303,7 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal(sql(`select count(*) from telegram_password_requests where profile_id='${ids.captain}'`), '3');
     sql(`update telegram_password_requests set requested_at=now()-interval '25 hours' where profile_id='${ids.captain}'`);
     await challenge(base);
-    assert.ok((await chat(base,email('captain'))).protect_content);
+    assert.ok(isPassword((await chat(base,email('captain')))));
   });
 
   it('routes questions and replies by exact group and message, including unlinked media', async () => {
@@ -447,10 +453,10 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
       assert.ok(!reply.text.includes('@'));
     }
     await chat(id,undefined,{ photo: [{}], caption: email('member') });
-    assert.ok(!sent.slice(offset).some(m => m.chat_id === group || m.protect_content));
+    assert.ok(!sent.slice(offset).some(m => m.chat_id === group || isPassword(m)));
     assert.equal(sql(`select count(*) from telegram_questions where telegram_id=${id}`),'0');
     assert.equal(sql(`select count(*) from telegram_auth_failures where profile_id='${ids.member}'`),'2');
-    assert.ok((await chat(id,email('member'))).protect_content);
+    assert.ok(isPassword((await chat(id,email('member')))));
   });
 
   it('expires in ten minutes and cancels on /start or any menu action', async () => {
@@ -461,7 +467,7 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     sql(`update telegram_auth_challenges set expires_at=now() where telegram_id=${id}`);
     const offset = sent.length;
     assert.equal((await chat(id,email('member'))).text,messages.ru.expired);
-    assert.ok(!sent.slice(offset).some(m => m.chat_id === group || m.protect_content));
+    assert.ok(!sent.slice(offset).some(m => m.chat_id === group || isPassword(m)));
     for (const command of ['/start',messages.kz.team,messages.en.ask]) {
       await challenge(id);
       await chat(id,command);
@@ -497,14 +503,14 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal(alerts.length,1);
     assert.match(alerts[0].text,/QA secure/);
     assert.doesNotMatch(alerts[0].text,/@|unknown/);
-    assert.ok(!sent.slice(offset).some(m => m.protect_content));
+    assert.ok(!sent.slice(offset).some(m => isPassword(m)));
     assert.equal(sql(`select count(*) from telegram_auth_failures ${where} and blocked_until between now()+interval '23 hours' and now()+interval '24 hours'`),'1');
     sql(`update telegram_auth_failures set failed_at=failed_at-interval '2 hours' ${where}`);
     assert.equal((await chat(id,'/password')).text,messages.ru.locked);
     assert.ok((await ok(login('secure'))).access_token);
     sql(`update telegram_auth_failures set failed_at=failed_at-interval '25 hours', blocked_until=now() ${where}`);
     await challenge(id);
-    assert.ok((await chat(id,email('secure'))).protect_content);
+    assert.ok(isPassword((await chat(id,email('secure')))));
   });
 
   it('explains organizer roles on phone, username, code and existing links, without account access', async () => {
@@ -592,8 +598,8 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal(ask.text, messages.ru.resetPhone);
     assert.ok(ask.reply_markup.keyboard[0][0].request_contact);
     const issued = await chat(id, undefined, { contact: { user_id: id, phone_number: '+74' + base } });
-    assert.ok(issued.protect_content && issued.text.includes(email('reset')));
-    assert.ok((await ok(login('reset', issued.text.split('\n')[1].split(': ')[1]))).access_token);
+    assert.ok(isPassword(issued) && issued.text.includes(email('reset')));
+    assert.ok((await ok(login('reset', passwordOf(issued)))).access_token);
     assert.equal((await start(id, real)).text, messages.ru.resetExpired);
     assert.equal((await start(id, '0'.repeat(32))).text, messages.ru.resetExpired);
     const old = await link('reset');
@@ -601,8 +607,8 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal((await start(id, old)).text, messages.ru.resetExpired);
 
     // Linked: a fresh link for its own email works at once, within the shared daily limit.
-    assert.ok((await start(id, await link('reset'))).protect_content);
-    assert.ok((await start(id, await link('reset'))).protect_content);
+    assert.ok(isPassword((await start(id, await link('reset')))));
+    assert.ok(isPassword((await start(id, await link('reset')))));
     assert.equal((await start(id, await link('reset'))).text, messages.ru.limited);
 
     // An unknown email's link is unusable; another account's link changes nothing and counts as a wrong email.
@@ -617,7 +623,7 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     const alerts = sent.slice(offset).filter(m => m.chat_id === group);
     assert.equal(alerts.length, 1);
     assert.match(alerts[0].text, /QA reset/);
-    assert.ok(!sent.slice(offset).some(m => m.protect_content));
+    assert.ok(!sent.slice(offset).some(m => isPassword(m)));
 
     // Organizer accounts never receive a password through a link.
     const staffLink = await ok(rpc('request_telegram_reset', anonKey, { p_email: email('staff') }));
