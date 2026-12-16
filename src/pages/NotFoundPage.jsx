@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -9,6 +10,16 @@ export default function NotFoundPage() {
   const { language } = useLanguage();
   useDocumentTitle('notFound');
   const ct = communityText[language] || communityText.ru;
+
+  // The static host answers 200 for every path, so tell search engines not to index this page.
+  useEffect(() => {
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex';
+    document.head.appendChild(meta);
+    return () => meta.remove();
+  }, []);
+
   return (
     <section className="qt-page qt-portal-shell">
       <div className="qt-container">
