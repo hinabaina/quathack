@@ -63,7 +63,7 @@ async function mockFetch(url, init) {
     return fetch(url, init);
   }
   assert.ok(url.startsWith('https://api.telegram.org/botfake/'));
-  sent.push({ ...JSON.parse(init.body), method: url.split('/').pop(), message_id: ++seq });
+  sent.push({ ...JSON.parse(init.body), method: url.split('/').pop(), ...(!url.endsWith('/deleteMessage') && { message_id: ++seq }) });
   const code = failures.shift();
   if (code) return Response.json({ ok: false, error_code: code, parameters: { retry_after: 2 } }, { status: code });
   return Response.json({ ok: true, result: { message_id: seq } });
@@ -82,6 +82,11 @@ async function webhook(msg, update_id = ++seq) {
   return sent.at(-1);
 }
 const chat = (...args) => webhook(message(...args));
+async function challenge(id) {
+  const prompt = await chat(id, '/password');
+  assert.ok(messages.ru.emailPrompt && prompt.text === messages.ru.emailPrompt);
+  assert.ok(!prompt.protect_content);
+}
 
 it('normalizes Telegram languages, contact button and KZ phone numbers', () => {
   assert.deepEqual(['kk-KZ','kz','en-US','de',undefined].map(language), ['kz','kz','en','ru','ru']);
@@ -99,15 +104,17 @@ it('normalizes Telegram languages, contact button and KZ phone numbers', () => {
 
 describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false }, () => {
   before(async () => {
-    const migration = readFileSync(new URL('../supabase/migrations/20261223_telegram_bot.sql', import.meta.url), 'utf8');
-    sql(migration);
-    sql(migration);
+    for (const file of ['20261223_telegram_bot.sql','20261229_telegram_auth.sql']) {
+      const migration = readFileSync(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8');
+      sql(migration);
+      sql(migration);
+    }
     // Use only the running development stack's local test key, never an ambient project key.
     serviceKey = execFileSync('docker', ['exec', 'supabase_storage_qt-supa', 'printenv', 'SERVICE_KEY'],
       { encoding: 'utf8' }).trim();
     handle = createBot({ url: api, serviceKey, anonKey, group, token: 'fake', secret, fetch: mockFetch,
       sleep: async ms => { sleeps.push(ms); } });
-    for (const name of ['admin','captain','member','nick','other','duplicate']) {
+    for (const name of ['admin','captain','member','nick','other','duplicate','secure','staff']) {
       const user = await ok(local('/auth/v1/admin/users', { email: email(name), password, email_confirm: true },
         serviceKey, serviceKey));
       ids[name] = user.id;
@@ -148,9 +155,11 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal(sql(`select count(*) from pg_class where relnamespace='public'::regnamespace and relkind='r'
       and relname like 'telegram_%' and relrowsecurity and
       not has_table_privilege('authenticated',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE') and
-      not has_table_privilege('anon',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')`), '8');
+      not has_table_privilege('anon',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')`), '10');
     for (const jwt of [anonKey,participant,admin]) {
       for (const [fn, args] of [['telegram_bind',{ p_id: base, p_method: 'phone', p_value: phone }],
+        ['telegram_verify_email',{ p_id: base, p_challenge: randomUUID(), p_email: email('member') }],
+        ['telegram_connect',{ p_id: base, p_method: 'phone', p_value: phone }],
         ['telegram_finish',{ p_id: randomUUID(), p_recipient: base, p_status: 'sent', p_delay: 0 }],
         ['telegram_password',{ p_id: base }], ['telegram_account',{ p_id: base }], ['telegram_claim',{ p_id: randomUUID() }]]) {
         assert.ok([401,403].includes((await rpc(fn,jwt,args)).status));
@@ -196,7 +205,13 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal((await chat(id, '/start', { from: { id, username: 'member'+run } })).text, messages.ru.start);
     assert.equal((await contact(id,phone.slice(1))).text, messages.ru.linked);
     assert.equal((await chat(base+9, undefined, { contact: { user_id: base+9, phone_number: phone } })).text, messages.ru.denied);
-    const result = await chat(id, '/password');
+    await challenge(id);
+    assert.ok((await ok(login('member'))).access_token);
+    const input = message(id, '  ' + email('member').toUpperCase() + '  ');
+    failures.push(400);
+    const result = await webhook(input);
+    assert.deepEqual(sent.at(-2), { method: 'deleteMessage', chat_id: id, message_id: input.message_id });
+    assert.equal(sql(`select blocked from telegram_links where telegram_id=${id}`), 'f');
     assert.ok(result.protect_content && result.text.includes(email('member')));
     assert.ok((await ok(login('member', result.text.split('\n')[1].split(': ')[1]))).access_token);
   });
@@ -249,12 +264,13 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
       assert.equal(text.includes('Secret notice'), id === base);
       assert.doesNotMatch(text, /@|\+7|QA other/);
     }
-    assert.equal((await chat(base+2, '/team')).text, messages.ru.none);
+    assert.equal((await chat(base+2, '/team')).text, messages.ru.restricted);
     assert.equal((await chat(base+9, '/team')).text, messages.ru.denied);
   });
 
   it('changes password through Auth once per update and enforces a rolling concurrent limit', async () => {
-    const msg = message(base, messages.ru.password);
+    await challenge(base);
+    const msg = message(base, email('captain'));
     const update = ++seq;
     const result = await webhook(msg, update);
     assert.equal(result.protect_content, true);
@@ -266,11 +282,19 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.ok((await ok(login('captain', next))).access_token);
     assert.equal((await login('captain')).status, 400);
     const offset = sent.length;
-    await Promise.all(Array.from({ length: 5 }, () => chat(base, '/password')));
+    await challenge(base);
+    await Promise.all(Array.from({ length: 5 }, () => chat(base, email('captain'))));
+    assert.equal(sent.slice(offset).filter(x => x.protect_content).length, 1);
+    assert.ok(!sent.slice(offset).some(x => x.chat_id === group));
+    for (let i=0; i<4; i++) {
+      await challenge(base);
+      await chat(base, email('captain'));
+    }
     assert.equal(sent.slice(offset).filter(x => x.text === messages.ru.limited).length, 3);
     assert.equal(sql(`select count(*) from telegram_password_requests where profile_id='${ids.captain}'`), '3');
     sql(`update telegram_password_requests set requested_at=now()-interval '25 hours' where profile_id='${ids.captain}'`);
-    assert.ok((await chat(base,'/password')).protect_content);
+    await challenge(base);
+    assert.ok((await chat(base,email('captain'))).protect_content);
   });
 
   it('routes questions and replies by exact group and message, including unlinked media', async () => {
@@ -319,7 +343,7 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal(recipients(await announce('all')), [base+1,base+2].join('\n'));
   });
 
-  it('keeps a username-only captain’s team code and notice private until cabinet verification', async () => {
+  it('keeps all team details private for a username-only captain until cabinet verification', async () => {
     const id = base+6;
     const token = await ok(rpc('create_telegram_link_code',participant));
     sql(`delete from telegram_links where profile_id='${ids.captain}'`);
@@ -327,8 +351,12 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal(start.text, messages.ru.restricted);
     const code = sql(`select join_code from teams where captain_id='${ids.captain}'`);
     const weak = (await chat(id,'/team')).text;
-    assert.ok(weak.includes('QA member') && weak.includes('Team '+run));
-    assert.ok(!weak.includes(code) && !weak.includes('Secret notice') && !weak.includes('null'));
+    assert.equal(weak, messages.ru.restricted);
+    assert.deepEqual(JSON.parse(sql(`select telegram_account(${id})`)), { method: 'username' });
+    await chat(id,'Question');
+    assert.doesNotMatch(sent.at(-2).text, /QA captain|Team |Капитан|Secret notice|Expected student/);
+    const targeted = await ok(rpc('admin_create_announcement', admin, { p_text: 'Captain news', p_audience: 'captains' }));
+    assert.equal(sql(`select count(*) from telegram_deliveries where announcement_id='${targeted}'`), '0');
     assert.equal((await chat(id,'/password')).text, messages.ru.restricted);
     assert.equal((await chat(id,'/start '+token)).text, messages.ru.linked);
     const verified = (await chat(id,'/team')).text;
@@ -363,7 +391,8 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal(sql(`select count(*) from telegram_links where profile_id='${ids.nick}'`),'0');
     assert.equal((await chat(previous, '/start '+old)).text, messages.ru.denied);
     assert.equal((await ok(rpc('my_telegram_link',other))).method,'code');
-    assert.ok((await chat(nick,'/password')).text.includes(email('other')));
+    await challenge(nick);
+    assert.ok((await chat(nick,email('other'))).text.includes(email('other')));
     assert.equal(sql(`select telegram_bind(${base+1},'code','wrong')`),'f');
     assert.equal(sql(`select telegram_bind(${nick},'phone','${phone}')`),'f');
     assert.equal(sql(`select profile_id from telegram_links where telegram_id=${nick}`),ids.other);
@@ -378,7 +407,8 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal((await contact(id+1)).text,messages.ru.denied);
     assert.equal((await chat(id,'/password')).text,messages.ru.restricted);
     assert.equal((await contact(id)).text,messages.ru.linked);
-    assert.ok((await chat(id,'/password')).text.includes(email('nick')));
+    await challenge(id);
+    assert.ok((await chat(id,email('nick'))).text.includes(email('nick')));
   });
 
   it('marks unreachable chats once per update and clears blocked on the next message', async t => {
@@ -397,5 +427,117 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
       assert.equal(blocked(), 'f');
     }
     assert.equal(warnings.mock.callCount(), 2);
+  });
+
+  it('does not disclose existing or unknown emails and never forwards challenge input', async () => {
+    const id = base+1;
+    const offset = sent.length;
+    await challenge(id);
+    for (const name of ['admin','unknown']) {
+      const reply = await chat(id,email(name));
+      assert.equal(reply.text,messages.ru.mismatch);
+      assert.ok(!reply.text.includes('@'));
+    }
+    await chat(id,undefined,{ photo: [{}], caption: email('member') });
+    assert.ok(!sent.slice(offset).some(m => m.chat_id === group || m.protect_content));
+    assert.equal(sql(`select count(*) from telegram_questions where telegram_id=${id}`),'0');
+    assert.equal(sql(`select count(*) from telegram_auth_failures where profile_id='${ids.member}'`),'2');
+    assert.ok((await chat(id,email('member'))).protect_content);
+  });
+
+  it('expires in ten minutes and cancels on /start or any menu action', async () => {
+    const id = base+1;
+    const where = `from telegram_auth_challenges where telegram_id=${id}`;
+    await challenge(id);
+    assert.equal(sql(`select expires_at between now()+interval '9 minutes' and now()+interval '10 minutes' ${where}`),'t');
+    sql(`update telegram_auth_challenges set expires_at=now() where telegram_id=${id}`);
+    const offset = sent.length;
+    assert.equal((await chat(id,email('member'))).text,messages.ru.expired);
+    assert.ok(!sent.slice(offset).some(m => m.chat_id === group || m.protect_content));
+    for (const command of ['/start',messages.kz.team,messages.en.ask]) {
+      await challenge(id);
+      await chat(id,command);
+      assert.equal(sql(`select count(*) ${where}`),'0');
+    }
+    assert.equal((await chat(id,'Normal question')).text,messages.ru.sent);
+  });
+
+  it('blocks the profile for 24 hours on the fifth failure, with one alert even across relinks', async () => {
+    const id = base+10;
+    const jwt = (await ok(login('secure'))).access_token;
+    const link = async target => {
+      const code = await ok(rpc('create_telegram_link_code',jwt));
+      assert.equal((await chat(target,'/start '+code)).text,messages.ru.linked);
+    };
+    await link(id);
+    const offset = sent.length;
+    const where = `where profile_id='${ids.secure}'`;
+    await challenge(id);
+    await chat(id,email('unknown'));
+    sql(`update telegram_auth_failures set failed_at=now()-interval '25 hours' ${where}`);
+    for (let i=0; i<4; i++) {
+      await challenge(id);
+      assert.equal((await chat(id,email('unknown'))).text,messages.ru.mismatch);
+    }
+    sql(`update telegram_auth_failures set failed_at=now()-interval '23 hours' ${where}`);
+    await link(id+1);
+    await challenge(id+1);
+    await Promise.all(Array.from({length:4},()=>chat(id+1,email('unknown'))));
+    await link(id);
+    assert.equal((await chat(id,'/password')).text,messages.ru.locked);
+    const alerts = sent.slice(offset).filter(m => m.chat_id === group);
+    assert.equal(alerts.length,1);
+    assert.match(alerts[0].text,/QA secure/);
+    assert.doesNotMatch(alerts[0].text,/@|unknown/);
+    assert.ok(!sent.slice(offset).some(m => m.protect_content));
+    assert.equal(sql(`select count(*) from telegram_auth_failures ${where} and blocked_until between now()+interval '23 hours' and now()+interval '24 hours'`),'1');
+    sql(`update telegram_auth_failures set failed_at=failed_at-interval '2 hours' ${where}`);
+    assert.equal((await chat(id,'/password')).text,messages.ru.locked);
+    assert.ok((await ok(login('secure'))).access_token);
+    sql(`update telegram_auth_failures set failed_at=failed_at-interval '25 hours', blocked_until=now() ${where}`);
+    await challenge(id);
+    assert.ok((await chat(id,email('secure'))).protect_content);
+  });
+
+  it('explains organizer roles on phone, username, code and existing links, without account access', async () => {
+    const id = base+12;
+    const jwt = (await ok(login('staff'))).access_token;
+    const issue = () => ok(rpc('create_telegram_link_code',jwt));
+    await chat(id,'/start '+await issue());
+    const code = await issue();
+    const number = '+76'+base;
+    const offset = calls.length;
+    for (const [role,locale] of [['admin','ru'],['judge','en'],['staff','kz']]) {
+      sql(`update profiles set phone='${number}', role='${role}' where id='${ids.staff}'`);
+      const from = { id:id+1, username:'staff'+run, language_code:locale };
+      const expected = messages[locale].organizer;
+      assert.equal((await chat(id+1,'/start',{from})).text,expected);
+      assert.equal((await chat(id+1,undefined,{from,contact:{user_id:id+1,phone_number:number}})).text,expected);
+      assert.equal((await chat(id+1,'/start '+code,{from})).text,expected);
+      for (const cmd of ['/start','/team','/password',email('staff')]) {
+        assert.equal((await chat(id,cmd,{from:{...from,id}})).text,expected);
+      }
+      assert.deepEqual(JSON.parse(sql(`select telegram_account(${id})`)),{ organizer:true });
+      assert.equal(sql(`select telegram_password(${id}) is null`),'t');
+    }
+    assert.ok(!calls.slice(offset).some(path=>path.includes('/auth/')));
+    assert.ok((await ok(login('staff'))).access_token);
+  });
+
+  it('removes only phone links and their challenges when the phone changes', async () => {
+    const id = base+1;
+    const number = '+75'+base;
+    const method = () => sql(`select method from telegram_links where telegram_id=${id}`);
+    sql(`update profiles set phone=phone where id='${ids.member}'`);
+    assert.equal(method(),'phone');
+    sql(`update profiles set phone='${number}' where id='${ids.member}'`);
+    assert.equal(method(),'');
+    assert.equal((await chat(id,'/team')).text,messages.ru.denied);
+    assert.equal((await chat(id,undefined,{contact:{user_id:id,phone_number:number}})).text,messages.ru.linked);
+    await challenge(id);
+    sql(`update profiles set phone='${phone}' where id in ('${ids.member}','${ids.other}')`);
+    assert.equal(method(),'');
+    assert.equal(sql(`select count(*) from telegram_auth_challenges where telegram_id=${id}`),'0');
+    assert.equal(sql(`select method from telegram_links where profile_id='${ids.other}'`),'code');
   });
 });

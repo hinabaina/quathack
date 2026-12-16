@@ -1580,6 +1580,11 @@ export default function CabinetPage() {
 
 function TelegramLink({ language }) {
   const t = telegramText[language] || telegramText.ru;
+  const passwordHint = {
+    ru: 'Перед выдачей нового пароля бот попросит ввести email из анкеты или регистрации.',
+    kz: 'Жаңа құпиясөз бермес бұрын бот сауалнамада немесе тіркелгенде көрсеткен электрондық пошта мекенжайыңызды сұрайды.',
+    en: 'Before issuing a new password, the bot will ask for the email you used to register or entered on the form.',
+  };
   const [status, setStatus] = useState();
   const [link, setLink] = useState('');
   const [busy, setBusy] = useState(false);
@@ -1617,7 +1622,7 @@ function TelegramLink({ language }) {
   return (
     <div className="qt-form" id="telegram-link">
       {status && <p role="status">{status.method === 'username' ? t.restricted : t.linked}{status.blocked && ' · ' + t.unblock}</p>}
-      {link && <p className="qt-small-muted">{t.hint}</p>}
+      {link && <p className="qt-small-muted">{t.hint} {passwordHint[language] || passwordHint.ru}</p>}
       {error && <p role="alert">{t.error}</p>}
       <div className="qt-form-actions">
         {(link || status) && (

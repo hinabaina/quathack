@@ -150,7 +150,7 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
     const { from } = msg;
     const id = from.id;
     const t = messages[lang];
-    const sender = account
+    const sender = account?.method === 'code' || account?.method === 'phone'
       ? [account.name, account.team, account.captain ? t.captain : t.member].filter(Boolean).join(' · ')
       : [from.first_name, t.guest].join(' · ');
     const question = await insert('telegram_questions', {
@@ -169,6 +169,27 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
     return true;
   }
 
+  async function verifyEmail(msg, challenge, t) {
+    const id = msg.from.id;
+    // An undeletable message does not mean the user blocked the bot.
+    const [user] = await Promise.all([
+      rpc('telegram_verify_email', { p_id: id, p_challenge: challenge, p_email: msg.text.trim() }),
+      telegram('deleteMessage', { chat_id: id, message_id: msg.message_id }, 0).catch(() => null),
+    ]);
+    if (user?.status === 'locked') {
+      if (user.notify) await send(group, user.notify + ' · ' + t.lockAlert);
+      return send(id, t.locked);
+    }
+    if (user?.status === 'mismatch') return send(id, t.mismatch);
+    if (user?.status === 'expired') return send(id, t.expired);
+    if (user?.status === 'limited') return send(id, t.limited);
+    if (user?.status !== 'verified') return send(id, t.denied);
+    const next = password();
+    await db('/auth/v1/admin/users/' + user.id, { password: next }, 'PUT');
+    return send(id, [t.email + ': ' + user.email, t.temporary + ': ' + next, t.warn].join('\n'),
+      { protect_content: true });
+  }
+
   async function privateMessage(msg) {
     const { from, contact } = msg;
     const id = from.id;
@@ -180,34 +201,46 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
     const account = await rpc('telegram_account', { p_id: id });
     const verified = account?.method === 'code' || account?.method === 'phone';
     const welcome = () => menu(verified ? t.linked : account ? t.restricted : t.start, verified);
-    if (contact || /^\/start(?:@\w+)?(?:\s|$)/i.test(text)) {
+    if (account?.organizer) return send(id, t.organizer, { reply_markup: { remove_keyboard: true } });
+    const start = /^\/start(?:@\w+)?(?:\s|$)/i.test(text);
+    if (account?.challenge) {
+      if (!contact && !start && !['password','team','ask','contact'].some(command)) {
+        return msg.text ? verifyEmail(msg, account.challenge, t) : send(id, t.emailPrompt);
+      }
+      // A concurrent restart may already have replaced this challenge.
+      await db('/rest/v1/telegram_auth_challenges?telegram_id=eq.' + id +
+        '&challenge_id=eq.' + account.challenge, undefined, 'DELETE');
+    }
+    if (contact || start) {
       if (contact && contact.user_id !== id) return menu(t.denied, verified);
       const code = text.split(/\s+/)[1];
       if (account && !code && (!contact || verified)) return welcome();
       const method = contact ? 'phone' : code ? 'code' : 'username';
       const value = contact ? normalizePhone(contact.phone_number) : code || from.username;
       if (!value) return method === 'username' ? welcome() : menu(t.denied, verified);
-      const linked = await rpc('telegram_bind', { p_id: id, p_method: method, p_value: value });
-      if (linked === null && method !== 'code') {
+      const linked = await rpc('telegram_connect', { p_id: id, p_method: method, p_value: value });
+      if (linked === 'organizer') return send(id, t.organizer);
+      if (linked === 'ambiguous' && method !== 'code') {
         const forwarded = await forwardQuestion(msg, account, lang, method === 'phone' ? t.phoneConflict : t.usernameConflict);
         return menu(forwarded ? t.ambiguous : t.error, verified);
       }
-      if (linked !== true) return method === 'username' ? welcome() : menu(t.denied, verified);
+      if (linked !== 'linked') return method === 'username' ? welcome() : menu(t.denied, verified);
       return method === 'username' ? menu(t.restricted, false) : menu(t.linked, true);
     }
     if (command('password')) {
       if (!verified) return menu(account ? t.restricted : t.denied, false);
-      const user = await rpc('telegram_password', { p_id: id });
-      if (!user) return menu(t.denied, false);
-      if (user.limited) return send(id, t.limited);
-      const next = password();
-      await db('/auth/v1/admin/users/' + user.id, { password: next }, 'PUT');
-      return send(id, [t.email + ': ' + user.email, t.temporary + ': ' + next, t.warn].join('\n'),
-        { protect_content: true });
+      const result = await rpc('telegram_password', { p_id: id });
+      if (result?.status === 'locked') return send(id, t.locked);
+      return result?.status === 'challenge' ? send(id, t.emailPrompt) : menu(t.denied, false);
     }
-    if (command('team')) return account ? send(id, teamText(t, account)) : menu(t.denied, false);
+    if (command('team')) {
+      if (!verified) return menu(account ? t.restricted : t.denied, false);
+      return send(id, teamText(t, account));
+    }
     if (command('ask')) return send(id, t.prompt);
-    if (text.startsWith('/') || !content(msg)) return welcome();
+    if (command('contact') || text.startsWith('/') || !content(msg)) return welcome();
+    // A late or concurrent email reply must not become a support ticket.
+    if (/^[^\s@]+@[^\s@]+$/.test(text)) return send(id, t.expired);
 
     const forwarded = await forwardQuestion(msg, account, lang, text);
     return send(id, forwarded ? t.sent : t.error);
