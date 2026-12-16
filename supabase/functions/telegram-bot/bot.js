@@ -275,6 +275,9 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
     if (command('contact') || text.startsWith('/') || !content(msg)) return welcome();
     // A late or concurrent email reply must not become a support ticket.
     if (/^[^\s@]+@[^\s@]+$/.test(text)) return send(id, t.expired);
+    // A phone number typed as text proves nothing; point to the contact button instead of opening a ticket.
+    const digits = text.replace(/\D/g, '').length;
+    if (!verified && /^[+\d\s()-]+$/.test(text) && digits >= 10 && digits <= 12) return menu(t.phoneText, false);
 
     const forwarded = await forwardQuestion(msg, account, lang, text);
     return send(id, forwarded ? t.sent : t.error);

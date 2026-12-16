@@ -476,6 +476,20 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal((await chat(id,'Normal question')).text,messages.ru.sent);
   });
 
+  it('answers a phone number typed as text with the contact button instead of a ticket', async () => {
+    const id = base+31;
+    const offset = sent.length;
+    for (const typed of ['+7 705 555 1508', '87771234567', '+7 (771) 332-71-42']) {
+      const reply = await chat(id, typed);
+      assert.equal(reply.text, messages.ru.phoneText);
+      assert.ok(reply.reply_markup.keyboard.flat().some(b => b.request_contact));
+    }
+    assert.ok(!sent.slice(offset).some(m => m.chat_id === group));
+    assert.equal(sql(`select count(*) from telegram_questions where telegram_id=${id}`),'0');
+    assert.equal((await chat(id,'Room 12345 is closed')).text,messages.ru.sent);
+    assert.equal((await chat(id,'123')).text,messages.ru.sent);
+  });
+
   it('blocks the profile for 24 hours on the fifth failure, with one alert even across relinks', async () => {
     const id = base+10;
     const jwt = (await ok(login('secure'))).access_token;
