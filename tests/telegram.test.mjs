@@ -104,7 +104,7 @@ it('normalizes Telegram languages, contact button and KZ phone numbers', () => {
 
 describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false }, () => {
   before(async () => {
-    for (const file of ['20261223_telegram_bot.sql','20261229_telegram_auth.sql']) {
+    for (const file of ['20261223_telegram_bot.sql','20261229_telegram_auth.sql','20261230_telegram_everyone.sql']) {
       const migration = readFileSync(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8');
       sql(migration);
       sql(migration);
@@ -114,11 +114,12 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
       { encoding: 'utf8' }).trim();
     handle = createBot({ url: api, serviceKey, anonKey, group, token: 'fake', secret, fetch: mockFetch,
       sleep: async ms => { sleeps.push(ms); } });
-    for (const name of ['admin','captain','member','nick','other','duplicate','secure','staff']) {
+    for (const name of ['admin','captain','member','nick','other','duplicate','secure','staff','reset','reset2']) {
       const user = await ok(local('/auth/v1/admin/users', { email: email(name), password, email_confirm: true },
         serviceKey, serviceKey));
       ids[name] = user.id;
-      const number = name === 'member' ? phone : ['other','duplicate'].includes(name) ? '+78' + base : null;
+      const number = name === 'member' ? phone : ['other','duplicate'].includes(name) ? '+78' + base
+        : name === 'reset' ? '+74' + base : null;
       sql(`insert into public.profiles(id,full_name,role,phone,telegram,school_or_university,source,participation,consent_at)
         values ('${user.id}','QA ${name}','${name === 'admin' ? 'admin' : 'participant'}',${number ? "'" + number + "'" : 'null'},
         '${name + run}','School','google_form','solo',now())`);
@@ -135,7 +136,8 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
       delete from public.telegram_announcements where author='${ids.admin || randomUUID()}';
       delete from public.telegram_questions where group_id=${group};
       delete from public.telegram_updates where update_id in (${updates.join(',') || -1});
-      delete from public.teams where captain_id='${ids.captain || randomUUID()}';
+      delete from public.telegram_chats where telegram_id between ${base} and ${base + 50};
+      delete from public.teams where captain_id in (select id from auth.users where email like '%-${run}@example.kz');
       delete from auth.users where email like '%-${run}@example.kz';
       commit;`);
   });
@@ -155,13 +157,14 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal(sql(`select count(*) from pg_class where relnamespace='public'::regnamespace and relkind='r'
       and relname like 'telegram_%' and relrowsecurity and
       not has_table_privilege('authenticated',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE') and
-      not has_table_privilege('anon',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')`), '10');
+      not has_table_privilege('anon',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')`), '12');
     for (const jwt of [anonKey,participant,admin]) {
       for (const [fn, args] of [['telegram_bind',{ p_id: base, p_method: 'phone', p_value: phone }],
         ['telegram_verify_email',{ p_id: base, p_challenge: randomUUID(), p_email: email('member') }],
         ['telegram_connect',{ p_id: base, p_method: 'phone', p_value: phone }],
         ['telegram_finish',{ p_id: randomUUID(), p_recipient: base, p_status: 'sent', p_delay: 0 }],
-        ['telegram_password',{ p_id: base }], ['telegram_account',{ p_id: base }], ['telegram_claim',{ p_id: randomUUID() }]]) {
+        ['telegram_password',{ p_id: base }], ['telegram_account',{ p_id: base }], ['telegram_claim',{ p_id: randomUUID() }],
+        ['telegram_seen',{ p_id: base, p_username: 'member'+run }], ['telegram_reset_redeem',{ p_id: base, p_code: null }]]) {
         assert.ok([401,403].includes((await rpc(fn,jwt,args)).status));
       }
     }
@@ -329,18 +332,23 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.deepEqual(sent.slice(count).map(x => x.chat_id), [base,base]);
     assert.ok(sleeps.includes(2000) && sleeps.includes(45));
     const unpaid = await announce('unpaid');
-    const recipients = aid => sql(`select telegram_id from telegram_deliveries where announcement_id='${aid}' order by telegram_id`);
+    const recipients = aid => sql(`select telegram_id from telegram_deliveries where announcement_id='${aid}'
+      and telegram_id between ${base} and ${base + 50} order by telegram_id`);
     assert.equal(recipients(unpaid), [base,base+1].join('\n'));
     sql(`insert into payments(team_id,kaspi_transaction_id,status) select id,'qa-test','confirmed' from teams where captain_id='${ids.captain}'`);
     assert.equal(recipients(await announce('unpaid')), '');
+    // 'all' reaches every chat that wrote to the bot: linked accounts and unlinked guests (base+3, +7, +9).
     const all = await announce('all');
-    assert.equal(recipients(all), [base,base+1,base+2].join('\n'));
+    assert.equal(recipients(all), [base,base+1,base+2,base+3,base+7,base+9].join('\n'));
+    assert.equal(sql(`select count(*) from telegram_deliveries where announcement_id='${all}' and telegram_id<0`), '0');
+    sql(`delete from telegram_deliveries where announcement_id='${all}' and telegram_id not between ${base} and ${base + 50}`);
     failures.push(403,400);
     assert.deepEqual(await (await broadcast(all,admin)).json(), { more: false });
     const data = await ok(rpc('admin_telegram_overview',admin));
     const row = data.history.find(x => x.id === all);
-    assert.deepEqual([row.sent,row.errors,row.remaining], [1,2,0]);
-    assert.equal(recipients(await announce('all')), [base+1,base+2].join('\n'));
+    assert.deepEqual([row.sent,row.errors,row.remaining], [4,2,0]);
+    assert.equal(sql(`select blocked from telegram_chats where telegram_id=${base}`), 't');
+    assert.equal(recipients(await announce('all')), [base+1,base+2,base+3,base+7,base+9].join('\n'));
   });
 
   it('keeps all team details private for a username-only captain until cabinet verification', async () => {
@@ -539,5 +547,87 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal(method(),'');
     assert.equal(sql(`select count(*) from telegram_auth_challenges where telegram_id=${id}`),'0');
     assert.equal(sql(`select method from telegram_links where profile_id='${ids.other}'`),'code');
+  });
+
+  it('recognizes form members by Telegram username and sends "all" announcements to every started chat', async () => {
+    const team = sql(`select id from teams where captain_id='${ids.captain}'`);
+    const twins = sql(`insert into teams(name,captain_id,created_at) values ('Twins ${run}','${ids.duplicate}','2026-12-20') returning id`);
+    sql(`insert into team_expected_members(team_id,position,full_name,telegram) values
+      ('${team}',2,'Form student','Form${run}'),('${team}',4,'Twin one','twin${run}'),('${twins}',2,'Twin two','TWIN${run}')`);
+    const id = base+20;
+    const twin = base+21;
+    const from = { id, username: 'form'+run };
+    const hello = await chat(id,'/start',{ from });
+    assert.equal(hello.text, messages.ru.memberWelcome);
+    assert.ok(hello.reply_markup.keyboard[0][0].request_contact);
+    assert.equal((await chat(twin,'/start',{ from: { id: twin, username: 'twin'+run } })).text, messages.ru.start);
+    for (const command of ['/password','/team']) assert.equal((await chat(id,command,{ from })).text, messages.ru.memberOnly);
+    assert.equal((await chat(id,'Where is the schedule?',{ from })).text, messages.ru.sent);
+    assert.equal(sent.at(-2).chat_id, group);
+    assert.ok(sent.at(-2).text.startsWith(['Form student','Team '+run,messages.ru.formMember].join(' · ')));
+    const announce = audience => ok(rpc('admin_create_announcement',admin,{ p_text: 'To '+audience, p_audience: audience }));
+    const reached = aid => sql(`select telegram_id from telegram_deliveries where announcement_id='${aid}'
+      and telegram_id in (${id},${twin}) order by 1`);
+    assert.equal(reached(await announce('all')), [id,twin].join('\n'));
+    for (const audience of ['captains','unpaid']) assert.equal(reached(await announce(audience)), '');
+    const overview = await ok(rpc('admin_telegram_overview',admin));
+    assert.ok(overview.chats >= 2 && overview.members >= 1 && overview.linked >= 1);
+    sql(`delete from telegram_announcements where author='${ids.admin}' and body like 'To %'`);
+  });
+
+  it('a website reset link gives a password only to the Telegram linked to that account', async () => {
+    const link = async name => ok(rpc('request_telegram_reset', anonKey, { p_email: email(name) }));
+    const start = (id, code) => chat(id, '/start r' + code);
+    const real = await ok(rpc('request_telegram_reset', anonKey, { p_email: '  ' + email('reset').toUpperCase() }));
+    const fake = await link('nobody');
+    for (const code of [real, fake]) assert.match(code, /^[0-9a-f]{32}$/);
+    assert.equal(sql(`select profile_id from telegram_reset_codes where code_hash=extensions.digest('${real}','sha256')`), ids.reset);
+    assert.equal(sql(`select count(*) from telegram_reset_codes where code_hash=extensions.digest('${fake}','sha256')`), '0');
+    assert.ok((await rpc('request_telegram_reset', anonKey, { p_email: 'not-an-email' })).status >= 400);
+    for (let i = 0; i < 20; i++) await link('nobody');
+
+    // Not linked yet: the bot asks for the form phone, then issues the password right away.
+    const id = base+30;
+    const ask = await start(id, real);
+    assert.equal(ask.text, messages.ru.resetPhone);
+    assert.ok(ask.reply_markup.keyboard[0][0].request_contact);
+    const issued = await chat(id, undefined, { contact: { user_id: id, phone_number: '+74' + base } });
+    assert.ok(issued.protect_content && issued.text.includes(email('reset')));
+    assert.ok((await ok(login('reset', issued.text.split('\n')[1].split(': ')[1]))).access_token);
+    assert.equal((await start(id, real)).text, messages.ru.resetExpired);
+    assert.equal((await start(id, '0'.repeat(32))).text, messages.ru.resetExpired);
+    const old = await link('reset');
+    sql(`update telegram_reset_codes set expires_at=now() where code_hash=extensions.digest('${old}','sha256')`);
+    assert.equal((await start(id, old)).text, messages.ru.resetExpired);
+
+    // Linked: a fresh link for its own email works at once, within the shared daily limit.
+    assert.ok((await start(id, await link('reset'))).protect_content);
+    assert.ok((await start(id, await link('reset'))).protect_content);
+    assert.equal((await start(id, await link('reset'))).text, messages.ru.limited);
+
+    // An unknown email's link is unusable; another account's link changes nothing and counts as a wrong email.
+    const offset = sent.length;
+    assert.equal((await start(id, fake)).text, messages.ru.resetExpired);
+    assert.equal((await start(id, await link('reset2'))).text, messages.ru.resetOther);
+    assert.ok((await ok(login('reset2'))).access_token);
+    assert.equal(sql(`select count(*) from telegram_auth_failures where profile_id='${ids.reset}'`), '1');
+    for (let i = 0; i < 3; i++) assert.equal((await start(id, await link('reset2'))).text, messages.ru.resetOther);
+    assert.equal((await start(id, await link('reset2'))).text, messages.ru.locked);
+    assert.equal((await start(id, await link('reset'))).text, messages.ru.locked);
+    const alerts = sent.slice(offset).filter(m => m.chat_id === group);
+    assert.equal(alerts.length, 1);
+    assert.match(alerts[0].text, /QA reset/);
+    assert.ok(!sent.slice(offset).some(m => m.protect_content));
+
+    // Organizer accounts never receive a password through a link.
+    const staffLink = await ok(rpc('request_telegram_reset', anonKey, { p_email: email('staff') }));
+    assert.equal(sql(`select count(*) from telegram_reset_codes where code_hash=extensions.digest('${staffLink}','sha256')`), '0');
+    assert.ok([messages.kz.organizer, messages.ru.organizer].includes((await start(base+12, staffLink)).text));
+
+    // At most five live links per account; anonymous calls for unknown emails store nothing.
+    for (let i = 0; i < 5; i++) await link('reset2');
+    const flood = await rpc('request_telegram_reset', anonKey, { p_email: email('reset2') });
+    assert.ok(flood.status >= 400 && /rate_limited/.test(flood.data.message));
+    assert.equal(sql(`select count(*) from telegram_reset_codes where profile_id='${ids.reset2}'`), '5');
   });
 });

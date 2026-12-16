@@ -41,7 +41,7 @@ function fixture(t, deliveries = [], failPath) {
         return Response.json([body]);
       }
       if (init.method === 'PATCH') return new Response(null, { status: 204 });
-      if (path === '/rest/v1/rpc/telegram_account') return Response.json(null);
+      if (path === '/rest/v1/rpc/telegram_seen') return Response.json(null);
       if (path.startsWith('/rest/v1/telegram_questions?')) return Response.json([{ id: 1, telegram_id: id, lang: 'ru' }]);
       if (['/rest/v1/telegram_questions', '/rest/v1/telegram_replies'].includes(path)) return Response.json([{ id: 1 }]);
       throw new Error('Unexpected request');
@@ -65,7 +65,7 @@ for (const [code, reason] of [[400, 'Bad Request: chat not found'], [403, 'Forbi
     await webhook();
     assert.deepEqual(sent.map(x => x.chat_id), [id]);
     assert.deepEqual(db.map(x => x.path), [
-      '/rest/v1/telegram_updates', '/rest/v1/rpc/telegram_account', blockedPath, '/rest/v1/telegram_updates',
+      '/rest/v1/telegram_updates', '/rest/v1/rpc/telegram_seen', blockedPath, '/rest/v1/telegram_updates',
     ]);
     assert.equal(db[0].prefer, 'resolution=ignore-duplicates,return=representation');
     assert.equal(db[2].method, 'PATCH');
@@ -119,7 +119,7 @@ it('keeps administrative broadcast failures visible to the caller', async () => 
   assert.equal(res.status, 500);
 });
 
-for (const path of ['/rest/v1/telegram_updates', '/rest/v1/rpc/telegram_account', blockedPath]) {
+for (const path of ['/rest/v1/telegram_updates', '/rest/v1/rpc/telegram_seen', blockedPath]) {
   it('logs and acknowledges a database error at ' + path, async t => {
     const { webhook, logs, sent, db } = fixture(t, [failure(403, 'sensitive')], path);
     await webhook();

@@ -1278,7 +1278,9 @@ function TelegramPanel({ language }) {
   return (
     <section id="telegram-panel" className="qt-form" aria-label="Telegram">
       <div className="qt-form-actions">
-        {overview && <strong>{t.linkedCount} · {overview.linked} / {t.blocked} · {overview.blocked}</strong>}
+        {overview && <strong>
+          {t.linkedCount} · {overview.linked} / {t.chats} · {overview.chats} ({t.members} · {overview.members}) / {t.blocked} · {overview.blocked}
+        </strong>}
         <button type="button" className="qt-btn-secondary" disabled={busy}
           onClick={() => { setNotice(''); refresh(); }}>{t.refresh}</button>
       </div>

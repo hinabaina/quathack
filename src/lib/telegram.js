@@ -6,6 +6,7 @@ export const botUrl = /^[a-z][a-z0-9_]{4,31}$/i.test(username) ? 'https://t.me/'
 export const telegramStatus = () => supabase.rpc('my_telegram_link');
 export const telegramCode = () => supabase.rpc('create_telegram_link_code');
 export const telegramOverview = () => supabase.rpc('admin_telegram_overview');
+export const telegramReset = email => supabase.rpc('request_telegram_reset', { p_email: email });
 export const createAnnouncement = (text, audience) =>
   supabase.rpc('admin_create_announcement', { p_text: text, p_audience: audience });
 

@@ -174,12 +174,11 @@ a { color: inherit; text-underline-offset: .2em; }
   height: 31px;
   display: grid;
   place-items: center;
-  color: #FFFFFF;
-  background: var(--purple-bright);
-  border-radius: 6px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
-.qt-brand-mark svg { width: 22px; height: 22px; }
+.qt-brand-mark svg { width: 100%; height: 100%; display: block; }
 .qt-header-actions, .qt-header-auth, .qt-nav, .qt-lang-switch { display: flex; align-items: center; }
 .qt-header-actions { gap: 10px; }
 .qt-header-auth { gap: 6px; }
@@ -1369,7 +1368,6 @@ a { color: inherit; text-underline-offset: .2em; }
   .qt-header-auth { display: none; }
   .qt-wordmark { font-size: 15px; gap: 5px; }
   .qt-brand-mark { width: 26px; height: 26px; }
-  .qt-brand-mark svg { width: 18px; height: 18px; }
   .qt-lang-switch { border: 0; background: transparent; }
   .qt-hero-layout { grid-template-columns: 1fr; grid-template-areas: "copy" "figure" "clock"; gap: 20px; }
   .qt-event-name, .qt-event-year { font-size: clamp(46px, 10vw, 76px); }

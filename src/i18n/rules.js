@@ -11,9 +11,9 @@ export const PDF_FILES = {
 // Section 11 links: the site renders `channels`, the PDF builder prints `bullets` as plain text.
 function getOfficialChannels(lang) {
   const labels = {
-    ru: ['Сайт хакатона', 'Telegram-канал поиска команды', 'Telegram-бот'],
-    kz: ['Хакатон сайты', 'Команда іздеуге арналған Telegram-арна', 'Telegram-бот'],
-    en: ['Hackathon website', 'Team-finder Telegram channel', 'Telegram bot'],
+    ru: ['Сайт хакатона', 'Telegram-канал QUATATHON', 'Telegram-бот'],
+    kz: ['Хакатон сайты', 'QUATATHON Telegram-арнасы', 'Telegram-бот'],
+    en: ['Hackathon website', 'QUATATHON Telegram channel', 'Telegram bot'],
   };
   const [site, telegram, bot] = labels[lang] || labels.ru;
   return [

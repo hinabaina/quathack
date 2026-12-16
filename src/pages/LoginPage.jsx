@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, RefreshCw } from 'lucide-react';
+import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, RefreshCw, Send } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { botUrl, telegramReset } from '../lib/telegram';
 import { useAuth } from '../context/AuthContext';
 import { usePortalLanguage } from '../hooks/usePortalLanguage';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -46,6 +47,8 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [errorKind, setErrorKind] = useState(null); // null | 'network' | 'unconfirmed' | 'invalid_creds'
   const [resetSent, setResetSent] = useState(false);
+  const [resetMethod, setResetMethod] = useState('email'); // 'email' | 'telegram'
+  const [telegramLink, setTelegramLink] = useState('');
 
   const [resending, setResending] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
@@ -56,6 +59,7 @@ export default function LoginPage() {
     setErrorKind(null);
     setResendMessage('');
     setResetSent(false);
+    setTelegramLink('');
     if (nextMode === 'login') {
       setManualMode(null);
       if (isResetParam) {
@@ -171,7 +175,9 @@ export default function LoginPage() {
     setError('');
     setErrorKind(null);
     setResetSent(false);
+    setTelegramLink('');
     setResendMessage('');
+    setResetMethod('email');
 
     if (!email.trim()) {
       setError(t.portal.register.errors.requiredFields);
@@ -188,7 +194,7 @@ export default function LoginPage() {
           setErrorKind('network');
           setError(t.portal.common.networkError);
         } else if (isRateLimited(resetError)) {
-          setError(at.login.rateLimited);
+          setError(botUrl ? at.login.resetRateLimited : at.login.rateLimited);
         } else {
           setError(at.login.resetError);
         }
@@ -201,6 +207,59 @@ export default function LoginPage() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  // The link is shown, not opened with window.open: after an await, mobile browsers block popups.
+  const handleTelegramReset = async (event) => {
+    event?.preventDefault();
+    if (!supabase || !botUrl || submitting) return;
+
+    setError('');
+    setErrorKind(null);
+    setResetSent(false);
+    setTelegramLink('');
+    setResendMessage('');
+    setResetMethod('telegram');
+
+    if (!email.trim()) {
+      setError(t.portal.register.errors.requiredFields);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { data, error: rpcError } = await telegramReset(email.trim());
+      if (rpcError) {
+        const msg = (rpcError.message || '').toLowerCase();
+        if (msg.includes('invalid_email')) {
+          setError(at.login.invalidEmail);
+        } else if (msg.includes('rate_limited')) {
+          setError(at.login.telegramRateLimited);
+        } else if (isNetworkFailure(rpcError)) {
+          setErrorKind('network');
+          setError(t.portal.common.networkError);
+        } else {
+          setError(at.login.resetError);
+        }
+        return;
+      }
+      if (typeof data !== 'string' || !/^[0-9a-f]{32}$/.test(data)) {
+        setError(at.login.resetError);
+        return;
+      }
+      setTelegramLink(botUrl + '?start=r' + data);
+    } catch {
+      setErrorKind('network');
+      setError(t.portal.common.networkError);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const retry = () => {
+    if (mode === 'login') handleLogin();
+    else if (resetMethod === 'telegram') handleTelegramReset();
+    else handleReset();
   };
 
   return (
@@ -243,7 +302,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     className="qt-btn-ghost-sm"
-                    onClick={() => (mode === 'login' ? handleLogin() : handleReset())}
+                    onClick={retry}
                   >
                     <RefreshCw size={14} aria-hidden="true" />
                     {t.portal.common.retry}
@@ -288,6 +347,24 @@ export default function LoginPage() {
             <div className="qt-alert qt-alert-ok" role="status">
               <CheckCircle2 size={18} aria-hidden="true" />
               <span>{t.portal.login.resetSent}</span>
+            </div>
+          )}
+
+          {telegramLink && (
+            <div className="qt-alert qt-alert-ok" role="status">
+              <CheckCircle2 size={18} aria-hidden="true" />
+              <div className="qt-alert-row">
+                <span>{at.login.telegramReady}</span>
+                <a
+                  className="qt-regbtn qt-btn-full"
+                  href={telegramLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Send size={18} aria-hidden="true" />
+                  {at.login.telegramOpen}
+                </a>
+              </div>
             </div>
           )}
 
@@ -357,7 +434,7 @@ export default function LoginPage() {
               </div>
             </form>
           ) : (
-            <form onSubmit={handleReset} className="qt-form" noValidate>
+            <form onSubmit={botUrl ? handleTelegramReset : handleReset} className="qt-form" noValidate>
               <label className="qt-field">
                 <span>{t.portal.login.email}</span>
                 <input
@@ -365,18 +442,33 @@ export default function LoginPage() {
                   autoComplete="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setTelegramLink('');
+                  }}
                   placeholder="name@example.com"
                   disabled={!isConfigured || submitting}
                 />
               </label>
 
+              {botUrl && (
+                <button
+                  type="submit"
+                  className="qt-regbtn qt-btn-full"
+                  disabled={!isConfigured || submitting}
+                >
+                  <Send size={18} aria-hidden="true" />
+                  {submitting && resetMethod === 'telegram' ? t.portal.common.loading : at.login.telegramSubmit}
+                </button>
+              )}
+
               <button
-                type="submit"
-                className="qt-regbtn qt-btn-full"
+                type={botUrl ? 'button' : 'submit'}
+                className={botUrl ? 'qt-btn-secondary qt-btn-full' : 'qt-regbtn qt-btn-full'}
+                onClick={botUrl ? handleReset : undefined}
                 disabled={!isConfigured || submitting}
               >
-                {submitting ? t.portal.common.loading : t.portal.login.resetSubmit}
+                {submitting && resetMethod === 'email' ? t.portal.common.loading : t.portal.login.resetSubmit}
               </button>
 
               <div className="qt-form-links">

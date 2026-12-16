@@ -152,7 +152,8 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
     const t = messages[lang];
     const sender = account?.method === 'code' || account?.method === 'phone'
       ? [account.name, account.team, account.captain ? t.captain : t.member].filter(Boolean).join(' · ')
-      : [from.first_name, t.guest].join(' · ');
+      : account?.member ? [account.member.name, account.member.team, t.formMember].join(' · ')
+        : [from.first_name, t.guest].join(' · ');
     const question = await insert('telegram_questions', {
       telegram_id: id, sender, lang, body: body || content(msg), group_id: group,
     });
@@ -176,18 +177,31 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
       rpc('telegram_verify_email', { p_id: id, p_challenge: challenge, p_email: msg.text.trim() }),
       telegram('deleteMessage', { chat_id: id, message_id: msg.message_id }, 0).catch(() => null),
     ]);
+    if (user?.status === 'mismatch') return send(id, t.mismatch);
+    if (user?.status === 'expired') return send(id, t.expired);
+    return issue(id, user, t);
+  }
+
+  // Shared ending of both password paths: the chat email check and the link from the website.
+  async function issue(id, user, t) {
     if (user?.status === 'locked') {
       if (user.notify) await send(group, user.notify + ' · ' + t.lockAlert);
       return send(id, t.locked);
     }
-    if (user?.status === 'mismatch') return send(id, t.mismatch);
-    if (user?.status === 'expired') return send(id, t.expired);
     if (user?.status === 'limited') return send(id, t.limited);
     if (user?.status !== 'verified') return send(id, t.denied);
     const next = password();
     await db('/auth/v1/admin/users/' + user.id, { password: next }, 'PUT');
     return send(id, [t.email + ': ' + user.email, t.temporary + ': ' + next, t.warn].join('\n'),
       { protect_content: true });
+  }
+
+  async function reset(id, result, t, verified) {
+    const menu = (body, linked) => send(id, body, { reply_markup: keyboard(t, linked) });
+    if (result?.status === 'unlinked') return menu(t.resetPhone, false);
+    if (result?.status === 'other') return menu(t.resetOther, verified);
+    if (result?.status === 'expired') return menu(t.resetExpired, verified);
+    return issue(id, result, t);
   }
 
   async function privateMessage(msg) {
@@ -198,9 +212,12 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
     const text = msg.text?.trim() || '';
     const command = name => text === '/' + name || Object.values(messages).some(m => m[name] === text);
     const menu = (body, linked) => send(id, body, { reply_markup: keyboard(t, linked) });
-    const account = await rpc('telegram_account', { p_id: id });
+    // Records every chat for announcements; returns the linked account or the form member.
+    const account = await rpc('telegram_seen', { p_id: id, p_username: from.username || null });
     const verified = account?.method === 'code' || account?.method === 'phone';
-    const welcome = () => menu(verified ? t.linked : account ? t.restricted : t.start, verified);
+    const restricted = account?.method === 'username';
+    const welcome = () => menu(verified ? t.linked : restricted ? t.restricted : account?.member ? t.memberWelcome : t.start, verified);
+    const unverified = () => menu(restricted ? t.restricted : account?.member ? t.memberOnly : t.denied, false);
     if (account?.organizer) return send(id, t.organizer, { reply_markup: { remove_keyboard: true } });
     const start = /^\/start(?:@\w+)?(?:\s|$)/i.test(text);
     if (account?.challenge) {
@@ -214,7 +231,11 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
     if (contact || start) {
       if (contact && contact.user_id !== id) return menu(t.denied, verified);
       const code = text.split(/\s+/)[1];
-      if (account && !code && (!contact || verified)) return welcome();
+      // A one-time link from the website's "Forgot password?" form.
+      if (start && /^r[0-9a-f]{32}$/.test(code || '')) {
+        return reset(id, await rpc('telegram_reset_redeem', { p_id: id, p_code: code.slice(1) }), t, verified);
+      }
+      if (account?.method && !code && (!contact || verified)) return welcome();
       const method = contact ? 'phone' : code ? 'code' : 'username';
       const value = contact ? normalizePhone(contact.phone_number) : code || from.username;
       if (!value) return method === 'username' ? welcome() : menu(t.denied, verified);
@@ -225,16 +246,19 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
         return menu(forwarded ? t.ambiguous : t.error, verified);
       }
       if (linked !== 'linked') return method === 'username' ? welcome() : menu(t.denied, verified);
-      return method === 'username' ? menu(t.restricted, false) : menu(t.linked, true);
+      if (method === 'username') return menu(t.restricted, false);
+      // Finish a website reset link that was opened before the phone number was shared.
+      const pending = await rpc('telegram_reset_redeem', { p_id: id, p_code: null });
+      return pending ? reset(id, pending, t, true) : menu(t.linked, true);
     }
     if (command('password')) {
-      if (!verified) return menu(account ? t.restricted : t.denied, false);
+      if (!verified) return unverified();
       const result = await rpc('telegram_password', { p_id: id });
       if (result?.status === 'locked') return send(id, t.locked);
       return result?.status === 'challenge' ? send(id, t.emailPrompt) : menu(t.denied, false);
     }
     if (command('team')) {
-      if (!verified) return menu(account ? t.restricted : t.denied, false);
+      if (!verified) return unverified();
       return send(id, teamText(t, account));
     }
     if (command('ask')) return send(id, t.prompt);
