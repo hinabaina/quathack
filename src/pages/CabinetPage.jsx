@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
+  CalendarClock,
   ArrowRight,
   Check,
   CheckCircle2,
@@ -36,6 +37,7 @@ import {
   listMyRequests,
   respondJoinRequest,
 } from '../lib/community.js';
+import { isBeforeSubmissionDeadline } from '../config';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { usePortalLanguage } from '../hooks/usePortalLanguage';
@@ -150,6 +152,7 @@ export default function CabinetPage() {
 
   const createTeamInputRef = useRef(null);
   const joinTeamInputRef = useRef(null);
+  const caseInputRef = useRef(null);
   const paymentInputRef = useRef(null);
 
   const [reloadTick, setReloadTick] = useState(0);
@@ -219,11 +222,7 @@ export default function CabinetPage() {
             .select('id, updated_at, links_verified')
             .eq('team_id', membership.team_id)
             .maybeSingle(),
-          supabase
-            .from('team_expected_members')
-            .select('id, position, full_name, telegram, school')
-            .eq('team_id', membership.team_id)
-            .order('position'),
+          supabase.rpc('pending_team_members', { p_team_id: membership.team_id }),
           // The join code is not readable from the teams table; the RPC returns it to team members only.
           getTeamForViewer(membership.team_id, user.id),
         ]);
@@ -244,7 +243,6 @@ export default function CabinetPage() {
         setRoster(Array.isArray(rosterRes.data) ? rosterRes.data : []);
         setPayment(payRes.data || null);
         setSubmission(subRes.data || null);
-        // The table exists only after 20261218_form_import.sql; any error hides the block.
         setExpectedMembers(!expectedRes.error && Array.isArray(expectedRes.data) ? expectedRes.data : []);
       } catch {
         if (active) setError(t.portal.common.networkError);
@@ -671,7 +669,11 @@ export default function CabinetPage() {
 
   const displayName = profile?.full_name || user.email;
   const roleLabel = t.portal.common.roles[profile?.role || 'participant'];
-  const participationLabel = at.cabinet.participationLabels[participation] || participation;
+  const participationLabel = team
+    ? at.cabinet.participationLabels[isCaptain ? 'captain' : 'member']
+    : at.cabinet.summaryNoTeam;
+  const submissionOpen = isBeforeSubmissionDeadline(settings?.submission_deadline);
+  const canChooseCase = submissionOpen && settings?.cases_published && isCaptain && (!submission || !team?.case_id);
 
   // Derive top-level next step card content for both no-team and in-team states
   let nextStep = null;
@@ -740,6 +742,25 @@ export default function CabinetPage() {
             {ct.cabinet.findPeople}
           </Link>
         </>
+      ),
+    };
+  } else if (!submissionOpen && (!team.case_id || !submission)) {
+    nextStep = {
+      icon: CalendarClock,
+      title: t.portal.submit.closedBanner,
+      desc: t.portal.submit.closedDesc,
+      action: null,
+    };
+  } else if (!team.case_id) {
+    nextStep = {
+      icon: CalendarClock,
+      title: settings?.cases_published ? ct.cabinet.casePlaceholder : ct.cabinet.caseWait,
+      desc: settings?.cases_published ? ct.cabinet.caseChoiceHint : ct.cabinet.caseNotYet,
+      action: canChooseCase && (
+        <button type="button" className="qt-regbtn qt-regbtn-sm" onClick={() => focusAndScrollTo(caseInputRef)}>
+          {ct.cabinet.casePlaceholder}
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
       ),
     };
   } else if (needsFee && (paymentStatusKey === 'none' || paymentStatusKey === 'rejected')) {
@@ -1090,11 +1111,12 @@ export default function CabinetPage() {
 
                 <div className="qt-subpanel">
                   <h3>{ct.cabinet.caseLabel}</h3>
-                  {settings?.cases_published && isCaptain ? (
+                  {canChooseCase ? (
                     <form onSubmit={handleSaveCase} className="qt-form" noValidate>
                       <label className="qt-field">
                         <span className="sr-only">{ct.cabinet.caseLabel}</span>
                         <select
+                          ref={caseInputRef}
                           value={caseChoice || team.case_id || ''}
                           onChange={(e) => setCaseChoice(e.target.value)}
                           disabled={savingCase}
@@ -1489,12 +1511,18 @@ export default function CabinetPage() {
                 </div>
               )}
 
-              <div className="qt-form-actions" style={{ marginTop: 'auto' }}>
-                <Link to="/cabinet/submit" className="qt-regbtn qt-regbtn-sm">
-                  {t.portal.cabinet.submissionLinkBtn}
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
+              {team.case_id ? (
+                <div className="qt-form-actions" style={{ marginTop: 'auto' }}>
+                  <Link to="/cabinet/submit" className="qt-regbtn qt-regbtn-sm">
+                    {t.portal.cabinet.submissionLinkBtn}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </div>
+              ) : (
+                <p className="qt-small-muted">
+                  {submissionOpen ? t.portal.submit.caseRequiredNotice : t.portal.submit.closedBanner}
+                </p>
+              )}
             </article>
           )}
 

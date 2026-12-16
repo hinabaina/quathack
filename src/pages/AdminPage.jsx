@@ -17,7 +17,8 @@ import { usePortalLanguage } from '../hooks/usePortalLanguage';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { adminText } from '../i18n/admin';
 import { downloadCsv } from '../lib/csv';
-import { GRADES, TEAM_FEE_KZT, teamNeedsFee } from '../../shared/registration.js';
+import { GRADES, teamNeedsFee } from '../../shared/registration.js';
+import { formatDateTime, formatKzt } from '../i18n/community';
 import { judgeText } from '../i18n/judge';
 import { broadcast, createAnnouncement, telegramOverview } from '../lib/telegram';
 import { telegramText } from '../i18n/telegram';
@@ -31,6 +32,11 @@ const EXTENDED_PROFILE_COLUMNS = `${BASE_PROFILE_COLUMNS}, participation, prefer
 // source ('site' | 'google_form') exists after 20261218_form_import.sql.
 const FULL_PROFILE_COLUMNS = `${EXTENDED_PROFILE_COLUMNS}, source`;
 const TEAM_COLUMNS = 'id, name, case_id, captain_id, status, created_at';
+
+// Only these roles are participants; organizers, judges and staff are counted separately.
+const PARTICIPANT_ROLES = new Set(['participant', 'captain']);
+// Phone digits are compared only for queries made of digits, +, spaces, brackets and dashes with ≥ 5 digits.
+const PHONE_QUERY_RE = /^[\d+\s()-]+$/;
 
 const isMissingColumn = (error) =>
   Boolean(error) && (error.code === '42703' || /column\s+.*\s+does not exist/i.test(error.message || ''));
@@ -69,6 +75,9 @@ export default function AdminPage() {
   const [teams, setTeams] = useState([]);
   const [submissionsByTeam, setSubmissionsByTeam] = useState({});
   const [registrations, setRegistrations] = useState([]);
+  const [memberships, setMemberships] = useState([]);
+  const [emailsById, setEmailsById] = useState({});
+  const [settings, setSettings] = useState(null);
 
   // Search & Filters for participants
   const [searchQuery, setSearchQuery] = useState('');
@@ -83,8 +92,6 @@ export default function AdminPage() {
   const [rejectingId, setRejectingId] = useState(null);
   const [rejectNotes, setRejectNotes] = useState({});
   const [busyId, setBusyId] = useState(null);
-  const [parentDataByProfile, setParentDataByProfile] = useState({}); // loaded only on demand
-  const [loadingParentId, setLoadingParentId] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -105,11 +112,11 @@ export default function AdminPage() {
           .select(FULL_PROFILE_COLUMNS)
           .order('created_at', { ascending: false });
 
-        let [payRes, teamRes, subRes, profRes] = await Promise.all([
+        let [payRes, teamRes, subRes, profRes, memberRes, emailRes, settingsRes] = await Promise.all([
           supabase
             .from('payments')
             .select(
-              'id, team_id, kaspi_transaction_id, amount, amount_kzt, receipt_path, receipt_uploaded_at, status, confirmed_at, reviewed_at, reviewed_by, review_note, created_at',
+              'id, team_id, kaspi_transaction_id, receipt_path, receipt_uploaded_at, status, confirmed_at, reviewed_at, reviewed_by, review_note, created_at',
             )
             .order('created_at', { ascending: false }),
           supabase
@@ -122,6 +129,9 @@ export default function AdminPage() {
               'id, team_id, repo_url, video_url, pdf_url, demo_url, description, data_sources, links_verified, updated_at',
             ),
           profQuery,
+          supabase.from('team_members').select('profile_id'),
+          supabase.rpc('admin_participant_emails'),
+          supabase.from('registration_settings').select('team_fee_kzt, fee_free_until').single(),
         ]);
 
         if (isMissingColumn(teamRes.error)) {
@@ -143,17 +153,23 @@ export default function AdminPage() {
         }
 
         if (!active) return;
-        const firstErr = payRes.error || teamRes.error || subRes.error || profRes.error;
+        const firstErr =
+          payRes.error || teamRes.error || subRes.error || profRes.error || memberRes.error || settingsRes.error;
         if (firstErr) {
           setError(firstErr.message);
           setLoading(false);
           return;
         }
 
-        setError('');
+        setError(emailRes.error ? at.search.emailUnavailable : '');
+        setSettings(settingsRes.data);
         setPayments(payRes.data || []);
         setTeams(teamRes.data || []);
         setRegistrations(profRes.data || []);
+        setMemberships(memberRes.data || []);
+        setEmailsById(
+          Object.fromEntries((emailRes.error ? [] : emailRes.data || []).map((row) => [row.id, row.email || ''])),
+        );
 
         const subMap = {};
         for (const s of subRes.data || []) {
@@ -170,7 +186,7 @@ export default function AdminPage() {
     return () => {
       active = false;
     };
-  }, [authLoading, user, isAdmin, reloadTick, t.portal.common.networkError]);
+  }, [authLoading, user, isAdmin, reloadTick, t.portal.common.networkError, at.search.emailUnavailable]);
 
   const effectiveLoading = authLoading || (Boolean(user) && isAdmin && isConfigured && loading);
 
@@ -311,49 +327,30 @@ export default function AdminPage() {
     }
   };
 
-  const handleToggleParentConsent = async (profileId) => {
-    if (!supabase || loadingParentId) return;
+  // Participants only; actual membership comes from team_members and teams.captain_id,
+  // reg.participation is the choice made at registration.
+  const participants = registrations.filter((reg) => PARTICIPANT_ROLES.has(reg.role));
+  const staffCount = registrations.length - participants.length;
+  const captainIds = new Set(teams.map((tm) => tm.captain_id).filter(Boolean));
+  const memberIds = new Set(memberships.map((m) => m.profile_id));
+  const actualParticipation = (reg) =>
+    captainIds.has(reg.id) ? 'captain' : memberIds.has(reg.id) ? 'member' : 'solo';
+  const roleLabel = (reg) => at.roles[reg.preferred_role] || reg.preferred_role || at.roles.none;
+  const feeAmount = settings?.team_fee_kzt;
+  const feeFreeUntil = settings?.fee_free_until;
+  const freeLabel = at.payments.statuses.free.replace('{date}', formatDateTime(feeFreeUntil, language, false));
 
-    if (parentDataByProfile[profileId] !== undefined) {
-      setParentDataByProfile((prev) => {
-        const next = { ...prev };
-        delete next[profileId];
-        return next;
-      });
-      return;
-    }
+  const feeLabel = (tm) => teamNeedsFee(tm.created_at, feeFreeUntil)
+    ? `${at.payments.feeRequired} · ${formatKzt(feeAmount)}`
+    : freeLabel;
 
-    setLoadingParentId(profileId);
-    setError('');
-    try {
-      const { data, error: fetchErr } = await supabase
-        .from('parental_consents')
-        .select('parent_name, parent_contact, confirmed_at')
-        .eq('profile_id', profileId)
-        .maybeSingle();
-
-      if (fetchErr) {
-        setError(fetchErr.message);
-        return;
-      }
-      setParentDataByProfile((prev) => ({ ...prev, [profileId]: data || null }));
-    } catch {
-      setError(t.portal.common.networkError);
-    } finally {
-      setLoadingParentId(null);
-    }
-  };
-
+  const q = searchQuery.trim().toLowerCase();
+  const qDigits = PHONE_QUERY_RE.test(q) ? q.replace(/\D/g, '') : '';
   // Participant filtering logic
-  const filteredRegistrations = registrations.filter((reg) => {
-    if (participationFilter !== 'all') {
-      if ((reg.participation || '') !== participationFilter) return false;
-    }
+  const filteredRegistrations = participants.filter((reg) => {
+    if (participationFilter !== 'all' && actualParticipation(reg) !== participationFilter) return false;
 
-    if (roleFilter !== 'all') {
-      const userRole = reg.preferred_role || reg.role || '';
-      if (userRole !== roleFilter) return false;
-    }
+    if (roleFilter !== 'all' && (reg.preferred_role || '') !== roleFilter) return false;
 
     if (gradeFilter !== 'all') {
       const level = reg.education_level || 'school';
@@ -366,18 +363,16 @@ export default function AdminPage() {
 
     if (sourceFilter !== 'all' && (reg.source || 'site') !== sourceFilter) return false;
 
-    if (searchQuery.trim()) {
-      const q = searchQuery.trim().toLowerCase();
+    if (q) {
       const nameMatch = (reg.full_name || '').toLowerCase().includes(q);
       const schoolMatch = (reg.school_or_university || '').toLowerCase().includes(q);
-      const phoneRaw = reg.phone || '';
-      // Compare phone digits only when the query has digits; '' would match every phone.
-      const qDigits = q.replace(/\D/g, '');
+      const emailMatch = (emailsById[reg.id] || '').toLowerCase().includes(q);
+      // A mixed query such as "School 7" must not match every phone that contains a 7.
       const phoneMatch =
-        phoneRaw.toLowerCase().includes(q) ||
-        (qDigits !== '' && phoneRaw.replace(/\D/g, '').includes(qDigits));
+        qDigits.length >= 5 &&
+        (reg.phone || '').replace(/\D/g, '').includes(qDigits);
 
-      if (!nameMatch && !schoolMatch && !phoneMatch) {
+      if (!nameMatch && !schoolMatch && !emailMatch && !phoneMatch) {
         return false;
       }
     }
@@ -389,13 +384,12 @@ export default function AdminPage() {
   const handleDownloadParticipantsCsv = () => {
     const dateStr = getTodayDateString();
     const filename = `quatathon-participants-${dateStr}.csv`;
-    // Exactly what the table shows: an empty selection never widens to every participant.
-    const listToExport = filteredRegistrations;
     const h = at.csv.participantsHeaders;
     const headers = [
       h.id,
       h.fullName,
       h.participation,
+      h.registrationChoice,
       h.preferredRole,
       h.school,
       h.grade,
@@ -405,15 +399,12 @@ export default function AdminPage() {
     ];
     const rows = [
       headers,
-      ...listToExport.map((reg) => [
+      ...filteredRegistrations.map((reg) => [
         reg.id,
         reg.full_name || '',
+        at.participation[actualParticipation(reg)],
         at.participation[reg.participation] || reg.participation || at.csv.none,
-        at.roles[reg.preferred_role] ||
-          reg.preferred_role ||
-          at.roles[reg.role] ||
-          reg.role ||
-          at.csv.none,
+        roleLabel(reg),
         reg.school_or_university || '',
         studyLabel(reg),
         reg.phone || '',
@@ -436,6 +427,8 @@ export default function AdminPage() {
       h.captainId,
       h.kaspiTx,
       h.paymentStatus,
+      at.payments.colFeeFlag,
+      h.fee,
       h.repoUrl,
       h.videoUrl,
       h.pdfUrl,
@@ -448,14 +441,14 @@ export default function AdminPage() {
       ...teams.map((tm) => {
         const sub = submissionsByTeam[tm.id];
         const pay = payments.find((p) => p.team_id === tm.id);
-        const caseTitle = t.portal.common.cases[tm.case_id] || tm.case_id;
+        const caseTitle = tm.case_id
+          ? t.portal.common.cases[tm.case_id] || tm.case_id
+          : sub ? at.teams.noCaseSubmission : at.csv.none;
         const teamStatus = t.portal.common.teamStatuses[tm.status] || tm.status;
-        const needsFee = teamNeedsFee(tm.created_at);
+        const needsFee = teamNeedsFee(tm.created_at, feeFreeUntil);
         const payStatus = pay?.status
           ? at.payments.statuses[pay.status] || t.portal.common.paymentStatuses[pay.status] || pay.status
-          : needsFee
-            ? at.payments.statuses.none
-            : at.payments.statuses.free;
+          : needsFee ? at.payments.statuses.none : at.csv.none;
         return [
           tm.id,
           tm.name,
@@ -464,6 +457,8 @@ export default function AdminPage() {
           tm.captain_id || '',
           pay?.kaspi_transaction_id || '',
           payStatus,
+          needsFee ? at.payments.feeRequired : freeLabel,
+          needsFee ? feeAmount : 0,
           sub?.repo_url || '',
           sub?.video_url || '',
           sub?.pdf_url || '',
@@ -477,17 +472,14 @@ export default function AdminPage() {
   };
 
   // Metrics computation
-  const totalParticipants = registrations.length;
-  const captainCount = registrations.filter((r) => r.participation === 'captain').length;
-  const memberCount = registrations.filter((r) => r.participation === 'member').length;
-  const soloCount = registrations.filter((r) => r.participation === 'solo').length;
+  const totalParticipants = participants.length;
+  const participationCounts = { captain: 0, member: 0, solo: 0 };
+  for (const reg of participants) participationCounts[actualParticipation(reg)] += 1;
   const teamCount = teams.length;
-  const paidCount = teams.filter(
-    (tm) =>
-      tm.status === 'paid' ||
-      tm.status === 'submitted' ||
-      payments.some((p) => p.team_id === tm.id && p.status === 'confirmed'),
-  ).length;
+  // Paid = a confirmed payment; free teams and submitted projects are counted separately.
+  const paidCount = new Set(payments.filter((p) => p.status === 'confirmed').map((p) => p.team_id)).size;
+  const freeCount = teams.filter((tm) => !teamNeedsFee(tm.created_at, feeFreeUntil)).length;
+  const submittedCount = teams.filter((tm) => submissionsByTeam[tm.id]).length;
 
   const filteredPayments =
     paymentStatusFilter === 'all'
@@ -587,15 +579,15 @@ export default function AdminPage() {
             <span className="qt-admin-counter-label">{at.counters.totalParticipants}</span>
           </div>
           <div className="qt-admin-counter-card">
-            <span className="qt-admin-counter-value">{captainCount}</span>
+            <span className="qt-admin-counter-value">{participationCounts.captain}</span>
             <span className="qt-admin-counter-label">{at.counters.captains}</span>
           </div>
           <div className="qt-admin-counter-card">
-            <span className="qt-admin-counter-value">{memberCount}</span>
+            <span className="qt-admin-counter-value">{participationCounts.member}</span>
             <span className="qt-admin-counter-label">{at.counters.members}</span>
           </div>
           <div className="qt-admin-counter-card">
-            <span className="qt-admin-counter-value">{soloCount}</span>
+            <span className="qt-admin-counter-value">{participationCounts.solo}</span>
             <span className="qt-admin-counter-label">{at.counters.solo}</span>
           </div>
           <div className="qt-admin-counter-card">
@@ -606,6 +598,18 @@ export default function AdminPage() {
             <span className="qt-admin-counter-value">{paidCount}</span>
             <span className="qt-admin-counter-label">{at.counters.paid}</span>
           </div>
+          <div className="qt-admin-counter-card">
+            <span className="qt-admin-counter-value">{freeCount}</span>
+            <span className="qt-admin-counter-label">{at.counters.free}</span>
+          </div>
+          <div className="qt-admin-counter-card">
+            <span className="qt-admin-counter-value">{submittedCount}</span>
+            <span className="qt-admin-counter-label">{at.counters.submitted}</span>
+          </div>
+          <div className="qt-admin-counter-card">
+            <span className="qt-admin-counter-value">{staffCount}</span>
+            <span className="qt-admin-counter-label">{at.counters.staff}</span>
+          </div>
         </div>
 
         {/* Вкладки (Tabs) */}
@@ -615,7 +619,7 @@ export default function AdminPage() {
             { id: 'teams', label: `${t.portal.admin.tabTeams} (${teams.length})` },
             {
               id: 'registrations',
-              label: `${t.portal.admin.tabRegistrations} (${registrations.length})`,
+              label: `${t.portal.admin.tabRegistrations} (${participants.length})`,
             },
             { id: 'judging', label: (judgeText[language] || judgeText.ru).panel.title },
             { id: 'telegram', label: 'Telegram' },
@@ -684,8 +688,8 @@ export default function AdminPage() {
                     {filteredPayments.map((p) => {
                       const tm = teamById(p.team_id);
                       const captain = captainForTeam(tm);
-                      const needsFee = tm ? teamNeedsFee(tm.created_at) : true;
-                      const amountVal = p.amount_kzt ?? p.amount ?? (needsFee ? TEAM_FEE_KZT : 0);
+                      const needsFee = tm ? teamNeedsFee(tm.created_at, feeFreeUntil) : true;
+                      const amountVal = needsFee ? feeAmount : 0;
                       const createdStr = tm?.created_at || p.created_at;
                       const isRejecting = rejectingId === p.id;
                       const statusLabel =
@@ -711,7 +715,7 @@ export default function AdminPage() {
                             )}
                           </td>
                           <td data-label={at.payments.colAmount}>
-                            {amountVal != null ? `${Number(amountVal).toLocaleString('ru-RU')} ₸` : '—'}
+                            {amountVal != null ? formatKzt(amountVal) : '—'}
                           </td>
                           <td data-label={at.payments.colCreated}>
                             {createdStr ? new Date(createdStr).toLocaleString() : '—'}
@@ -889,12 +893,21 @@ export default function AdminPage() {
                             )}
                           </td>
                           <td data-label={t.portal.admin.caseCol}>
-                            {t.portal.common.cases[tm.case_id] || tm.case_id}
+                            {tm.case_id ? t.portal.common.cases[tm.case_id] || tm.case_id : '—'}
+                            {sub && !tm.case_id && (
+                              <div>
+                                <span className="qt-status-badge qt-status-rejected">
+                                  {at.teams.noCaseSubmission}
+                                </span>
+                                <p className="qt-small-warn">{at.teams.noCaseSubmissionHint}</p>
+                              </div>
+                            )}
                           </td>
                           <td data-label={t.portal.admin.statusCol}>
                             <span className="qt-tag">
                               {t.portal.common.teamStatuses[tm.status] || tm.status}
                             </span>
+                            <div className="qt-small-muted">{feeLabel(tm)}</div>
                           </td>
                           <td data-label={t.portal.submit.title}>
                             {sub ? (
@@ -965,10 +978,6 @@ export default function AdminPage() {
 
         {tab === 'registrations' && (
           <>
-            <div className="qt-alert qt-alert-info" style={{ marginBottom: 16 }}>
-              <span>{t.portal.admin.parentPrivacyNote}</span>
-            </div>
-
             {/* Панель поиска, фильтрации и скачивания CSV */}
             <div className="qt-admin-toolbar">
               <div className="qt-admin-filters-group">
@@ -1022,7 +1031,7 @@ export default function AdminPage() {
                       {at.grades?.[g] || `${g} класс`}
                     </option>
                   ))}
-                  {['college', 'university'].map((level) => registrations.some((reg) => reg.education_level === level) && (
+                  {['college', 'university'].map((level) => participants.some((reg) => reg.education_level === level) && (
                     <option key={level} value={level}>{at.education[level]}</option>
                   ))}
                 </select>
@@ -1062,7 +1071,7 @@ export default function AdminPage() {
                 <span>
                   {at.filters.showing
                     .replace('{count}', String(filteredRegistrations.length))
-                    .replace('{total}', String(registrations.length))}
+                    .replace('{total}', String(participants.length))}
                 </span>
                 <button
                   type="button"
@@ -1080,7 +1089,7 @@ export default function AdminPage() {
               </div>
             )}
 
-            {registrations.length === 0 ? (
+            {participants.length === 0 ? (
               <div className="qt-empty-state">
                 <p>{t.portal.admin.emptyRegs}</p>
               </div>
@@ -1100,13 +1109,11 @@ export default function AdminPage() {
                       <th>{at.table.grade}</th>
                       <th>{at.table.phone}</th>
                       <th>{at.table.birthDate}</th>
-                      <th>{at.table.actions}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredRegistrations.map((reg) => {
-                      const parentLoaded = parentDataByProfile[reg.id] !== undefined;
-                      const parentRecord = parentDataByProfile[reg.id];
+                      const actual = actualParticipation(reg);
                       return (
                         <tr key={reg.id}>
                           <td data-label={at.table.fullName}>
@@ -1118,32 +1125,25 @@ export default function AdminPage() {
                             )}
                           </td>
                           <td data-label={at.table.participation}>
-                            {reg.participation ? (
-                              <span
-                                className={`qt-badge-participation qt-badge-${reg.participation}`}
-                              >
-                                {reg.participation === 'captain' && (
-                                  <Crown size={12} aria-hidden="true" />
+                            <span className={`qt-badge-participation qt-badge-${actual}`}>
+                              {actual === 'captain' && <Crown size={12} aria-hidden="true" />}
+                              {actual === 'member' && <Users size={12} aria-hidden="true" />}
+                              {at.participation[actual]}
+                            </span>
+                            {reg.participation && reg.participation !== actual && (
+                              <div className="qt-small-muted">
+                                {at.table.registeredAs.replace(
+                                  '{value}',
+                                  at.participation[reg.participation] || reg.participation,
                                 )}
-                                {reg.participation === 'member' && (
-                                  <Users size={12} aria-hidden="true" />
-                                )}
-                                {at.participation[reg.participation] || reg.participation}
-                              </span>
-                            ) : (
-                              <span className="qt-small-muted">—</span>
+                              </div>
                             )}
                           </td>
                           <td data-label={at.table.preferredRole}>
-                            {reg.preferred_role || reg.role ? (
-                              <span className="qt-badge-role">
-                                {at.roles[reg.preferred_role] ||
-                                  reg.preferred_role ||
-                                  at.roles[reg.role] ||
-                                  reg.role}
-                              </span>
+                            {reg.preferred_role ? (
+                              <span className="qt-badge-role">{roleLabel(reg)}</span>
                             ) : (
-                              <span className="qt-small-muted">—</span>
+                              <span className="qt-small-muted">{at.roles.none}</span>
                             )}
                           </td>
                           <td data-label={at.table.school}>
@@ -1154,42 +1154,6 @@ export default function AdminPage() {
                           </td>
                           <td data-label={at.table.phone}>{reg.phone || '—'}</td>
                           <td data-label={at.table.birthDate}>{reg.birth_date || '—'}</td>
-                          <td data-label={at.table.actions}>
-                            <div className="qt-stack-sm">
-                              <button
-                                type="button"
-                                className="qt-btn-secondary qt-btn-sm"
-                                onClick={() => handleToggleParentConsent(reg.id)}
-                                disabled={loadingParentId === reg.id}
-                              >
-                                {loadingParentId === reg.id
-                                  ? t.portal.common.loading
-                                  : parentLoaded
-                                    ? t.portal.admin.hideParentBtn
-                                    : t.portal.admin.loadParentBtn}
-                              </button>
-                              {parentLoaded && (
-                                <div className="qt-parent-reveal">
-                                  {parentRecord ? (
-                                    <>
-                                      <div>
-                                        {t.portal.admin.parentNameLabel}:{' '}
-                                        <strong>{parentRecord.parent_name}</strong>
-                                      </div>
-                                      <div>
-                                        {t.portal.admin.parentContactLabel}:{' '}
-                                        <strong>{parentRecord.parent_contact}</strong>
-                                      </div>
-                                    </>
-                                  ) : (
-                                    <span className="qt-small-muted">
-                                      {t.portal.admin.parentNotFound}
-                                    </span>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          </td>
                         </tr>
                       );
                     })}

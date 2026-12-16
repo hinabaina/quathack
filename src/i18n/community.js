@@ -52,17 +52,33 @@ export function initials(name) {
 
 const LOCALES = { ru: 'ru-RU', kz: 'kk-KZ', en: 'en-GB' };
 
+const KZ_MONTHS = [
+  'қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым',
+  'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан',
+];
+
 export function formatDateTime(iso, language, withTime = true) {
   if (!iso) return '';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
   const options = { day: 'numeric', month: 'long', timeZone: EVENT_TIME_ZONE };
-  if (withTime) Object.assign(options, { hour: '2-digit', minute: '2-digit' });
+  if (withTime) Object.assign(options, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   try {
-    return new Intl.DateTimeFormat(LOCALES[language] || LOCALES.ru, options).format(date);
+    const formatter = new Intl.DateTimeFormat(LOCALES[language] || LOCALES.ru, options);
+    const text = formatter.format(date);
+    // Some ICU builds use a placeholder like M12 or silently fall back to another locale.
+    const wrongLocale = language === 'kz' && !formatter.resolvedOptions().locale.startsWith('kk');
+    if (!wrongLocale && !/\bM\d{1,2}\b/.test(text)) return text;
   } catch {
-    return date.toLocaleString();
+    // Fall back to the event's UTC+5 offset even on devices without the event time zone.
   }
+  const local = new Date(date.getTime() + 5 * 3600_000);
+  const day = local.getUTCDate();
+  const month = local.getUTCMonth();
+  const label = language === 'kz'
+    ? `${day} ${KZ_MONTHS[month]}`
+    : `${day}.${String(month + 1).padStart(2, '0')}`;
+  return withTime ? `${label}, ${local.toISOString().slice(11, 16)}` : label;
 }
 
 export function formatKzt(amount) {
@@ -336,7 +352,7 @@ export const communityText = {
       },
       expected: {
         title: 'Ожидаемые участники из анкеты',
-        hint: 'Они ещё не зарегистрировались на сайте. Отправьте им код команды: после регистрации они вступят по нему в кабинете.',
+        hint: 'Из анкеты; передайте им код команды',
         telegramLabel: 'Telegram {name}: @{nick}',
       },
       staffTitle: 'Кабинет организатора',
@@ -371,6 +387,8 @@ export const communityText = {
       joined: 'Вы вступили в команду.',
       codeInvalid: 'Код — 6 символов: латинские буквы и цифры.',
       createDesc: 'Вы станете капитаном. Кейс команда выберет после публикации кейсов.',
+      caseWait: 'Дождитесь публикации кейсов 26 декабря',
+      caseChoiceHint: 'Капитан выбирает кейс для всей команды. После сдачи проекта изменить кейс нельзя.',
       caseLabel: 'Кейс команды',
       casePlaceholder: 'Выберите кейс',
       caseSave: 'Сохранить кейс',
@@ -667,7 +685,7 @@ export const communityText = {
       },
       expected: {
         title: 'Сауалнамадағы күтілетін қатысушылар',
-        hint: 'Олар сайтта әлі тіркелмеген. Оларға команда кодын жіберіңіз: тіркелгеннен кейін олар кабинетте сол код арқылы қосылады.',
+        hint: 'Сауалнамадан алынған тізім. Оларға команда кодын жіберіңіз.',
         telegramLabel: '{name} Telegram: @{nick}',
       },
       staffTitle: 'Ұйымдастырушы кабинеті',
@@ -702,6 +720,8 @@ export const communityText = {
       joined: 'Сіз командаға қосылдыңыз.',
       codeInvalid: 'Код — 6 таңба: латын әріптері мен сандар.',
       createDesc: 'Сіз капитан боласыз. Кейсті команда кейстер жарияланған соң таңдайды.',
+      caseWait: 'Кейстердің 26 желтоқсанда жариялануын күтіңіз',
+      caseChoiceHint: 'Кейсті бүкіл команда үшін капитан таңдайды. Жобаны тапсырғаннан кейін кейсті өзгертуге болмайды.',
       caseLabel: 'Команда кейсі',
       casePlaceholder: 'Кейсті таңдаңыз',
       caseSave: 'Кейсті сақтау',
@@ -998,7 +1018,7 @@ export const communityText = {
       },
       expected: {
         title: 'Expected members from the application',
-        hint: 'They have not registered on the site yet. Send them the team code: after signing up they join with it in their cabinet.',
+        hint: 'From the application form. Share the team code with them.',
         telegramLabel: 'Telegram of {name}: @{nick}',
       },
       staffTitle: 'Organizer dashboard',
@@ -1033,6 +1053,8 @@ export const communityText = {
       joined: 'You have joined the team.',
       codeInvalid: 'The code has 6 characters: Latin letters and digits.',
       createDesc: 'You become the captain. Your team chooses a case after the cases are published.',
+      caseWait: 'Wait for the cases to be published on 26 December',
+      caseChoiceHint: 'The captain chooses a case for the whole team. The choice is final once the project is submitted.',
       caseLabel: 'Team case',
       casePlaceholder: 'Choose a case',
       caseSave: 'Save case',
