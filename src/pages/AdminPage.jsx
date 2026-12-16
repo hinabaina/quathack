@@ -21,6 +21,7 @@ import { GRADES, teamNeedsFee } from '../../shared/registration.js';
 import { formatDateTime, formatKzt } from '../i18n/community';
 import { judgeText } from '../i18n/judge';
 import { broadcast, createAnnouncement, telegramOverview } from '../lib/telegram';
+import { deleteTeam, errorCode, messageTeam, removeMember, renameTeam, teamRoster } from '../lib/adminTeams';
 import { telegramText } from '../i18n/telegram';
 import '../styles/portal.css';
 import '../styles/admin.css';
@@ -79,6 +80,9 @@ export default function AdminPage() {
   const [memberships, setMemberships] = useState([]);
   const [emailsById, setEmailsById] = useState({});
   const [settings, setSettings] = useState(null);
+  const [rosters, setRosters] = useState({});
+  const [teamQuery, setTeamQuery] = useState('');
+  const [teamNotice, setTeamNotice] = useState('');
 
   // Search & Filters for participants
   const [searchQuery, setSearchQuery] = useState('');
@@ -113,7 +117,7 @@ export default function AdminPage() {
           .select(FULL_PROFILE_COLUMNS)
           .order('created_at', { ascending: false });
 
-        let [payRes, teamRes, subRes, profRes, memberRes, emailRes, settingsRes] = await Promise.all([
+        let [payRes, teamRes, subRes, profRes, memberRes, emailRes, settingsRes, rosterRes] = await Promise.all([
           supabase
             .from('payments')
             .select(
@@ -133,6 +137,7 @@ export default function AdminPage() {
           supabase.from('team_members').select('profile_id'),
           supabase.rpc('admin_participant_emails'),
           supabase.from('registration_settings').select('team_fee_kzt, fee_free_until').single(),
+          teamRoster(),
         ]);
 
         if (isMissingColumn(teamRes.error)) {
@@ -168,6 +173,8 @@ export default function AdminPage() {
         setTeams(teamRes.data || []);
         setRegistrations(profRes.data || []);
         setMemberships(memberRes.data || []);
+        // Rosters are an addition: the rest of the panel works without them.
+        setRosters(Object.fromEntries((rosterRes.error ? [] : rosterRes.data || []).map((row) => [row.team_id, row])));
         setEmailsById(
           Object.fromEntries((emailRes.error ? [] : emailRes.data || []).map((row) => [row.id, row.email || ''])),
         );
@@ -344,6 +351,16 @@ export default function AdminPage() {
   const feeLabel = (tm) => teamNeedsFee(tm.created_at, feeFreeUntil)
     ? `${at.payments.feeRequired} · ${formatKzt(feeAmount)}`
     : freeLabel;
+
+  const tq = teamQuery.trim().toLowerCase();
+  const tqDigits = PHONE_QUERY_RE.test(tq) ? tq.replace(/\D/g, '') : '';
+  const filteredTeams = !tq ? teams : teams.filter((tm) => {
+    const roster = rosters[tm.id];
+    const people = [...(roster?.members || []), ...(roster?.expected || [])];
+    const texts = [tm.name, captainForTeam(tm)?.full_name, ...people.flatMap((m) => [m.full_name, m.email, m.telegram])];
+    if (texts.some((v) => v && String(v).toLowerCase().includes(tq))) return true;
+    return Boolean(tqDigits) && people.some((m) => (m.phone || '').replace(/\D/g, '').includes(tqDigits));
+  });
 
   const q = searchQuery.trim().toLowerCase();
   const qDigits = PHONE_QUERY_RE.test(q) ? q.replace(/\D/g, '') : '';
@@ -841,7 +858,17 @@ export default function AdminPage() {
         {tab === 'teams' && (
           <>
             <div className="qt-admin-toolbar">
-              <div />
+              <div className="qt-admin-search-wrap">
+                <Search size={15} className="qt-admin-search-icon" aria-hidden="true" />
+                <input
+                  type="search"
+                  className="qt-admin-search-input"
+                  placeholder={at.teamTools.search}
+                  aria-label={at.teamTools.search}
+                  value={teamQuery}
+                  onChange={(event) => setTeamQuery(event.target.value)}
+                />
+              </div>
               <button
                 type="button"
                 className="qt-admin-btn-csv"
@@ -853,6 +880,12 @@ export default function AdminPage() {
               </button>
             </div>
 
+            {tq && (
+              <p className="qt-small-muted" role="status">
+                {at.teamTools.shown.replace('{n}', String(filteredTeams.length)).replace('{total}', String(teams.length))}
+              </p>
+            )}
+            {teamNotice && <p className="qt-team-tools-done" role="status">{teamNotice}</p>}
             {teams.length === 0 ? (
               <div className="qt-empty-state">
                 <p>{t.portal.admin.emptyTeams}</p>
@@ -870,7 +903,7 @@ export default function AdminPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {teams.map((tm) => {
+                    {filteredTeams.map((tm) => {
                       const sub = submissionsByTeam[tm.id];
                       return (
                         <tr key={tm.id}>
@@ -890,6 +923,18 @@ export default function AdminPage() {
                                 labels={at.notice}
                                 onSaved={(row) => setTeams((prev) => prev.map((item) =>
                                   item.id === row.id ? { ...item, ...row } : item))}
+                              />
+                            )}
+                            {rosters[tm.id] && (
+                              <TeamTools
+                                team={tm}
+                                roster={rosters[tm.id]}
+                                labels={at.teamTools}
+                                roles={at.roles}
+                                onChanged={(message) => {
+                                  setTeamNotice(message || '');
+                                  loadAll();
+                                }}
                               />
                             )}
                           </td>
@@ -1232,6 +1277,129 @@ function NoticeEditor({ team, labels, onSaved }) {
         </div>
         {status && <span role={status === 'error' ? 'alert' : 'status'}>{labels[status]}</span>}
       </form>
+    </details>
+  );
+}
+
+// Roster and actions for one team. Every action reports through `status` next to it;
+// a change that alters the list calls onChanged so the page reloads its data.
+function TeamTools({ team, roster, labels, roles, onChanged }) {
+  const [name, setName] = useState('');
+  const [text, setText] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [busy, setBusy] = useState('');
+  const [status, setStatus] = useState(null);
+  const fail = (error) => setStatus({ error: true, text: labels.errors[errorCode(error)] });
+
+  async function act(key, run, done) {
+    if (busy) return;
+    setBusy(key);
+    setStatus(null);
+    try {
+      const { data, error } = await run();
+      if (error) return fail(error);
+      await done(data);
+    } catch (error) {
+      fail(error);
+    } finally {
+      setBusy('');
+    }
+  }
+
+  const rename = (event) => {
+    event.preventDefault();
+    act('rename', () => renameTeam(team.id, name), () => {
+      setName('');
+      onChanged(labels.done.renamed);
+    });
+  };
+  const remove = (member) => {
+    if (!window.confirm(labels.removeConfirm.replace('{name}', member.full_name).replace('{team}', team.name))) return;
+    act('remove-' + member.profile_id, () => removeMember(team.id, member.profile_id), () => onChanged(labels.done.removed));
+  };
+  const send = (audience) => act('send-' + audience, () => messageTeam(text.trim(), audience, team.id), async (id) => {
+    await broadcast(id);
+    setText('');
+    setStatus({ error: false, text: labels.done.sent });
+  });
+  const removeTeam = (event) => {
+    event.preventDefault();
+    act('delete', () => deleteTeam(team.id, confirm), () => onChanged(labels.done.deleted.replace('{team}', team.name)));
+  };
+
+  return (
+    <details className="qt-notice-editor qt-team-tools">
+      <summary>{labels.summary} · {roster.members.length}</summary>
+      <ul className="qt-team-tools-list">
+        {roster.members.map((member) => (
+          <li key={member.profile_id}>
+            <strong>{member.full_name}</strong>
+            {member.captain && <span className="qt-tag">{labels.captain}</span>}
+            <div className="qt-small-muted">
+              {[roles[member.role_in_team] || member.role_in_team, member.phone, member.email, member.telegram && '@' + member.telegram].filter(Boolean).join(' · ')}
+            </div>
+            <div className="qt-small-muted">{member.telegram_link ? labels.tgLinked : labels.tgMissing}</div>
+            {!member.captain && (
+              <button type="button" className="qt-btn-danger-sm" disabled={Boolean(busy)} onClick={() => remove(member)}>
+                {labels.remove}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {roster.expected.length > 0 && (
+        <>
+          <p className="qt-small-muted">{labels.expected}</p>
+          <ul className="qt-team-tools-list">
+            {roster.expected.map((person) => (
+              <li key={person.full_name + person.telegram}>
+                {person.full_name}{person.telegram && <span className="qt-small-muted"> · @{person.telegram}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <form className="qt-form" onSubmit={rename}>
+        <label className="qt-field">
+          <span>{labels.renameLabel}</span>
+          <input value={name} maxLength={80} disabled={Boolean(busy)} placeholder={team.name}
+            onChange={(event) => setName(event.target.value)} />
+        </label>
+        <button type="submit" className="qt-btn-secondary" disabled={Boolean(busy) || name.trim().length < 2}>
+          {labels.rename}
+        </button>
+      </form>
+
+      <div className="qt-form">
+        <label className="qt-field">
+          <span>{labels.message}</span>
+          <textarea rows={3} maxLength={4096} value={text} aria-label={labels.messageLabel} disabled={Boolean(busy)}
+            onChange={(event) => setText(event.target.value)} />
+        </label>
+        <div className="qt-form-actions">
+          <button type="button" className="qt-btn-primary" disabled={Boolean(busy) || !text.trim()} onClick={() => send('team_captain')}>
+            {busy === 'send-team_captain' ? labels.sending : labels.toCaptain}
+          </button>
+          <button type="button" className="qt-btn-secondary" disabled={Boolean(busy) || !text.trim()} onClick={() => send('team')}>
+            {busy === 'send-team' ? labels.sending : labels.toTeam}
+          </button>
+        </div>
+      </div>
+
+      <form className="qt-form qt-team-tools-danger" onSubmit={removeTeam}>
+        <strong>{labels.deleteTitle}</strong>
+        <p className="qt-small-muted">{labels.deleteHint}</p>
+        <label className="qt-field">
+          <span>{labels.deleteLabel}</span>
+          <input value={confirm} disabled={Boolean(busy)} autoComplete="off" onChange={(event) => setConfirm(event.target.value)} />
+        </label>
+        <button type="submit" className="qt-btn-danger-sm" disabled={Boolean(busy) || confirm !== team.name}>
+          {labels.deleteTitle}
+        </button>
+      </form>
+
+      {status && <p role={status.error ? 'alert' : 'status'} className={status.error ? 'qt-small-warn' : 'qt-team-tools-done'}>{status.text}</p>}
     </details>
   );
 }

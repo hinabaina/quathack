@@ -393,3 +393,13 @@
 .qt-notice-editor form {
   margin-top: 6px;
 }
+
+/* Team roster and actions (TeamTools) */
+.qt-team-tools { width: min(420px, 100%); }
+.qt-team-tools .qt-form { margin-top: 12px; }
+.qt-team-tools-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.qt-team-tools-list li { overflow-wrap: anywhere; }
+.qt-team-tools-list .qt-tag { margin-left: 6px; }
+.qt-team-tools-list .qt-btn-danger-sm { margin-top: 4px; }
+.qt-team-tools-danger { border-top: 1px solid var(--line); padding-top: 12px; }
+.qt-team-tools-done { color: #34d399; font-weight: 600; }

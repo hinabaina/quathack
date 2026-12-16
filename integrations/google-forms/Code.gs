@@ -154,7 +154,7 @@ function syncRow_(sheet, row, pendingOnly) {
         throw new Error('Изменён email строки с паролем. Проверьте владельца и используйте новую строку.');
       }
       const reply = rpc_('form_sync_application', { p_application: app });
-      if (!['created', 'existing', 'updated', 'in_site_team', 'not_participant'].includes(reply.status) ||
+      if (!['created', 'existing', 'updated', 'in_site_team', 'not_participant', 'deleted_by_admin'].includes(reply.status) ||
           reply.email !== app.email.toLowerCase() || (reply.status === 'created' && !reply.password)) {
         throw new Error('Неполный ответ сайта.');
       }
