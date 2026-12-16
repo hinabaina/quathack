@@ -46,6 +46,8 @@ import { getTeamForViewer, normalizeRequests, useRegistrationSettings } from './
 import { ConfirmButton, JoinCodeBox, LiveStatus, RequestItem } from './communityShared';
 import { CaptainNotice, TeamNameForm } from './TeamNameForm';
 import CompleteProfileCard from './CompleteProfileCard';
+import { botUrl, telegramCode, telegramStatus } from '../lib/telegram';
+import { telegramText } from '../i18n/telegram';
 import '../styles/portal.css';
 
 const JOIN_CODE_RE = /^[A-Z0-9]{6}$/;
@@ -1322,9 +1324,7 @@ export default function CabinetPage() {
 
                     <div className="qt-fee-row">
                       <span className="qt-small-muted">{at.cabinet.kaspiRecipientLabel}</span>
-                      <strong>
-                        {KASPI_RECIPIENT.phoneDisplay} ({KASPI_RECIPIENT.name})
-                      </strong>
+                      <strong>{KASPI_RECIPIENT.phoneDisplay}</strong>
                     </div>
 
                     <div className="qt-copy-row" style={{ marginTop: 2 }}>
@@ -1549,9 +1549,68 @@ export default function CabinetPage() {
                 </dd>
               </div>
             </dl>
+            {botUrl && <TelegramLink key={user.id} language={language} />}
           </article>
         </div>
       </div>
     </section>
+  );
+}
+
+function TelegramLink({ language }) {
+  const t = telegramText[language] || telegramText.ru;
+  const [status, setStatus] = useState();
+  const [link, setLink] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  const refresh = useCallback(() => telegramStatus().then(result => {
+    setError(!!result.error);
+    if (!result.error) {
+      setStatus(result.data);
+      setLink(current => current && current.previous === result.data?.linked_at ? current : '');
+    }
+  }), []);
+
+  useEffect(() => {
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [refresh]);
+
+  useEffect(() => {
+    if (!link) return undefined;
+    const timer = setTimeout(() => setLink(''), 600000);
+    return () => clearTimeout(timer);
+  }, [link]);
+
+  async function connect() {
+    setBusy(true);
+    setLink('');
+    const result = await telegramCode();
+    setError(!!result.error);
+    if (!result.error) setLink({ url: botUrl + '?start=' + encodeURIComponent(result.data), previous: status?.linked_at });
+    setBusy(false);
+  }
+
+  return (
+    <div className="qt-form" id="telegram-link">
+      {status && <p role="status">{status.method === 'username' ? t.restricted : t.linked}{status.blocked && ' · ' + t.unblock}</p>}
+      {link && <p className="qt-small-muted">{t.hint}</p>}
+      {error && <p role="alert">{t.error}</p>}
+      <div className="qt-form-actions">
+        {(link || status) && (
+          <a className="qt-btn-secondary" href={link?.url || botUrl} target="_blank" rel="noopener noreferrer">{t.open}</a>
+        )}
+        {status !== undefined && (
+          <button type="button" className="qt-btn-secondary" disabled={busy} onClick={connect}>
+            {link ? t.renew : status ? t.reconnect : t.connect}
+          </button>
+        )}
+        {(error || link || status?.blocked) && (
+          <button type="button" className="qt-btn-ghost-sm" onClick={refresh}>{t.refresh}</button>
+        )}
+      </div>
+    </div>
   );
 }

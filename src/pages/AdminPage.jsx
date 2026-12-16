@@ -19,6 +19,8 @@ import { adminText } from '../i18n/admin';
 import { downloadCsv } from '../lib/csv';
 import { GRADES, TEAM_FEE_KZT, teamNeedsFee } from '../../shared/registration.js';
 import { judgeText } from '../i18n/judge';
+import { broadcast, createAnnouncement, telegramOverview } from '../lib/telegram';
+import { telegramText } from '../i18n/telegram';
 import '../styles/admin.css';
 
 const JudgeResultsPanel = lazy(() => import('./JudgeResultsPanel'));
@@ -62,7 +64,7 @@ export default function AdminPage() {
   };
   const { isConfigured, user, isAdmin, loading: authLoading } = useAuth();
 
-  const [tab, setTab] = useState('payments'); // 'payments' | 'teams' | 'registrations' | 'judging'
+  const [tab, setTab] = useState('payments');
   const [payments, setPayments] = useState([]);
   const [teams, setTeams] = useState([]);
   const [submissionsByTeam, setSubmissionsByTeam] = useState({});
@@ -616,6 +618,7 @@ export default function AdminPage() {
               label: `${t.portal.admin.tabRegistrations} (${registrations.length})`,
             },
             { id: 'judging', label: (judgeText[language] || judgeText.ru).panel.title },
+            { id: 'telegram', label: 'Telegram' },
           ].map((item) => (
             <button
               key={item.id}
@@ -952,6 +955,8 @@ export default function AdminPage() {
         )}
 
         {/* ТАБ 3: РЕГИСТРАЦИИ (УЧАСТНИКИ) */}
+        {tab === 'telegram' && <TelegramPanel language={language} />}
+
         {tab === 'judging' && (
           <Suspense fallback={<p className="qt-small-muted">{t.portal.common.loading}</p>}>
             <JudgeResultsPanel />
@@ -1263,5 +1268,121 @@ function NoticeEditor({ team, labels, onSaved }) {
         {status && <span role={status === 'error' ? 'alert' : 'status'}>{labels[status]}</span>}
       </form>
     </details>
+  );
+}
+
+function TelegramPanel({ language }) {
+  const t = telegramText[language] || telegramText.ru;
+  const [overview, setOverview] = useState(null);
+  const [audience, setAudience] = useState('captains');
+  const [text, setText] = useState('');
+  const [preview, setPreview] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const date = value => new Date(value).toLocaleString(language === 'kz' ? 'kk-KZ' : language);
+  const bodyStyle = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' };
+
+  const refresh = useCallback(() => telegramOverview().then(result => {
+    if (result.error) setNotice('error');
+    else setOverview(result.data);
+  }), []);
+
+  useEffect(() => { refresh(); }, [refresh]);
+
+  async function send(existingId) {
+    setBusy(true);
+    setNotice('sending');
+    try {
+      let id = existingId;
+      if (!id) {
+        const result = await createAnnouncement(text.trim(), audience);
+        if (result.error) throw result.error;
+        id = result.data;
+        setPreview(false);
+        setText('');
+      }
+      await broadcast(id);
+      setNotice('done');
+    } catch {
+      setNotice('error');
+    } finally {
+      await refresh();
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section id="telegram-panel" className="qt-form" aria-label="Telegram">
+      <div className="qt-form-actions">
+        {overview && <strong>{t.linkedCount} · {overview.linked} / {t.blocked} · {overview.blocked}</strong>}
+        <button type="button" className="qt-btn-secondary" disabled={busy}
+          onClick={() => { setNotice(''); refresh(); }}>{t.refresh}</button>
+      </div>
+      {notice && <p role={notice === 'error' ? 'alert' : 'status'}>{t[notice]}</p>}
+      {overview && (
+        <>
+          <form className="qt-elevated-card qt-form" onSubmit={event => {
+            event.preventDefault();
+            if (text.trim() && !busy) setPreview(true);
+          }}>
+            <h2 className="qt-portal-h2">{preview ? t.preview : t.announce}</h2>
+            {preview ? (
+              <>
+                <strong>{t.groups[audience]}</strong>
+                <p style={bodyStyle}>{text.trim()}</p>
+                <div className="qt-form-actions">
+                  <button type="button" className="qt-btn-primary" disabled={busy} onClick={() => send()}>{t.confirm}</button>
+                  <button type="button" className="qt-btn-secondary" disabled={busy} onClick={() => setPreview(false)}>{t.edit}</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <label className="qt-field">
+                  <span>{t.audience}</span>
+                  <select value={audience} disabled={busy} onChange={event => setAudience(event.target.value)}>
+                    {Object.entries(t.groups).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                  </select>
+                </label>
+                <label className="qt-field">
+                  <span>{t.text} · {text.length}/4096</span>
+                  <textarea rows={5} maxLength={4096} required disabled={busy} value={text} onChange={event => setText(event.target.value)} />
+                </label>
+                <div className="qt-form-actions">
+                  <button type="submit" className="qt-btn-primary" disabled={busy || !text.trim()}>{t.preview}</button>
+                </div>
+              </>
+            )}
+          </form>
+          <section className="qt-elevated-card qt-form">
+            <h2 className="qt-portal-h2">{t.history}</h2>
+            {!overview.history.length && <p>{t.empty}</p>}
+            {overview.history.map(row => (
+              <article className="qt-subpanel" key={row.id}>
+                <strong>{date(row.created_at)} · {t.groups[row.audience]}</strong>
+                <p style={bodyStyle}>{row.body}</p>
+                <p>{t.sent} · {row.sent} / {t.errors} · {row.errors} / {t.remaining} · {row.remaining}</p>
+                {row.remaining > 0 && (
+                  <button type="button" className="qt-btn-secondary" disabled={busy} onClick={() => send(row.id)}>{t.resume}</button>
+                )}
+              </article>
+            ))}
+          </section>
+          <section className="qt-elevated-card qt-form">
+            <h2 className="qt-portal-h2">{t.questions}</h2>
+            {!overview.questions.length && <p>{t.empty}</p>}
+            {overview.questions.map(row => (
+              <article key={row.id} className="qt-subpanel" style={bodyStyle}>
+                <strong>{date(row.created_at)} · {row.sender}</strong>
+                <p>{row.body}</p>
+                {!row.forwarded && <p>{t.failed}</p>}
+                {row.replies?.map((reply, i) => (
+                  <p key={i}>{t.reply} · {reply.body} {!reply.delivered && ' · ' + t.failed}</p>
+                ))}
+              </article>
+            ))}
+          </section>
+        </>
+      )}
+    </section>
   );
 }

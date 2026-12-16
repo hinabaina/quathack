@@ -1,0 +1,220 @@
+import { keyboard, language, messages, teamText } from './messages.js';
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Cache-Control': 'no-store',
+};
+const response = (status, data = {}) => Response.json(data, { status, headers: cors });
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+export function normalizePhone(value) {
+  const digits = String(value).replace(/[()\s+-]/g, '');
+  return /^[78]\d{10}$/.test(digits) ? '+7' + digits.slice(1) : null;
+}
+
+function password() {
+  const random = crypto.getRandomValues(new Uint8Array(24));
+  return 'Qa7!' + Array.from(random, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function content(message) {
+  const media = ['photo','video','voice','audio','document','animation','sticker','video_note']
+    .find(key => message[key]);
+  return media ? '[' + media + '] ' + (message.caption || '') : message.text;
+}
+
+export function createBot({ url, serviceKey, anonKey, token, secret, group, fetch: request = fetch, sleep = pause }) {
+  if (!secret || !token || !serviceKey || !anonKey || !Number.isSafeInteger(group) || group >= 0) {
+    throw new Error('Invalid bot configuration');
+  }
+
+  async function db(path, body, method = 'POST', prefer = 'return=minimal') {
+    const res = await request(url + path, {
+      method, redirect: 'error', signal: AbortSignal.timeout(10000),
+      headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, 'Content-Type': 'application/json', Prefer: prefer },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error('Database request failed');
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  }
+  const rpc = (name, args) => db('/rest/v1/rpc/' + name, args);
+  const insert = async (table, body) => (await db('/rest/v1/' + table, body, 'POST', 'return=representation'))[0];
+  const patch = (table, id, body) => db('/rest/v1/' + table + '?id=eq.' + id, body, 'PATCH');
+
+  async function telegram(method, payload) {
+    for (let attempt = 0; ; attempt++) {
+      const res = await request('https://api.telegram.org/bot' + token + '/' + method, {
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) return data.result;
+      const code = data.error_code || res.status;
+      const delay = Math.max(1, Math.ceil(data.parameters?.retry_after || 1));
+      if (code === 429 && attempt === 0 && delay <= 15) {
+        await sleep(delay * 1000);
+        continue;
+      }
+      throw Object.assign(new Error('Delivery failed'), { code, delay });
+    }
+  }
+  const send = (chat_id, text, options = {}) => telegram('sendMessage', {
+    chat_id, text, link_preview_options: { is_disabled: true }, ...options,
+  });
+  const copy = (chat_id, msg) => telegram('copyMessage', {
+    chat_id, from_chat_id: msg.chat.id, message_id: msg.message_id,
+  });
+
+  async function broadcast(req) {
+    const authorization = req.headers.get('authorization');
+    if (!/^Bearer [^\s]+$/i.test(authorization || '')) return response(401);
+    // PostgREST validates the caller JWT. Never substitute a service token on this path.
+    const auth = await request(url + '/rest/v1/rpc/is_admin', {
+      method: 'POST', headers: { apikey: anonKey, authorization, 'Content-Type': 'application/json' },
+      body: '{}', redirect: 'error', signal: AbortSignal.timeout(10000),
+    });
+    if (!auth.ok || await auth.json() !== true) return response(403);
+    const { id } = await req.json();
+    if (typeof id !== 'string' || !uuid.test(id)) return response(400);
+    const started = Date.now();
+    for (let i = 0; i < 20 && Date.now() - started < 25000; i++) {
+      const job = await rpc('telegram_claim', { p_id: id });
+      if (!job) return response(404);
+      if (job.busy) return response(200, { more: true, wait: 2 });
+      if (!job.recipient) return response(200, { more: false });
+      let status = 'sent';
+      let delay = 0;
+      try {
+        await send(job.recipient, job.text);
+      } catch (err) {
+        status = err.code === 403 ? 'blocked' : 'failed';
+        if (err.code === 429) {
+          status = 'pending';
+          delay = err.delay;
+        }
+      }
+      await sleep(45);
+      await rpc('telegram_finish', { p_id: id, p_recipient: job.recipient, p_status: status, p_delay: delay });
+      if (delay) return response(200, { more: true, wait: delay });
+    }
+    return response(200, { more: true });
+  }
+
+  async function answer(msg) {
+    const mid = msg.reply_to_message?.message_id;
+    if (!Number.isSafeInteger(mid) || !content(msg) || msg.sender_chat) return;
+    const [question] = await db('/rest/v1/telegram_questions?group_id=eq.' + group +
+      '&or=(group_message_id.eq.' + mid + ',copy_id.eq.' + mid + ')&select=id,telegram_id,lang', undefined, 'GET');
+    if (!question) return;
+    const reply = await insert('telegram_replies', {
+      question_id: question.id, group_message_id: msg.message_id, body: content(msg),
+    });
+    try {
+      const prefix = messages[question.lang].reply;
+      if (msg.text && msg.text.length + prefix.length < 4095) {
+        await send(question.telegram_id, prefix + '\n' + msg.text);
+      } else {
+        await copy(question.telegram_id, msg);
+      }
+      await patch('telegram_replies', reply.id, { delivered: true });
+    } catch {
+      await send(group, messages[language(msg.from.language_code)].error, { reply_parameters: { message_id: msg.message_id } });
+    }
+  }
+
+  async function forwardQuestion(msg, account, lang, body) {
+    const { from } = msg;
+    const id = from.id;
+    const t = messages[lang];
+    const sender = account
+      ? [account.name, account.team, account.captain ? t.captain : t.member].filter(Boolean).join(' · ')
+      : [from.first_name, t.guest].join(' · ');
+    const question = await insert('telegram_questions', {
+      telegram_id: id, sender, lang, body: body || content(msg), group_id: group,
+    });
+    const combined = sender + '\n\n' + body;
+    const needsCopy = !body || combined.length > 4096;
+    const header = await send(group, needsCopy ? sender : combined);
+    await patch('telegram_questions', question.id, { group_message_id: header.message_id });
+    if (needsCopy) {
+      const copied = await copy(group, msg);
+      await patch('telegram_questions', question.id, { copy_id: copied.message_id });
+    }
+  }
+
+  async function privateMessage(msg) {
+    const { from, contact } = msg;
+    const id = from.id;
+    const lang = language(from.language_code);
+    const t = messages[lang];
+    const text = msg.text?.trim() || '';
+    const command = name => text === '/' + name || Object.values(messages).some(m => m[name] === text);
+    const menu = (body, linked) => send(id, body, { reply_markup: keyboard(t, linked) });
+    const account = await rpc('telegram_account', { p_id: id });
+    const verified = account?.method === 'code' || account?.method === 'phone';
+    const welcome = () => menu(verified ? t.linked : account ? t.restricted : t.start, verified);
+    if (contact || /^\/start(?:@\w+)?(?:\s|$)/i.test(text)) {
+      if (contact && contact.user_id !== id) return menu(t.denied, verified);
+      const code = text.split(/\s+/)[1];
+      if (account && !code && (!contact || verified)) return welcome();
+      const method = contact ? 'phone' : code ? 'code' : 'username';
+      const value = contact ? normalizePhone(contact.phone_number) : code || from.username;
+      if (!value) return method === 'username' ? welcome() : menu(t.denied, verified);
+      const linked = await rpc('telegram_bind', { p_id: id, p_method: method, p_value: value });
+      if (linked === null && method !== 'code') {
+        await forwardQuestion(msg, account, lang, method === 'phone' ? t.phoneConflict : t.usernameConflict);
+        return menu(t.ambiguous, verified);
+      }
+      if (linked !== true) return method === 'username' ? welcome() : menu(t.denied, verified);
+      return method === 'username' ? menu(t.restricted, false) : menu(t.linked, true);
+    }
+    if (command('password')) {
+      if (!verified) return menu(account ? t.restricted : t.denied, false);
+      const user = await rpc('telegram_password', { p_id: id });
+      if (!user) return menu(t.denied, false);
+      if (user.limited) return send(id, t.limited);
+      const next = password();
+      await db('/auth/v1/admin/users/' + user.id, { password: next }, 'PUT');
+      return send(id, [t.email + ': ' + user.email, t.temporary + ': ' + next, t.warn].join('\n'),
+        { protect_content: true });
+    }
+    if (command('team')) return account ? send(id, teamText(t, account)) : menu(t.denied, false);
+    if (command('ask')) return send(id, t.prompt);
+    if (text.startsWith('/') || !content(msg)) return welcome();
+
+    await forwardQuestion(msg, account, lang, text);
+    return send(id, t.sent);
+  }
+
+  return async function handle(req) {
+    if (req.method === 'OPTIONS') return response(200);
+    if (req.method !== 'POST') return response(405);
+    try {
+      if (new URL(req.url).pathname.endsWith('/broadcast')) return await broadcast(req);
+      if (req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== secret) return response(403);
+      const { update_id, message: msg } = await req.json();
+      if (!Number.isSafeInteger(update_id) || !msg?.from || msg.from.is_bot || msg.via_bot || msg.forward_origin) return response(200);
+      const direct = msg.chat?.type === 'private' && msg.chat.id === msg.from.id && Number.isSafeInteger(msg.from.id) && msg.from.id > 0;
+      const organizers = msg.chat?.id === group && ['group','supergroup'].includes(msg.chat.type);
+      if (!direct && !organizers) return response(200);
+      const seen = await db('/rest/v1/telegram_updates', { update_id }, 'POST', 'resolution=ignore-duplicates,return=representation');
+      if (!seen.length) return response(200);
+      if (organizers) await answer(msg);
+      else {
+        try {
+          await privateMessage(msg);
+        } catch {
+          await send(msg.chat.id, messages[language(msg.from.language_code)].error);
+        }
+      }
+      return response(200);
+    } catch {
+      // Never log Telegram URLs, raw updates, credentials or Auth errors.
+      return response(500);
+    }
+  };
+}
