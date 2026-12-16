@@ -8,6 +8,7 @@ const cors = {
 };
 const response = (status, data = {}) => Response.json(data, { status, headers: cors });
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+const webhookRetryLimitSeconds = 3;
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 export function normalizePhone(value) {
@@ -45,27 +46,48 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
   const insert = async (table, body) => (await db('/rest/v1/' + table, body, 'POST', 'return=representation'))[0];
   const patch = (table, id, body) => db('/rest/v1/' + table + '?id=eq.' + id, body, 'PATCH');
 
-  async function telegram(method, payload) {
+  async function telegram(method, payload, maxWaitSeconds) {
     for (let attempt = 0; ; attempt++) {
       const res = await request('https://api.telegram.org/bot' + token + '/' + method, {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (res.ok && data.ok) return data.result;
-      const code = data.error_code || res.status;
-      const delay = Math.max(1, Math.ceil(data.parameters?.retry_after || 1));
-      if (code === 429 && attempt === 0 && delay <= 15) {
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok) return data.result;
+      const code = Number.isSafeInteger(data?.error_code) ? data.error_code : res.status;
+      const delay = data?.parameters?.retry_after;
+      const validDelay = Number.isSafeInteger(delay) && delay > 0;
+      if (code === 429 && attempt === 0 && validDelay && delay <= maxWaitSeconds) {
         await sleep(delay * 1000);
         continue;
       }
-      throw Object.assign(new Error('Delivery failed'), { code, delay });
+      throw Object.assign(new Error('Delivery failed'), { code, delay: validDelay ? delay : 1 });
     }
   }
-  const send = (chat_id, text, options = {}) => telegram('sendMessage', {
+  // Webhook deliveries are best effort. Broadcasts track failures separately in their queue.
+  async function deliver(method, payload) {
+    try {
+      return await telegram(method, payload, webhookRetryLimitSeconds);
+    } catch (err) {
+      // Never log raw errors, URLs, Telegram payloads or credentials.
+      const code = Number.isInteger(err?.code) && err.code >= 400 && err.code < 600 ? err.code : 'network';
+      console.warn('Telegram delivery failed', method, code);
+      const id = payload.chat_id;
+      if ((code === 400 || code === 403) && Number.isSafeInteger(id) && id > 0) {
+        try {
+          await db('/rest/v1/telegram_links?telegram_id=eq.' + id, { blocked: true }, 'PATCH');
+        } catch {
+          console.error('Telegram webhook failed to mark recipient as blocked');
+        }
+      }
+      return null;
+    }
+  }
+  const messagePayload = (chat_id, text, options) => ({
     chat_id, text, link_preview_options: { is_disabled: true }, ...options,
   });
-  const copy = (chat_id, msg) => telegram('copyMessage', {
+  const send = (id, text, options) => deliver('sendMessage', messagePayload(id, text, options));
+  const copy = (chat_id, msg) => deliver('copyMessage', {
     chat_id, from_chat_id: msg.chat.id, message_id: msg.message_id,
   });
 
@@ -89,7 +111,7 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
       let status = 'sent';
       let delay = 0;
       try {
-        await send(job.recipient, job.text);
+        await telegram('sendMessage', messagePayload(job.recipient, job.text), 15);
       } catch (err) {
         status = err.code === 403 ? 'blocked' : 'failed';
         if (err.code === 429) {
@@ -113,15 +135,13 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
     const reply = await insert('telegram_replies', {
       question_id: question.id, group_message_id: msg.message_id, body: content(msg),
     });
-    try {
-      const prefix = messages[question.lang].reply;
-      if (msg.text && msg.text.length + prefix.length < 4095) {
-        await send(question.telegram_id, prefix + '\n' + msg.text);
-      } else {
-        await copy(question.telegram_id, msg);
-      }
+    const prefix = messages[question.lang].reply;
+    const delivered = msg.text && msg.text.length + prefix.length < 4095
+      ? await send(question.telegram_id, prefix + '\n' + msg.text)
+      : await copy(question.telegram_id, msg);
+    if (delivered) {
       await patch('telegram_replies', reply.id, { delivered: true });
-    } catch {
+    } else {
       await send(group, messages[language(msg.from.language_code)].error, { reply_parameters: { message_id: msg.message_id } });
     }
   }
@@ -139,11 +159,14 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
     const combined = sender + '\n\n' + body;
     const needsCopy = !body || combined.length > 4096;
     const header = await send(group, needsCopy ? sender : combined);
+    if (!header) return false;
     await patch('telegram_questions', question.id, { group_message_id: header.message_id });
     if (needsCopy) {
       const copied = await copy(group, msg);
+      if (!copied) return false;
       await patch('telegram_questions', question.id, { copy_id: copied.message_id });
     }
+    return true;
   }
 
   async function privateMessage(msg) {
@@ -166,8 +189,8 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
       if (!value) return method === 'username' ? welcome() : menu(t.denied, verified);
       const linked = await rpc('telegram_bind', { p_id: id, p_method: method, p_value: value });
       if (linked === null && method !== 'code') {
-        await forwardQuestion(msg, account, lang, method === 'phone' ? t.phoneConflict : t.usernameConflict);
-        return menu(t.ambiguous, verified);
+        const forwarded = await forwardQuestion(msg, account, lang, method === 'phone' ? t.phoneConflict : t.usernameConflict);
+        return menu(forwarded ? t.ambiguous : t.error, verified);
       }
       if (linked !== true) return method === 'username' ? welcome() : menu(t.denied, verified);
       return method === 'username' ? menu(t.restricted, false) : menu(t.linked, true);
@@ -186,35 +209,38 @@ export function createBot({ url, serviceKey, anonKey, token, secret, group, fetc
     if (command('ask')) return send(id, t.prompt);
     if (text.startsWith('/') || !content(msg)) return welcome();
 
-    await forwardQuestion(msg, account, lang, text);
-    return send(id, t.sent);
+    const forwarded = await forwardQuestion(msg, account, lang, text);
+    return send(id, forwarded ? t.sent : t.error);
   }
 
   return async function handle(req) {
     if (req.method === 'OPTIONS') return response(200);
     if (req.method !== 'POST') return response(405);
+    if (new URL(req.url).pathname.endsWith('/broadcast')) {
+      try {
+        return await broadcast(req);
+      } catch {
+        return response(500);
+      }
+    }
+    if (req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== secret) return response(403);
+    const update = await req.json().catch(() => null);
+    if (!update || typeof update !== 'object' || Array.isArray(update)) return response(400);
+    const { update_id, message: msg } = update;
+    if (!Number.isSafeInteger(update_id) || !msg?.from || msg.from.is_bot || msg.via_bot || msg.forward_origin) return response(200);
+    const direct = msg.chat?.type === 'private' && msg.chat.id === msg.from.id && Number.isSafeInteger(msg.from.id) && msg.from.id > 0;
+    const organizers = msg.chat?.id === group && ['group','supergroup'].includes(msg.chat.type);
+    if (!direct && !organizers) return response(200);
+    let stage = 'telegram_updates';
     try {
-      if (new URL(req.url).pathname.endsWith('/broadcast')) return await broadcast(req);
-      if (req.headers.get('X-Telegram-Bot-Api-Secret-Token') !== secret) return response(403);
-      const { update_id, message: msg } = await req.json();
-      if (!Number.isSafeInteger(update_id) || !msg?.from || msg.from.is_bot || msg.via_bot || msg.forward_origin) return response(200);
-      const direct = msg.chat?.type === 'private' && msg.chat.id === msg.from.id && Number.isSafeInteger(msg.from.id) && msg.from.id > 0;
-      const organizers = msg.chat?.id === group && ['group','supergroup'].includes(msg.chat.type);
-      if (!direct && !organizers) return response(200);
       const seen = await db('/rest/v1/telegram_updates', { update_id }, 'POST', 'resolution=ignore-duplicates,return=representation');
       if (!seen.length) return response(200);
+      stage = organizers ? 'organizer reply' : 'private message';
       if (organizers) await answer(msg);
-      else {
-        try {
-          await privateMessage(msg);
-        } catch {
-          await send(msg.chat.id, messages[language(msg.from.language_code)].error);
-        }
-      }
-      return response(200);
+      else await privateMessage(msg);
     } catch {
-      // Never log Telegram URLs, raw updates, credentials or Auth errors.
-      return response(500);
+      console.error('Telegram webhook update processing failed', stage);
     }
+    return response(200);
   };
 }

@@ -380,4 +380,22 @@ describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false 
     assert.equal((await contact(id)).text,messages.ru.linked);
     assert.ok((await chat(id,'/password')).text.includes(email('nick')));
   });
+
+  it('marks unreachable chats once per update and clears blocked on the next message', async t => {
+    const id = base + 5;
+    const blocked = () => sql(`select blocked from telegram_links where telegram_id=${id}`);
+    const warnings = t.mock.method(console, 'warn', () => {});
+    for (const code of [400, 403]) {
+      const update = ++seq;
+      const msg = message(id, '/start');
+      const count = sent.length;
+      failures.push(code);
+      await Promise.all([webhook(msg, update), webhook(msg, update)]);
+      assert.equal(sent.length, count + 1);
+      assert.equal(blocked(), 't');
+      await chat(id, '/start');
+      assert.equal(blocked(), 'f');
+    }
+    assert.equal(warnings.mock.callCount(), 2);
+  });
 });
