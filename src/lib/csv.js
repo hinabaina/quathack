@@ -5,23 +5,26 @@
 
 /**
  * Sanitizes a cell against formula injection in spreadsheet applications (Excel, Calc, Sheets).
- * Cells starting with =, +, -, or @ are prefixed with a single quote.
+ * Text whose first non-whitespace character is =, +, - or @ is prefixed with a single quote
+ * (spreadsheets skip leading spaces, tabs and line breaks). The same applies after every `;`,
+ * because Excel in ru/kz locales splits rows by `;`. Numbers are left as they are.
  *
  * @param {unknown} value
  * @returns {string}
  */
 export function sanitizeCsvValue(value) {
   if (value === null || value === undefined) return '';
-  const str = String(value);
-  if (/^[=+\-@]/.test(str)) {
-    return `'${str}`;
+  if (typeof value === 'number' || typeof value === 'bigint') return String(value);
+  let str = String(value);
+  if (/^\s*[=+\-@]/.test(str)) {
+    str = `'${str}`;
   }
-  return str;
+  return str.replace(/;(\s*[=+\-@])/g, ";'$1");
 }
 
 /**
  * Formats a single CSV cell according to RFC 4180 with formula-injection protection.
- * Double quotes are escaped as `""`, and cells containing commas, double quotes,
+ * Double quotes are escaped as `""`, and cells containing commas, semicolons, double quotes,
  * or newlines are wrapped in double quotes.
  *
  * @param {unknown} value
@@ -29,7 +32,7 @@ export function sanitizeCsvValue(value) {
  */
 export function formatCsvCell(value) {
   const sanitized = sanitizeCsvValue(value);
-  if (/[",\r\n]/.test(sanitized)) {
+  if (/[",;\r\n]/.test(sanitized)) {
     return `"${sanitized.replace(/"/g, '""')}"`;
   }
   return sanitized;

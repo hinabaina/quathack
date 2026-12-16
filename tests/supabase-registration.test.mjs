@@ -267,19 +267,14 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
       });
     });
 
-    it('lets a user publish, list and delete their own lobby post', async () => {
+    it('keeps the legacy lobby closed to signed-in users (20261225_security.sql)', async () => {
       const post = { id: randomUUID(), author_id: id, type: 'need_member', case_id: 'alur', text: 'Looking for a teammate' };
       const created = await request('/rest/v1/lobby_posts', { method: 'POST', token, body: post });
-      assert.equal(created.status, 201);
-      const feed = '/rest/v1/rpc/list_active_lobby_posts?select=id,text&id=eq.' + post.id;
-      const read = await request(feed, { token });
-      assert.equal(read.status, 200);
-      assert.deepEqual(read.data, [{ id: post.id, text: post.text }]);
-      const removed = await request('/rest/v1/lobby_posts?id=eq.' + post.id, { method: 'DELETE', token });
-      assert.equal(removed.status, 204);
-      const afterDelete = await request(feed, { token });
-      assert.equal(afterDelete.status, 200);
-      assert.deepEqual(afterDelete.data, []);
+      assert.equal(created.status, 403);
+      assert.equal(created.data.code, '42501');
+      const feed = await request('/rest/v1/rpc/list_active_lobby_posts?select=id,text', { token });
+      assert.equal(feed.status, 403);
+      assert.equal(feed.data.code, '42501');
     });
 
     it('denies anonymous profile reads and team creation', async () => {

@@ -11,6 +11,7 @@ const ERROR_CODES = [
   'not_found',
   'duplicate_request',
   'not_eligible',
+  'rate_limited',
 ];
 
 // Profile columns a participant may change from the profile page.
