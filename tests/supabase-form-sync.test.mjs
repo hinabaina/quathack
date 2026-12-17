@@ -101,6 +101,21 @@ describe('Local Supabase Google Forms sync', { skip, concurrency: false }, () =>
     assert.equal(sql(`select count(*) from auth.users where email='${app.email}'`), '0');
   });
 
+  it('ignores one-character placeholders in optional member fields instead of rejecting the application', async () => {
+    const app = application('blank');
+    const roster = () => sql(`select string_agg(e.position || ':' || e.full_name, ',' order by e.position)
+      from team_expected_members e join teams t on t.id = e.team_id where t.name = '${app.team_name}'`);
+    const created = await result(submit({ ...app, members: [
+      app.members[0], { position: 3, full_name: 'Третий Участник' }, { position: 4, full_name: '.' },
+    ] }));
+    assert.equal(created.status, 'created');
+    assert.equal(roster(), '2:Второй Участник,3:Третий Участник');
+    const onlyBlank = application('blank-only');
+    assert.equal((await result(submit({ ...onlyBlank, members: [{ position: 4, full_name: '-' }] }))).status, 'created');
+    assert.equal(sql(`select count(*) from team_expected_members e join teams t on t.id = e.team_id
+      where t.name = '${onlyBlank.team_name}'`), '0');
+  });
+
   it('creates one account and team on concurrent submission, preserves login, roster IDs and fee date', async () => {
     const app = application('race');
     const replies = await Promise.all([result(submit(app)), result(submit({ ...app, email: app.email.toUpperCase() }))]);

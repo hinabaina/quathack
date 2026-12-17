@@ -110,7 +110,7 @@ it('normalizes Telegram languages, contact button and KZ phone numbers', () => {
 
 describe('Telegram with local PostgREST and GoTrue', { skip, concurrency: false }, () => {
   before(async () => {
-    for (const file of ['20261223_telegram_bot.sql','20261229_telegram_auth.sql','20261230_telegram_everyone.sql','20261231_admin_team_tools.sql']) {
+    for (const file of ['20261223_telegram_bot.sql','20261229_telegram_auth.sql','20261230_telegram_everyone.sql','20261231_admin_team_tools.sql','20270101_form_sync_blank_members.sql']) {
       const migration = readFileSync(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8');
       sql(migration);
       sql(migration);

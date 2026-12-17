@@ -75,7 +75,7 @@ const teamOf = (profile) => sql(`select t.name from public.team_members m join p
 
 describe('Admin team tools', { skip, concurrency: false }, () => {
   before(() => {
-    for (const file of ['20261230_telegram_everyone.sql', '20261231_admin_team_tools.sql']) {
+    for (const file of ['20261230_telegram_everyone.sql', '20261231_admin_team_tools.sql', '20270101_form_sync_blank_members.sql']) {
       // Idempotent; telegram.test.mjs re-applies older Telegram migrations, so restore the latest ones.
       sql(execFileSync('cat', [new URL('../supabase/migrations/' + file, import.meta.url).pathname], { encoding: 'utf8' }));
     }
