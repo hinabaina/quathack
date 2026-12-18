@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { after, describe, it } from 'node:test';
+import { after, describe, it, before } from 'node:test';
 import { parseEnv } from 'node:util';
 
 // Integration tests for supabase/migrations/20261219_hardening.sql on the local Supabase stack.
@@ -49,6 +49,16 @@ const team = (captain, extra = '') => psql(`insert into public.teams (name, capt
   values ('Hard ${captain.slice(0, 6)}', '${captain}'${extra ? ', ' + extra.split('|')[1] : ''}) returning id`).split('\n')[0];
 
 describe('Supabase hardening', { skip, concurrency: false }, () => {
+  // These tests create teams as participants; keep the free period open while they run
+  // (after fee_free_until a team is created only with a receipt, see supabase-receipt-first.test.mjs).
+  let feeFreeUntil;
+  before(() => {
+    feeFreeUntil = psql("select fee_free_until from public.registration_settings where id");
+    psql("update public.registration_settings set fee_free_until = now() + interval '1 day' where id");
+  });
+  after(() => {
+    if (feeFreeUntil) psql(`update public.registration_settings set fee_free_until = '${feeFreeUntil}' where id`);
+  });
   after(() => {
     if (!ids.length) return;
     const list = ids.map((i) => `'${i}'`).join(',');

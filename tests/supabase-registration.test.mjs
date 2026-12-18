@@ -112,6 +112,16 @@ async function assertRejected(email, data, message) {
 }
 
 describe('Supabase participant registration', { skip, concurrency: false }, () => {
+  // These tests create teams as participants; keep the free period open while they run
+  // (after fee_free_until a team is created only with a receipt, see supabase-receipt-first.test.mjs).
+  let feeFreeUntil;
+  before(() => {
+    feeFreeUntil = sql("select fee_free_until from public.registration_settings where id");
+    sql("update public.registration_settings set fee_free_until = now() + interval '1 day' where id");
+  });
+  after(() => {
+    if (feeFreeUntil) sql(`update public.registration_settings set fee_free_until = '${feeFreeUntil}' where id`);
+  });
   let originalWindow;
 
   before(() => {

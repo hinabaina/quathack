@@ -160,6 +160,16 @@ async function createParticipant(name, { isPublic = true, looking = false, role 
 }
 
 describe('Supabase community: catalog, teams, requests and invitations', { skip, concurrency: false }, () => {
+  // These tests create teams as participants; keep the free period open while they run
+  // (after fee_free_until a team is created only with a receipt, see supabase-receipt-first.test.mjs).
+  let feeFreeUntil;
+  before(() => {
+    feeFreeUntil = psql("select fee_free_until from public.registration_settings where id");
+    psql("update public.registration_settings set fee_free_until = now() + interval '1 day' where id");
+  });
+  after(() => {
+    if (feeFreeUntil) psql(`update public.registration_settings set fee_free_until = '${feeFreeUntil}' where id`);
+  });
   const users = {};
   const teams = {};
 

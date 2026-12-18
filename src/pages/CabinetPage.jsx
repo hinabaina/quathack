@@ -123,6 +123,9 @@ export default function CabinetPage() {
   // Create team form
   const [teamName, setTeamName] = useState('');
   const [creatingTeam, setCreatingTeam] = useState(false);
+  // Paid period: the receipt is attached in the create-team form, before the team exists.
+  const [createReceiptFile, setCreateReceiptFile] = useState(null);
+  const [createReceiptError, setCreateReceiptError] = useState('');
 
   // Join team form
   const [joinCode, setJoinCode] = useState('');
@@ -292,21 +295,52 @@ export default function CabinetPage() {
       return;
     }
 
+    if (receiptFirst) {
+      const receiptErr = validateReceiptFile(createReceiptFile, at.cabinet);
+      if (receiptErr) {
+        setCreateReceiptError(receiptErr);
+        return;
+      }
+    }
+
     setCreatingTeam(true);
     try {
-      // The case is chosen later, after the cases are published (case_id stays null).
-      const { error: createErr } = await supabase.from('teams').insert({
-        name: teamName.trim(),
-        captain_id: user.id,
-        status: 'draft',
-      });
+      let createErr = null;
+      if (receiptFirst) {
+        // The receipt goes to receipts/<new team id>/ first; the RPC then creates the team and its pending payment.
+        const teamId = crypto.randomUUID();
+        const objectPath = `${teamId}/${sanitizeReceiptFilename(createReceiptFile.name)}`; // a fresh folder per team
+        const { error: uploadErr } = await supabase.storage
+          .from('receipts')
+          .upload(objectPath, createReceiptFile, { contentType: createReceiptFile.type || undefined, upsert: false });
+        if (uploadErr) {
+          setCreateReceiptError(uploadErr.message);
+          return;
+        }
+        ({ error: createErr } = await supabase.rpc('create_team_with_receipt', {
+          p_team_id: teamId,
+          p_name: teamName.trim(),
+          p_receipt_path: objectPath,
+        }));
+      } else {
+        // The case is chosen later, after the cases are published (case_id stays null).
+        ({ error: createErr } = await supabase.from('teams').insert({
+          name: teamName.trim(),
+          captain_id: user.id,
+          status: 'draft',
+        }));
+      }
 
       if (createErr) {
+        // A page opened before the free period ended: show the receipt field now.
+        if (createErr.message === 'receipt_required') setReceiptForced(true);
         setActionError(errorText(ct, createErr));
         return;
       }
 
       setTeamName('');
+      setCreateReceiptFile(null);
+      setCreateReceiptError('');
       setNotice('');
       await refreshProfile();
       await loadCabinetData();
@@ -349,6 +383,11 @@ export default function CabinetPage() {
   };
 
   const sendingPayment = Boolean(uploadStage);
+  // After the free period a team is created only together with its receipt (create_team_with_receipt).
+  // The page time is taken on open; the server enforces the same rule at the exact moment.
+  const [openedAtMs] = useState(() => Date.now());
+  const [receiptForced, setReceiptForced] = useState(false);
+  const receiptFirst = receiptForced || openedAtMs > Date.parse(feeFreeUntil);
 
   const handleReceiptFileChange = (event) => {
     const file = event.target.files?.[0] || null;
@@ -1028,12 +1067,65 @@ export default function CabinetPage() {
                         disabled={creatingTeam}
                       />
                     </label>
+                    {receiptFirst && (
+                      <>
+                        <div className="qt-subpanel qt-fee-details">
+                          <p className="qt-small-muted">{at.cabinet.createPaidDesc}</p>
+                          <div className="qt-fee-row">
+                            <span className="qt-small-muted">{at.cabinet.feeAmountLabel}</span>
+                            <span className="qt-fee-amount">{formatKzt(feeAmount)}</span>
+                          </div>
+                          <div className="qt-fee-row">
+                            <span className="qt-small-muted">{at.cabinet.kaspiRecipientLabel}</span>
+                            <strong>{KASPI_RECIPIENT.phoneDisplay} · {KASPI_RECIPIENT.name}</strong>
+                          </div>
+                          <div className="qt-copy-row" style={{ marginTop: 2 }}>
+                            <code className="qt-code-id">{KASPI_RECIPIENT.phoneDisplay}</code>
+                            <button
+                              type="button"
+                              className="qt-btn-secondary qt-btn-sm"
+                              onClick={handleCopyKaspiPhone}
+                              aria-live="polite"
+                            >
+                              {copiedPhone ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                              {copiedPhone ? t.portal.common.copied : at.cabinet.copyPhoneBtn}
+                            </button>
+                          </div>
+                        </div>
+                        <label className="qt-field">
+                          <span>{at.cabinet.receiptFileLabel} *</span>
+                          <input
+                            type="file"
+                            className="qt-file-input"
+                            accept={RECEIPT_ACCEPT_ATTR}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0] || null;
+                              const err = file ? validateReceiptFile(file, at.cabinet) : '';
+                              setCreateReceiptFile(err ? null : file);
+                              setCreateReceiptError(err);
+                            }}
+                            disabled={creatingTeam}
+                            aria-invalid={Boolean(createReceiptError)}
+                          />
+                        </label>
+                        {createReceiptError && (
+                          <div className="qt-portal-field-error" role="alert">
+                            <AlertCircle size={16} aria-hidden="true" />
+                            <span>{createReceiptError}</span>
+                          </div>
+                        )}
+                      </>
+                    )}
                     <button
                       type="submit"
                       className="qt-regbtn qt-regbtn-sm"
                       disabled={creatingTeam}
                     >
-                      {creatingTeam ? t.portal.common.saving : t.portal.cabinet.createTeamBtn}
+                      {creatingTeam
+                        ? t.portal.common.saving
+                        : receiptFirst
+                          ? at.cabinet.createPaidBtn
+                          : t.portal.cabinet.createTeamBtn}
                     </button>
                   </form>
 
@@ -1339,7 +1431,7 @@ export default function CabinetPage() {
 
                     <div className="qt-fee-row">
                       <span className="qt-small-muted">{at.cabinet.kaspiRecipientLabel}</span>
-                      <strong>{KASPI_RECIPIENT.phoneDisplay}</strong>
+                      <strong>{KASPI_RECIPIENT.phoneDisplay} · {KASPI_RECIPIENT.name}</strong>
                     </div>
 
                     <div className="qt-copy-row" style={{ marginTop: 2 }}>

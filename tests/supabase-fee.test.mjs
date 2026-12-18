@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { after, describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseEnv } from 'node:util';
 
@@ -133,6 +133,16 @@ async function createConfirmedUser(name, role = 'participant') {
 }
 
 describe('Supabase team fee & receipts', { skip, concurrency: false }, () => {
+  // Teams are created here as participants, so the free period stays open while the tests run;
+  // the paid team is then moved past fee_free_until.
+  let feeFreeUntil;
+  before(() => {
+    feeFreeUntil = sql("select fee_free_until from public.registration_settings where id");
+    sql("update public.registration_settings set fee_free_until = now() + interval '1 day' where id");
+  });
+  after(() => {
+    if (feeFreeUntil) sql(`update public.registration_settings set fee_free_until = '${feeFreeUntil}' where id`);
+  });
   const teamIds = [];
 
   after(() => {
@@ -161,7 +171,7 @@ describe('Supabase team fee & receipts', { skip, concurrency: false }, () => {
       body: { id: freeTeamId, name: 'Free Week Team', captain_id: captain.id },
     });
     assert.equal(freeRes.status, 201);
-    sql(`update public.teams set created_at = '2026-12-17T12:00:00+05:00' where id = '${freeTeamId}'`);
+    sql(`update public.teams set created_at = now() - interval '1 day' where id = '${freeTeamId}'`);
 
     const freeFlag = await request('/rest/v1/rpc/team_fee_required', {
       method: 'POST',
@@ -178,7 +188,7 @@ describe('Supabase team fee & receipts', { skip, concurrency: false }, () => {
       body: { id: paidTeamId, name: 'Paid Week Team', captain_id: paidCaptain.id },
     });
     assert.equal(paidRes.status, 201);
-    sql(`update public.teams set created_at = '2026-12-20T10:00:00+05:00' where id = '${paidTeamId}'`);
+    sql(`update public.teams set created_at = (select fee_free_until from public.registration_settings where id) + interval '1 day' where id = '${paidTeamId}'`);
 
     const paidFlag = await request('/rest/v1/rpc/team_fee_required', {
       method: 'POST',
