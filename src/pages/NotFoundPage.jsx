@@ -1,12 +1,20 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { communityText } from '../i18n/community';
+import { cleanPath } from '../lib/cleanPath';
 import '../styles/portal.css';
 
 export default function NotFoundPage() {
+  const { pathname, search, hash } = useLocation();
+  const cleaned = cleanPath(pathname);
+  if (cleaned !== pathname) return <Navigate to={{ pathname: cleaned, search, hash }} replace />;
+  return <NotFound />;
+}
+
+function NotFound() {
   const { language } = useLanguage();
   useDocumentTitle('notFound');
   const ct = communityText[language] || communityText.ru;
