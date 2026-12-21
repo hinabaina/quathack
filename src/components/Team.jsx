@@ -1,4 +1,4 @@
-import { ArrowRight, Award } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
 import { useReveal } from '../hooks/useReveal';
@@ -19,17 +19,8 @@ export default function Team() {
           ref={teamRef}
           className={`qt-team-stack qt-reveal ${teamRevealed ? 'is-revealed' : ''}`}
         >
-          <article className="qt-jury-card qt-brick-card">
-            <div className="qt-partner-icon">
-              <Award size={24} aria-hidden="true" />
-            </div>
-            <h3>{t.team.juryTitle}</h3>
-            <p>{t.team.juryDesc}</p>
-          </article>
-
           <div>
-            <h3 className="qt-subheading">{t.team.partnersTitle}</h3>
-            <ul className="qt-partner-badges" aria-label={t.team.partnersTitle}>
+            <ul className="qt-partner-badges" aria-label={t.team.title}>
               {CONFIG.PARTNERS.map((partner, idx) => (
                 <li
                   key={partner.name}

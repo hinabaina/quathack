@@ -1093,10 +1093,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .qt-subheading { margin-block: 0 18px; }
 .qt-partner-tier { color: var(--muted); font-size: 12px; }
 .qt-inline-link { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; text-decoration: underline; }
-.qt-jury-card { position: relative; background: var(--lilac); border: 1px solid #CFC6F2; border-radius: 10px; padding: clamp(22px, 3vw, 44px); }
-.qt-jury-card .qt-partner-icon { float: right; color: var(--purple); }
-.qt-jury-card h3 { margin-block: 0 8px; font-size: 30px; font-weight: 600; }
-.qt-jury-card p, .qt-partner-card p { color: var(--muted); }
+.qt-partner-card p { color: var(--muted); }
 .qt-partner-card {
   display: grid;
   grid-template-columns: 1fr auto;

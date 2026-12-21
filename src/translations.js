@@ -300,10 +300,7 @@ export const translations = {
     },
     team: {
       eyebrow: 'QUATATHON 2027',
-      title: 'Жюри и партнёры',
-      juryTitle: 'Жюри',
-      juryDesc: 'Жюри — команда организаторов QUATATHON. Проекты оцениваются по критериям положения; при анализе работ используются инструменты искусственного интеллекта, а итоговые баллы ставят и утверждают организаторы. На финале команды защищают решения перед жюри, а представители компаний-партнёров знакомятся с участниками и лучшими проектами.',
-      partnersTitle: 'Партнёры',
+      title: 'Партнёры',
       becomePartner: 'Стать партнёром',
     },
     faq: {
@@ -732,10 +729,7 @@ export const translations = {
     },
     team: {
       eyebrow: 'QUATATHON 2027',
-      title: 'Қазылар алқасы және серіктестер',
-      juryTitle: 'Қазылар алқасы',
-      juryDesc: 'Қазылар — QUATATHON ұйымдастырушылар командасы. Жобалар ереже критерийлері бойынша бағаланады; жұмыстарды талдауда жасанды интеллект құралдары қолданылады, ал қорытынды ұпайларды ұйымдастырушылар қояды және бекітеді. Финалда командалар шешімдерін қазылар алдында қорғайды, ал серіктес компания өкілдері қатысушылармен және үздік жобалармен танысады.',
-      partnersTitle: 'Серіктестер',
+      title: 'Серіктестер',
       becomePartner: 'Серіктес болу',
     },
     faq: {
@@ -1164,10 +1158,7 @@ export const translations = {
     },
     team: {
       eyebrow: 'QUATATHON 2027',
-      title: 'Jury & Partners',
-      juryTitle: 'Jury',
-      juryDesc: 'The jury is the QUATATHON organizing team. Projects are scored against the criteria in the regulations; AI tools are used to analyse the work, and the organizers set and approve the final scores. At the final, teams defend their solutions before the jury, and partner company representatives meet participants and the best projects.',
-      partnersTitle: 'Partners',
+      title: 'Partners',
       becomePartner: 'Become a partner',
     },
     faq: {
