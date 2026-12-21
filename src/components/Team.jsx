@@ -40,8 +40,8 @@ export default function Team() {
                     className="qt-partner-logo"
                     src={partner.logo}
                     alt=""
-                    width="44"
-                    height="44"
+                    width="96"
+                    height="96"
                     loading="lazy"
                     decoding="async"
                   />
