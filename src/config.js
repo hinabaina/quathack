@@ -14,9 +14,8 @@ export const CONFIG = {
   // The AI chat service on Render is suspended; set to true to show the chat button again.
   CHAT_ENABLED: false,
 
-  // Sponsors and partner brands confirmed for QUATATHON 2027
-  SPONSORS: ['Женімпаз-Н'],
-  PARTNERS: ['DEVS.KZ', 'Turan SAT', 'TAKSIM', 'Vinterio', 'Wokpoint'],
+  // Partner brands confirmed for QUATATHON 2027
+  PARTNERS: ['DEVS.KZ', 'Turan SAT', 'TAKSIM', 'Vinterio', 'Wokpoint', 'Женімпаз-Н'],
 
   // Key dates (UTC+5, Kazakhstan time)
   REG_OPEN_ISO: REGISTRATION_OPENS_AT,

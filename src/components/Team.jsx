@@ -28,21 +28,6 @@ export default function Team() {
           </article>
 
           <div>
-            <h3 className="qt-subheading">{t.team.sponsorsTitle}</h3>
-            <ul className="qt-partner-badges" aria-label={t.team.sponsorsTitle}>
-              {CONFIG.SPONSORS.map((sponsor, idx) => (
-                <li
-                  key={sponsor}
-                  className="qt-partner-badge qt-brick-card"
-                  style={{ '--reveal-delay': `${idx * 65}ms` }}
-                >
-                  <span>{sponsor}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
             <h3 className="qt-subheading">{t.team.partnersTitle}</h3>
             <ul className="qt-partner-badges" aria-label={t.team.partnersTitle}>
               {CONFIG.PARTNERS.map((partner, idx) => (
