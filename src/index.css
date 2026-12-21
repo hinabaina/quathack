@@ -1281,7 +1281,7 @@ a { color: inherit; text-underline-offset: .2em; }
 
 .qt-partner-badges {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;
@@ -1291,6 +1291,7 @@ a { color: inherit; text-underline-offset: .2em; }
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   min-height: 84px;
   padding: 16px;
   text-align: center;
@@ -1302,6 +1303,11 @@ a { color: inherit; text-underline-offset: .2em; }
   font-weight: 700;
   letter-spacing: -.02em;
   overflow-wrap: anywhere;
+}
+.qt-partner-logo { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
+@media (max-width: 560px) {
+  .qt-partner-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .qt-partner-badge { flex-direction: column; gap: 8px; padding: 14px 10px; font-size: 16px; }
 }
 .qt-partner-cta-row { margin-top: 10px; }
 .qt-partner-cta-row .qt-inline-link { color: var(--purple); }

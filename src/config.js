@@ -15,7 +15,16 @@ export const CONFIG = {
   CHAT_ENABLED: false,
 
   // Partner brands confirmed for QUATATHON 2027
-  PARTNERS: ['DEVS.KZ', 'Turan SAT', 'TAKSIM', 'Vinterio', 'Wokpoint', 'Женімпаз-Н'],
+  PARTNERS: [
+    { name: 'Женімпаз-Н', logo: '/partners/zhenimpaz-n.webp' },
+    { name: 'DEVS.KZ', logo: '/partners/devs-kz.webp' },
+    { name: 'Nan and Bakes', logo: '/partners/nan-and-bakes.webp' },
+    { name: 'Turan SAT', logo: '/partners/turan-sat.webp' },
+    { name: 'Bolt M3 FTC', logo: '/partners/bolt-m3-ftc.webp' },
+    { name: 'TAKSIM', logo: '/partners/taksim.webp' },
+    { name: 'Vinterio', logo: '/partners/vinterio.webp' },
+    { name: 'Wokpoint', logo: '/partners/wokpoint.webp' },
+  ],
 
   // Key dates (UTC+5, Kazakhstan time)
   REG_OPEN_ISO: REGISTRATION_OPENS_AT,

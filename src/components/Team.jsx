@@ -32,11 +32,20 @@ export default function Team() {
             <ul className="qt-partner-badges" aria-label={t.team.partnersTitle}>
               {CONFIG.PARTNERS.map((partner, idx) => (
                 <li
-                  key={partner}
+                  key={partner.name}
                   className="qt-partner-badge qt-brick-card"
                   style={{ '--reveal-delay': `${idx * 65}ms` }}
                 >
-                  <span>{partner}</span>
+                  <img
+                    className="qt-partner-logo"
+                    src={partner.logo}
+                    alt=""
+                    width="44"
+                    height="44"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>{partner.name}</span>
                 </li>
               ))}
             </ul>
