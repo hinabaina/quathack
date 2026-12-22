@@ -19,14 +19,19 @@ import { adminText } from '../i18n/admin';
 import { downloadCsv } from '../lib/csv';
 import { GRADES, teamNeedsFee } from '../../shared/registration.js';
 import { formatDateTime, formatKzt } from '../i18n/community';
+import { casesText } from '../i18n/cases';
 import { judgeText } from '../i18n/judge';
+import { checkSubmission } from '../lib/cases';
 import { broadcast, createAnnouncement, telegramOverview } from '../lib/telegram';
 import { deleteTeam, errorCode, messageTeam, removeMember, renameTeam, teamRoster } from '../lib/adminTeams';
 import { telegramText } from '../i18n/telegram';
+import { AdminCheck } from './SubmissionCheck';
 import '../styles/portal.css';
 import '../styles/admin.css';
+import '../styles/cases.css';
 
 const JudgeResultsPanel = lazy(() => import('./JudgeResultsPanel'));
+const CasesAdminPanel = lazy(() => import('./CasesAdminPanel'));
 
 const BASE_PROFILE_COLUMNS =
   'id, full_name, birth_date, phone, school_or_university, role, created_at';
@@ -59,6 +64,7 @@ export default function AdminPage() {
   const { language, t } = usePortalLanguage();
   useDocumentTitle('admin');
   const at = adminText[language] || adminText.ru;
+  const caseT = casesText[language] || casesText.ru;
 
   // School grade, or college / university with the year of study.
   const studyLabel = (reg) => {
@@ -76,6 +82,8 @@ export default function AdminPage() {
   const [payments, setPayments] = useState([]);
   const [teams, setTeams] = useState([]);
   const [submissionsByTeam, setSubmissionsByTeam] = useState({});
+  const [checksByTeam, setChecksByTeam] = useState({});
+  const [checkingId, setCheckingId] = useState(null);
   const [registrations, setRegistrations] = useState([]);
   const [memberships, setMemberships] = useState([]);
   const [emailsById, setEmailsById] = useState({});
@@ -117,7 +125,7 @@ export default function AdminPage() {
           .select(FULL_PROFILE_COLUMNS)
           .order('created_at', { ascending: false });
 
-        let [payRes, teamRes, subRes, profRes, memberRes, emailRes, settingsRes, rosterRes] = await Promise.all([
+        let [payRes, teamRes, subRes, profRes, memberRes, emailRes, settingsRes, rosterRes, checkRes] = await Promise.all([
           supabase
             .from('payments')
             .select(
@@ -138,6 +146,7 @@ export default function AdminPage() {
           supabase.rpc('admin_participant_emails'),
           supabase.from('registration_settings').select('team_fee_kzt, fee_free_until').single(),
           teamRoster(),
+          supabase.from('submission_checks').select('team_id, links, report, checked_at'),
         ]);
 
         if (isMissingColumn(teamRes.error)) {
@@ -184,6 +193,7 @@ export default function AdminPage() {
           subMap[s.team_id] = s;
         }
         setSubmissionsByTeam(subMap);
+        setChecksByTeam(Object.fromEntries((checkRes.data || []).map((row) => [row.team_id, row])));
       } catch {
         if (active) setError(t.portal.common.networkError);
       } finally {
@@ -305,6 +315,15 @@ export default function AdminPage() {
     } finally {
       setBusyId(null);
     }
+  };
+
+  // Opens the links of one submission on the server; resolves to true when a new report is stored.
+  const runLinkCheck = async (teamId) => {
+    setCheckingId(teamId);
+    const { data } = await checkSubmission({ team_id: teamId }).catch(() => ({ data: null }));
+    setCheckingId((prev) => (prev === teamId ? null : prev));
+    if (data) setChecksByTeam((prev) => ({ ...prev, [teamId]: data }));
+    return Boolean(data);
   };
 
   const handleToggleLinksVerified = async (submission) => {
@@ -640,6 +659,7 @@ export default function AdminPage() {
               label: `${t.portal.admin.tabRegistrations} (${participants.length})`,
             },
             { id: 'judging', label: (judgeText[language] || judgeText.ru).panel.title },
+            { id: 'cases', label: caseT.admin.tab },
             { id: 'telegram', label: 'Telegram' },
           ].map((item) => (
             <button
@@ -654,6 +674,18 @@ export default function AdminPage() {
             </button>
           ))}
         </div>
+
+        {tab === 'cases' && (
+          <Suspense fallback={<p className="qt-small-muted">{t.portal.common.loading}</p>}>
+            <CasesAdminPanel
+              language={language}
+              teams={teams}
+              submissionsByTeam={submissionsByTeam}
+              checksByTeam={checksByTeam}
+              onCheck={runLinkCheck}
+            />
+          </Suspense>
+        )}
 
         {/* ТАБ 1: ОПЛАТЫ */}
         {tab === 'payments' && (
@@ -983,6 +1015,14 @@ export default function AdminPage() {
                                   )}
                                 </div>
                                 <p className="qt-small-muted">{sub.description}</p>
+                                <AdminCheck
+                                  ct={caseT}
+                                  language={language}
+                                  submission={sub}
+                                  check={checksByTeam[tm.id]}
+                                  busy={checkingId === tm.id}
+                                  onRun={() => runLinkCheck(tm.id)}
+                                />
                               </div>
                             ) : (
                               <span className="qt-small-muted">{t.portal.admin.noSubmission}</span>

@@ -25,6 +25,7 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const CabinetPage = lazy(() => import('./pages/CabinetPage'));
+const CasesPage = lazy(() => import('./pages/CasesPage'));
 const SubmitPage = lazy(() => import('./pages/SubmitPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const PeoplePage = lazy(() => import('./pages/PeoplePage'));
@@ -177,6 +178,8 @@ function AppShell() {
               <Route path="/rules" element={<RulesPage />} />
               <Route path="/judge" element={<JudgePage />} />
               <Route path="/cabinet" element={<CabinetPage />} />
+              <Route path="/cabinet/cases" element={<CasesPage />} />
+              <Route path="/cabinet/cases/:id" element={<CasesPage />} />
               <Route path="/cabinet/submit" element={<SubmitPage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<NotFoundPage />} />

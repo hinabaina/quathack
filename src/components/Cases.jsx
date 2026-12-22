@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useReveal } from '../hooks/useReveal';
 
@@ -75,6 +76,9 @@ export default function Cases() {
             idx={1}
           />
         </div>
+        <p className="qt-cases-open">
+          <Link to="/cabinet/cases" className="qt-btn-primary">{t.cases.openBtn}</Link>
+        </p>
       </div>
     </section>
   );

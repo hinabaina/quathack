@@ -150,6 +150,7 @@ export const translations = {
     cases: {
       eyebrow: 'ФОРМАТ ЗАДАЧ',
       title: 'Кейсы хакатона',
+      openBtn: 'Открыть кейсы в кабинете',
       subtitle: 'Кейсы от компаний-партнёров публикуются 26 декабря в начале онлайн-этапа, а в очном финале команды получают новый бизнес-кейс.',
       labels: {
         task: 'Задача',
@@ -579,6 +580,7 @@ export const translations = {
     cases: {
       eyebrow: 'ТАПСЫРМА ФОРМАТЫ',
       title: 'Хакатон кейстері',
+      openBtn: 'Кейстерді кабинетте ашу',
       subtitle: 'Серіктес компаниялардың кейстері 26 желтоқсанда онлайн-кезең басталғанда жарияланады, ал финалда командалар жаңа бизнес-кейс алады.',
       labels: {
         task: 'Міндет',
@@ -1008,6 +1010,7 @@ export const translations = {
     cases: {
       eyebrow: 'CHALLENGE FORMAT',
       title: 'Hackathon Cases',
+      openBtn: 'Open the cases in the dashboard',
       subtitle: 'Partner cases are released on December 26 at the start of the online stage, and finalists receive a brand-new business case onsite.',
       labels: {
         task: 'Challenge',

@@ -22,7 +22,7 @@ import {
 import '../styles/judge.css';
 
 const LOCALES = { ru: 'ru-RU', kz: 'kk-KZ', en: 'en-GB' };
-const CASE_ORDER = ['case1', 'case2', 'olzha', 'alur'];
+const CASE_ORDER = ['case1', 'case2', 'case3', 'olzha', 'alur'];
 const NO_CASE = '__none__';
 
 const fmt = (v, locale) =>

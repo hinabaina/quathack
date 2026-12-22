@@ -15,14 +15,15 @@ through 18 December, then 3 000 ₸ per team.
 | `/` | Landing: about, schedule, what to do, cases, criteria, prizes, jury and partners, FAQ, registration form, official channels |
 | `/#register` | Registration: creates a Supabase Auth account with the participant profile (school grade 7–12) |
 | `/login` | Sign in, resend confirmation, password reset |
-| `/cabinet` | Next step, create or rename a team, join by 6-character code, captain notices, requests and invitations, case choice after publication, leaving a team, fee receipt, submission |
-| `/cabinet/submit` | Project submission (links) |
+| `/cabinet` | Next step, create or rename a team, join by 6-character code, captain notices, requests and invitations, leaving a team, fee receipt, submission |
+| `/cabinet/cases`, `/cabinet/cases/:id` | Countdown, then the cases with criteria, files and the choice of a case; opens by itself at `cases_publish_at` |
+| `/cabinet/submit` | Project submission (links) with an automatic check of the repository, video, PDF and demo |
 | `/people`, `/people/:id` | People catalog with search and filters, public profiles, "invite to my team" for captains |
 | `/teams`, `/teams/:id` | Team catalog, team page, applications; captains manage the team name, description, needed roles, code, members |
 | `/profile` | Edit own public profile: city, bio, skills, Telegram/GitHub/Instagram, "looking for a team", visibility |
 | `/rules` | Regulations with full scoring criteria and PDF downloads |
 | `/judge` | Jury: score assigned teams on 5 weighted criteria |
-| `/admin` | Organizers: payments, teams, captain notices, registrations, jury results (ranking, CSV, judge assignment) |
+| `/admin` | Organizers: payments, teams, captain notices, registrations, jury results (ranking, CSV, judge assignment), cases (opening time, files, check of all submissions) |
 
 Participants include minors, so the catalogs and profiles are visible only to signed-in users, and phone
 numbers and emails are never returned by the catalog functions. Anonymous visitors see only counters.
@@ -53,8 +54,8 @@ migrations is not supported.
 
 Settings that change without a deploy live in `public.registration_settings` (one row):
 `opens_at`, `closes_at` (registration and team changes), `team_fee_kzt`, `fee_free_until`,
-`submission_deadline`, `cases_published` (turn on when the cases are published: captains can then
-choose a case). Jury rounds are opened and closed in `/admin` → jury results.
+`submission_deadline`, `cases_publish_at` (from this moment participants see the cases and captains
+choose one; also editable in `/admin` → cases), `cases_published` (true opens them at once). Jury rounds are opened and closed in `/admin` → jury results.
 
 Rules enforced inside the database (the browser checks the same rules from `shared/registration.js`):
 registration window, school grades 7–12 only, birth date sanity check (age 8–25 on 26 December 2026),
@@ -76,8 +77,11 @@ changes only inside the window, fee only for teams created after `fee_free_until
    Organizer and jury profiles need no birth date, phone or school (migration 20261217).
 4. Jury: the jury is the organizing team. Admins score projects in `/judge`; extra jury accounts are
    assigned in `/admin` → jury results (the account must exist in Authentication first).
-5. When the cases are published (26 December): `update public.registration_settings set cases_published = true;`
-   — captains can then choose a case in the cabinet.
+5. Cases: this repository is public, so case texts are never committed before publication. They are
+   loaded straight into `public.cases`; data files are uploaded in `/admin` → cases. Row-level security
+   and storage policies keep both closed until `cases_publish_at`.
+6. Deploy the Edge Function `supabase/functions/check-submission` (JWT verification on). It opens the
+   links of a submission and writes the report to `public.submission_checks`.
 
 The free Supabase plan pauses a project after a week without requests.
 `.github/workflows/supabase-keepalive.yml` queries the database once a day and fails (GitHub emails

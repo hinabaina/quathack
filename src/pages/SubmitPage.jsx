@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
   CalendarClock,
   CheckCircle2,
-  Circle,
   Lock,
   RefreshCw,
 } from 'lucide-react';
@@ -13,11 +12,16 @@ import { CONFIG, isBeforeSubmissionDeadline } from '../config';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { usePortalLanguage } from '../hooks/usePortalLanguage';
+import { useCases } from '../hooks/useCases';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { authText } from '../i18n/auth';
-import { formatDateTime } from '../i18n/community';
+import { casesText } from '../i18n/cases';
+import { fill, formatDateTime } from '../i18n/community';
+import { checkSubmission, linksOf, sameLinks } from '../lib/cases';
 import { useRegistrationSettings } from './communityHooks';
+import { SubmissionCheck } from './SubmissionCheck';
 import '../styles/portal.css';
+import '../styles/cases.css';
 
 function isValidHttpsUrl(value, optional = false) {
   const trimmed = (value || '').trim();
@@ -54,6 +58,7 @@ export default function SubmitPage() {
   const { language, t } = usePortalLanguage();
   useDocumentTitle('submit');
   const at = authText[language] || authText.ru;
+  const caseT = casesText[language] || casesText.ru;
   const { isConfigured, user, loading: authLoading } = useAuth();
 
   const [team, setTeam] = useState(null);
@@ -76,10 +81,44 @@ export default function SubmitPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [savedNotice, setSavedNotice] = useState(false);
 
+  // Automatic check of the links: { links, report, checked_at } of the last answer.
+  const [check, setCheck] = useState(null);
+  const [checking, setChecking] = useState(false);
+  const [checkFailed, setCheckFailed] = useState(false);
+  const [savedLinks, setSavedLinks] = useState(null);
+  const lastCheck = useRef({ run: 0, links: null, busy: false });
+
   // Deadline from registration_settings; the built-in date applies until the row has loaded.
   const settings = useRegistrationSettings();
   const deadlineIso = settings?.submission_deadline || CONFIG.SUBMISSION_DEADLINE_ISO;
   const deadlineOpen = isBeforeSubmissionDeadline(deadlineIso);
+
+  const cases = useCases(Boolean(user));
+  const requirements = cases.byId(team?.case_id)?.requirements || {};
+  const limits = { video: requirements.video_max_min || 3, pdf: requirements.pdf_max_pages || 10 };
+
+  // One check at a time. Links changed meanwhile are checked right after it, only in their newest form.
+  const runCheck = useCallback(async (links) => {
+    const queue = lastCheck.current;
+    queue.links = links;
+    queue.run += 1;
+    if (queue.busy) return;
+    queue.busy = true;
+    setChecking(true);
+    setCheckFailed(false);
+    let answer;
+    let run;
+    do {
+      run = queue.run;
+      answer = await checkSubmission(queue.links).catch(() => ({ data: null, error: 'network' }));
+    } while (run !== queue.run);
+    queue.busy = false;
+    setChecking(false);
+    setCheckFailed(Boolean(answer.error));
+    if (answer.data) setCheck(answer.data);
+    // A failed check may be repeated for the same links.
+    else queue.links = null;
+  }, []);
 
   const [reloadTick, setReloadTick] = useState(0);
   const loadSubmission = useCallback(() => {
@@ -112,7 +151,7 @@ export default function SubmitPage() {
           return;
         }
 
-        const [teamRes, rosterRes, subRes] = await Promise.all([
+        const [teamRes, rosterRes, subRes, checkRes] = await Promise.all([
           supabase
             .from('teams')
             .select('id, name, case_id, captain_id, status')
@@ -124,6 +163,7 @@ export default function SubmitPage() {
             .select('id, repo_url, video_url, pdf_url, demo_url, description, data_sources, self_made_confirmed, links_verified, updated_at')
             .eq('team_id', membership.team_id)
             .maybeSingle(),
+          supabase.from('submission_checks').select('links, report, checked_at').eq('team_id', membership.team_id).maybeSingle(),
         ]);
 
         if (!active) return;
@@ -148,6 +188,11 @@ export default function SubmitPage() {
           setSelfMade(Boolean(subRes.data.self_made_confirmed));
           setLinksVerified(Boolean(subRes.data.links_verified));
           setUpdatedAt(subRes.data.updated_at || null);
+          const links = linksOf(subRes.data);
+          setSavedLinks(links);
+          // A saved submission without a fresh report is checked right away; so is one that was just saved.
+          if (checkRes.data?.report && sameLinks(checkRes.data.links, links)) setCheck(checkRes.data);
+          else runCheck(links);
         }
       } catch {
         if (active) setError(t.portal.common.networkError);
@@ -159,7 +204,7 @@ export default function SubmitPage() {
     return () => {
       active = false;
     };
-  }, [authLoading, user, reloadTick, t.portal.common.networkError]);
+  }, [authLoading, user, reloadTick, runCheck, t.portal.common.networkError]);
 
   const effectiveLoading = authLoading || (Boolean(user) && isConfigured && loading);
 
@@ -168,6 +213,17 @@ export default function SubmitPage() {
   // A submission is accepted only after the team has chosen a published case (enforce_submission_case).
   const hasCase = Boolean(team?.case_id);
   const canEdit = deadlineOpen && isCaptain && validTeamSize && hasCase;
+
+  const links = Object.fromEntries(
+    Object.entries({ repo_url: repoUrl, video_url: videoUrl, pdf_url: pdfUrl, demo_url: demoUrl }).map(([key, value]) => [key, normalizeUrl(value)]),
+  );
+  // Leaving a link field starts the check by itself once every filled link looks like an address.
+  const checkOnBlur = () => {
+    const filled = Object.values(links).filter(Boolean);
+    if (!filled.length || !filled.every((value) => isValidHttpsUrl(value))) return;
+    if (sameLinks(lastCheck.current.links || check?.links, links)) return;
+    runCheck(links);
+  };
 
   const clearFieldError = (key) => {
     setFieldErrors((prev) => {
@@ -288,37 +344,6 @@ export default function SubmitPage() {
     );
   }
 
-  const checklistItems = [
-    {
-      id: 'repo',
-      title: at.submit.checkRepoTitle,
-      meta: at.submit.checkRepoMeta,
-      ready: isValidHttpsUrl(repoUrl, false),
-      optional: false,
-    },
-    {
-      id: 'video',
-      title: at.submit.checkVideoTitle,
-      meta: at.submit.checkVideoMeta,
-      ready: isValidHttpsUrl(videoUrl, false),
-      optional: false,
-    },
-    {
-      id: 'pdf',
-      title: at.submit.checkPdfTitle,
-      meta: at.submit.checkPdfMeta,
-      ready: isValidHttpsUrl(pdfUrl, false),
-      optional: false,
-    },
-    {
-      id: 'demo',
-      title: at.submit.checkDemoTitle,
-      meta: at.submit.checkDemoMeta,
-      ready: Boolean(demoUrl.trim()) && isValidHttpsUrl(demoUrl, true),
-      optional: true,
-    },
-  ];
-
   return (
     <section className="qt-page qt-portal-shell">
       <div className="qt-page-narrow">
@@ -364,7 +389,9 @@ export default function SubmitPage() {
               <div className="qt-team-meta" style={{ marginBottom: 16 }}>
                 <span className="qt-tag">{team.name}</span>
                 {hasCase && (
-                  <span className="qt-tag">{t.portal.common.cases[team.case_id] || team.case_id}</span>
+                  <Link to={`/cabinet/cases/${team.case_id}`} className="qt-tag">
+                    {cases.titleOf(team.case_id, language, t.portal.common.cases[team.case_id])}
+                  </Link>
                 )}
                 {linksVerified && (
                   <span className="qt-status-badge qt-status-confirmed">
@@ -374,45 +401,26 @@ export default function SubmitPage() {
                 )}
               </div>
 
-              {/* Required Links Checklist */}
-              <div className="qt-portal-checklist" role="region" aria-label={at.submit.checklistTitle}>
-                <div className="qt-portal-checklist-head">
-                  <h2>{at.submit.checklistTitle}</h2>
-                  <p className="qt-small-muted">{at.submit.checklistDesc}</p>
-                </div>
-                <ul className="qt-portal-checklist-list">
-                  {checklistItems.map((item) => (
-                    <li
-                      key={item.id}
-                      className={`qt-portal-checklist-item ${item.ready ? 'is-done' : ''}`}
-                    >
-                      <div className="qt-portal-checklist-main">
-                        {item.ready ? (
-                          <CheckCircle2 size={18} className="qt-portal-checklist-icon" aria-hidden="true" />
-                        ) : (
-                          <Circle size={18} className="qt-portal-checklist-icon" aria-hidden="true" />
-                        )}
-                        <div>
-                          <span className="qt-portal-checklist-title">{item.title}</span>
-                          <span className="qt-portal-checklist-meta">{item.meta}</span>
-                        </div>
-                      </div>
-                      <span className="qt-portal-checklist-badge">
-                        {item.ready
-                          ? at.submit.statusReady
-                          : item.optional
-                            ? at.submit.statusOptional
-                            : at.submit.statusRequired}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <SubmissionCheck
+                ct={caseT.check}
+                language={language}
+                links={links}
+                check={check}
+                checking={checking}
+                failed={checkFailed}
+                saved={Boolean(savedLinks) && sameLinks(savedLinks, links)}
+                facts={{ memberCount, hasCase, hasDescription: Boolean(description.trim()), selfMade }}
+                limits={limits}
+                onRun={() => runCheck(links)}
+              />
 
               {deadlineOpen && !hasCase && (
                 <div className="qt-alert qt-alert-warn" role="status">
                   <Lock size={18} aria-hidden="true" />
-                  <span>{t.portal.submit.caseRequiredNotice}</span>
+                  <div className="qt-alert-row">
+                    <span>{t.portal.submit.caseRequiredNotice}</span>
+                    <Link to="/cabinet/cases" className="qt-btn-ghost-sm">{caseT.cabinet.openAll}</Link>
+                  </div>
                 </div>
               )}
 
@@ -460,6 +468,7 @@ export default function SubmitPage() {
                       setRepoUrl(e.target.value);
                       clearFieldError('repoUrl');
                     }}
+                    onBlur={checkOnBlur}
                     placeholder="https://github.com/team/quatathon-solution"
                     disabled={!canEdit || submitting}
                     aria-invalid={Boolean(fieldErrors.repoUrl)}
@@ -474,7 +483,7 @@ export default function SubmitPage() {
                 </label>
 
                 <label className="qt-field">
-                  <span>{t.portal.submit.videoUrl} *</span>
+                  <span>{fill(caseT.form.videoUrl, { n: limits.video })} *</span>
                   <input
                     type="url"
                     required
@@ -483,6 +492,7 @@ export default function SubmitPage() {
                       setVideoUrl(e.target.value);
                       clearFieldError('videoUrl');
                     }}
+                    onBlur={checkOnBlur}
                     placeholder="https://youtu.be/..."
                     disabled={!canEdit || submitting}
                     aria-invalid={Boolean(fieldErrors.videoUrl)}
@@ -497,7 +507,7 @@ export default function SubmitPage() {
                 </label>
 
                 <label className="qt-field">
-                  <span>{t.portal.submit.pdfUrl} *</span>
+                  <span>{fill(caseT.form.pdfUrl, { n: limits.pdf })} *</span>
                   <input
                     type="url"
                     required
@@ -506,6 +516,7 @@ export default function SubmitPage() {
                       setPdfUrl(e.target.value);
                       clearFieldError('pdfUrl');
                     }}
+                    onBlur={checkOnBlur}
                     placeholder="https://drive.google.com/file/d/..."
                     disabled={!canEdit || submitting}
                     aria-invalid={Boolean(fieldErrors.pdfUrl)}
@@ -528,6 +539,7 @@ export default function SubmitPage() {
                       setDemoUrl(e.target.value);
                       clearFieldError('demoUrl');
                     }}
+                    onBlur={checkOnBlur}
                     placeholder="https://demo.example.com"
                     disabled={!canEdit || submitting}
                     aria-invalid={Boolean(fieldErrors.demoUrl)}

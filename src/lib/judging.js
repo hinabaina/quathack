@@ -18,7 +18,7 @@ export const CRITERIA = [
 
 export const MAX_TOTAL = CRITERIA.reduce((sum, c) => sum + c.max, 0);
 export const COMMENT_MAX = 1000;
-export const JUDGE_CASES = ['case1', 'case2'];
+export const JUDGE_CASES = ['case1', 'case2', 'case3'];
 
 export const ERROR_CODES = [
   'not_authenticated',

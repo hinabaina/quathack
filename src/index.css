@@ -959,6 +959,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .qt-case-block + .qt-case-block { margin-top: 20px; }
 .qt-case-block h4, .qt-criterion-details h4 { margin-bottom: 5px; font-weight: 650; }
 .qt-case-block p { color: var(--muted); max-width: 65ch; }
+.qt-cases-open { margin: 24px 0 0; }
 .qt-case-card .qt-tags { padding-top: 14px; border-top: 1px solid var(--line); }
 .qt-case-card-secondary .qt-tag { border-color: #9B8EC8; background: rgba(255, 255, 255, 0.5); }
 
