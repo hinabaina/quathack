@@ -5,7 +5,7 @@
 export const REGISTRATION_OPENS_AT = '2026-12-14T00:00:00+05:00';
 export const REGISTRATION_CLOSES_AT = '2026-12-25T23:59:59+05:00';
 // Eligibility: school students in grades 7–12. The date of birth is only a sanity check
-// (age 8–25 on the first day of the online stage), not an admission rule.
+// (age 8–25 on 26 December 2026), not an admission rule.
 // Profiles created before this rule may still hold education_level 'college' or 'university'
 // with a course; they are displayed as they are, but new sign-ups are school only.
 export const AGE_REFERENCE_DATE = '2026-12-26';

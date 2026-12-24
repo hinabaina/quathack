@@ -7,7 +7,7 @@ import { parseEnv } from 'node:util';
 import { generateCsv } from '../src/lib/csv.js';
 import { judgeText } from '../src/i18n/judge.js';
 import {
-  CRITERIA, MAX_TOTAL, invalidCriteria, resultsCsvRows, scoresFromRow, toJudgingError, totalOf,
+  CRITERIA, MAX_TOTAL, describeCriteria, invalidCriteria, maxTotal, resultsCsvRows, scoresFromRow, toJudgingError, totalOf,
 } from '../src/lib/judging.js';
 
 // Integration tests for supabase/migrations/20261216_judging.sql on the local Supabase stack.
@@ -148,6 +148,7 @@ describe('Supabase jury scoring', { skip, concurrency: false }, () => {
   const u = {};
   const team = {};
   let savedSettings = '';
+  let savedRequirements = '[]';
   // Cases: the community migration allows 'case1'/'case2'; without it only the legacy ids exist.
   let caseA = 'case1';
   let caseB = 'case2';
@@ -160,6 +161,9 @@ describe('Supabase jury scoring', { skip, concurrency: false }, () => {
       caseB = 'alur';
     }
     savedSettings = psql(`select coalesce(json_agg(s), '[]') from public.judging_settings s`);
+    // These tests cover the common scale: cases with their own criteria are in supabase-cases.test.mjs.
+    savedRequirements = psql(`select coalesce(json_agg(json_build_object('id', id, 'requirements', requirements)), '[]') from public.cases`);
+    psql(`update public.cases set requirements = requirements - 'criteria'`);
 
     u.admin = await createUser('admin', 'admin');
     u.judgeA = await createUser('judge-a', 'judge', caseA);
@@ -195,6 +199,8 @@ describe('Supabase jury scoring', { skip, concurrency: false }, () => {
             from json_populate_recordset(null::public.judging_settings, '${savedSettings}') o
             where o.round = s.round`);
     }
+    psql(`update public.cases c set requirements = o.requirements
+          from json_to_recordset('${savedRequirements}') as o(id text, requirements jsonb) where o.id = c.id`);
   });
 
   const mine = (rows) => rows.map((r) => r.team_id).filter((id) => Object.values(team).includes(id));
@@ -648,6 +654,28 @@ describe('Jury scoring client helpers', () => {
       { functionality: 3, value: null, presentation: null, innovation: null, uiux: 1 });
   });
 
+  it('describes and sums the criteria of a case, bonus points on top of 100', () => {
+    const base = [{ id: 'a', max: 60 }, { id: 'b', max: 40 }, { id: 'extra', max: 10, bonus: true }];
+    const own = [{ id: 'a', name: 'First', checks: ['x'], levels: ['1', '2', '3', '4'] }];
+    const list = describeCriteria(base, own, judgeText.ru.criteria);
+    assert.deepEqual(list.map((c) => [c.name, c.max, c.bonus]), [['First', 60, false], ['b', 40, false], ['extra', 10, true]]);
+    assert.equal(maxTotal(list), 100);
+    assert.equal(totalOf({ a: 60, b: 40, extra: 10 }, list), 110);
+    assert.deepEqual(invalidCriteria({ a: 61, b: 0 }, list), ['a', 'extra']);
+    assert.deepEqual(scoresFromRow({ scores: { a: 5 } }, list), { a: 5, b: null, extra: null });
+  });
+
+  it('puts teams of cases with different criteria into one CSV', () => {
+    const labels = {
+      criteriaOf: (id) => (id === 'case1' ? [{ id: 'a', name: 'A', max: 100 }] : [{ id: 'b', name: 'B', max: 100 }]),
+      caseName: (id) => id, roundName: (r) => r,
+    };
+    const rows = resultsCsvRows('online', [
+      { case_id: 'case1', averages: { a: 7 }, total: 7 }, { case_id: 'case2', averages: { b: 8 }, total: 8 },
+    ], labels);
+    assert.deepEqual(rows.map((r) => r.slice(6)), [['A (100)', 'B (100)', undefined], [7, '', 7], ['', 8, 8]]);
+  });
+
   it('maps server and network errors to codes', () => {
     assert.deepEqual(toJudgingError({ message: 'not_assigned', code: 'P0001' }, 400), { code: 'not_assigned', message: 'not_assigned' });
     assert.equal(toJudgingError({ message: 'permission denied', code: '42501' }, 401).code, 'forbidden');
@@ -660,12 +688,12 @@ describe('Jury scoring client helpers', () => {
     const pt = judgeText.ru.panel;
     const labels = {
       round: pt.round, case: pt.case, place: pt.place, team: pt.team, status: pt.status, count: pt.count,
-      total: pt.total, criteria: Object.fromEntries(CRITERIA.map((c) => [c.id, judgeText.ru.criteria[c.id].name])),
+      total: pt.total, criteriaOf: () => describeCriteria(null, null, judgeText.ru.criteria),
       caseName: (id) => judgeText.ru.cases[id] || judgeText.ru.caseNone, roundName: (r) => judgeText.ru.rounds[r],
     };
     const rows = resultsCsvRows('online', [{
       case_id: 'case1', place_in_case: 1, team_name: '=HYPERLINK("x")', team_status: 'submitted', scores_count: 2,
-      avg_functionality: 25.5, avg_value: 20, avg_presentation: 10, avg_innovation: 10, avg_uiux: 5, total: 70.5,
+      averages: { functionality: 25.5, value: 20, presentation: 10, innovation: 10, uiux: 5 }, total: 70.5,
     }], labels);
     assert.equal(rows[0].length, 12);
     const csv = generateCsv(rows);

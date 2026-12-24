@@ -1,12 +1,12 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, ChevronDown, ChevronUp, Download, RefreshCw, UserMinus, UserPlus } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useCases } from '../hooks/useCases';
 import { fill, judgeText } from '../i18n/judge';
+import { caseText } from '../lib/cases';
 import { downloadCsv } from '../lib/csv';
 import {
-  CRITERIA,
   JUDGE_CASES,
-  MAX_TOTAL,
   ROUNDS,
   adminInviteJudge,
   adminListJudges,
@@ -15,7 +15,9 @@ import {
   adminSetJudge,
   adminSetJudging,
   adminUnsetJudge,
+  describeCriteria,
   getJudgingSettings,
+  maxTotal,
   resultsCsvRows,
   sheetsCsvRows,
 } from '../lib/judging';
@@ -82,6 +84,12 @@ export default function JudgeResultsPanel() {
   const fresh = data.key.startsWith(`${round}:`) ? data : { results: [], sheets: [], settings: null, judges: [], error: null };
   const errorText = (code) => pt.errors[code] || jt.errors[code] || pt.errors.unknown;
   const caseName = useCallback((id) => (id ? jt.cases[id] || id : jt.caseNone), [jt]);
+  const cases = useCases();
+  // Online: the criteria of the case; final and teams without a case: the common scale.
+  const criteriaOf = (caseId) => {
+    const item = round === 'online' ? cases.byId(caseId) : null;
+    return describeCriteria(item?.requirements?.criteria, caseText(item, language).text?.criteria, jt.criteria);
+  };
   const roundSettings = fresh.settings?.[round] || { is_open: false, results_published: false };
 
   const caseOptions = useMemo(() => {
@@ -97,6 +105,9 @@ export default function JudgeResultsPanel() {
   const visible = fresh.results.filter(
     (r) => activeCase === 'all' || (r.case_id ?? NO_CASE) === activeCase,
   );
+  // Columns per criterion make sense only when every listed team is judged by the same scale.
+  const scales = [...new Set(visible.map((r) => JSON.stringify(criteriaOf(r.case_id))))];
+  const columns = scales.length === 1 ? JSON.parse(scales[0]) : [];
   const sheetsByTeam = useMemo(() => {
     const map = {};
     for (const s of fresh.sheets) (map[s.team_id] ||= []).push(s);
@@ -114,7 +125,7 @@ export default function JudgeResultsPanel() {
     judge: pt.judge,
     comment: pt.comment,
     updated: pt.updated,
-    criteria: Object.fromEntries(CRITERIA.map((c) => [c.id, jt.criteria[c.id].name])),
+    criteriaOf,
     caseName,
     roundName: (r) => jt.rounds[r] || r,
   };
@@ -309,14 +320,14 @@ export default function JudgeResultsPanel() {
                   <th scope="col">{pt.team}</th>
                   <th scope="col">{pt.case}</th>
                   <th scope="col">{pt.count}</th>
-                  {CRITERIA.map((c) => (
-                    <th scope="col" key={c.id} title={jt.criteria[c.id].name}>
-                      <span className="qt-judge-th-name">{jt.criteria[c.id].name}</span>
-                      <span className="qt-judge-th-max">/{c.max}</span>
+                  {columns.map((c) => (
+                    <th scope="col" key={c.id} title={c.name}>
+                      <span className="qt-judge-th-name">{c.name}</span>
+                      <span className="qt-judge-th-max">{c.bonus ? '+' : '/'}{c.max}</span>
                     </th>
                   ))}
                   <th scope="col">
-                    {pt.total} <span className="qt-judge-th-max">/{MAX_TOTAL}</span>
+                    {pt.total} <span className="qt-judge-th-max">/{maxTotal(columns.length ? columns : undefined)}</span>
                   </th>
                   <th scope="col">
                     <span className="qt-judge-sr">{pt.sheets}</span>
@@ -340,9 +351,9 @@ export default function JudgeResultsPanel() {
                         </th>
                         <td data-label={pt.case}>{caseName(r.case_id)}</td>
                         <td data-label={pt.count}>{r.scores_count}</td>
-                        {CRITERIA.map((c) => (
-                          <td key={c.id} data-label={jt.criteria[c.id].name} className="qt-tabular">
-                            {fmt(r[c.avg], locale)}
+                        {columns.map((c) => (
+                          <td key={c.id} data-label={c.name} className="qt-tabular">
+                            {fmt(r.averages?.[c.id], locale)}
                           </td>
                         ))}
                         <td data-label={pt.total} className="qt-tabular qt-judge-total-cell">
@@ -363,7 +374,7 @@ export default function JudgeResultsPanel() {
                         </td>
                       </tr>
                       <tr id={rowId} className="qt-judge-sheets-row" hidden={!isOpen}>
-                        <td colSpan={CRITERIA.length + 6}>
+                        <td colSpan={columns.length + 6}>
                           {sheets.length === 0 ? (
                             <p className="qt-small-muted">{pt.noSheets}</p>
                           ) : (
@@ -373,15 +384,15 @@ export default function JudgeResultsPanel() {
                                   <div className="qt-judge-sheet-head">
                                     <strong>{s.judge_name}</strong>
                                     <span className="qt-tabular">
-                                      {s.total}/{MAX_TOTAL}
+                                      {s.total}/{maxTotal(criteriaOf(r.case_id))}
                                     </span>
                                   </div>
                                   <dl className="qt-judge-sheet-scores">
-                                    {CRITERIA.map((c) => (
+                                    {criteriaOf(r.case_id).map((c) => (
                                       <div key={c.id}>
-                                        <dt>{jt.criteria[c.id].name}</dt>
+                                        <dt>{c.name}</dt>
                                         <dd className="qt-tabular">
-                                          {s[c.column]}/{c.max}
+                                          {s.scores?.[c.id] ?? '—'}/{c.max}
                                         </dd>
                                       </div>
                                     ))}

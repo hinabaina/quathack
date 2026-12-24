@@ -156,8 +156,10 @@ describe('Supabase hardening', { skip, concurrency: false }, () => {
     const capA = participant(); const capB = participant();
     const a = team(capA, `case_id, status|'case1', 'submitted'`);
     const b = team(capB, `case_id, status|'case1', 'submitted'`);
-    psql(`insert into public.judge_scores (round, team_id, judge_id, score_functionality, score_value, score_presentation, score_innovation, score_uiux)
-          values ('online', '${a}', '${judge}', 30, 25, 20, 15, 10), ('online', '${b}', '${judge}', 20, 20, 15, 10, 10)`);
+    psql(`insert into public.judge_scores (round, team_id, judge_id, score_functionality, score_value, score_presentation, score_innovation, score_uiux, scores)
+          select 'online', x.team::uuid, '${judge}', x.f, x.v, x.p, x.i, x.u,
+                 jsonb_build_object('functionality', x.f, 'value', x.v, 'presentation', x.p, 'innovation', x.i, 'uiux', x.u)
+          from (values ('${a}', 30, 25, 20, 15, 10), ('${b}', 20, 20, 15, 10, 10)) as x(team, f, v, p, i, u)`);
     const place = (teamId) => psql(`select coalesce(place_in_case::text, '-') from public.judging_results('online') where team_id = '${teamId}'`);
     assert.equal(place(a), '1');
     assert.equal(place(b), '2');

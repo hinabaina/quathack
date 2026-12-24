@@ -4,7 +4,7 @@ Site of the republican AI hackathon QUATATHON 2027 (Kazakhstan): landing page, a
 profiles, people and team catalogs, join requests and invitations, Kaspi fee receipts, project
 submission, jury scoring and the official regulations (PDF in ru/kz/en).
 
-Facts on the site come from the official Instagram (@quatathon): online stage 26–28 December 2026,
+Facts on the site come from the official Instagram (@quatathon): online stage 27–29 December 2026,
 final on 6 January 2027 in Aktobe, school students in grades 7–12, teams of 2–4, prize pool 850 000 ₸, free registration
 through 18 December, then 3 000 ₸ per team.
 
@@ -22,7 +22,7 @@ through 18 December, then 3 000 ₸ per team.
 | `/teams`, `/teams/:id` | Team catalog, team page, applications; captains manage the team name, description, needed roles, code, members |
 | `/profile` | Edit own public profile: city, bio, skills, Telegram/GitHub/Instagram, "looking for a team", visibility |
 | `/rules` | Regulations with full scoring criteria and PDF downloads |
-| `/judge` | Jury: score assigned teams on 5 weighted criteria |
+| `/judge` | Jury: online stage by the criteria of the team's case, final by the common 5 criteria |
 | `/admin` | Organizers: payments, teams, captain notices, registrations, jury results (ranking, CSV, judge assignment), cases (opening time, files, check of all submissions) |
 
 Participants include minors, so the catalogs and profiles are visible only to signed-in users, and phone
@@ -78,7 +78,7 @@ changes only inside the window, fee only for teams created after `fee_free_until
 4. Jury: the jury is the organizing team. Admins score projects in `/judge`; extra jury accounts are
    assigned in `/admin` → jury results (the account must exist in Authentication first).
 5. Cases: this repository is public, so case texts are never committed before publication. They are
-   loaded straight into `public.cases`; data files are uploaded in `/admin` → cases. Row-level security
+   loaded straight into `public.cases`; `requirements.criteria` holds the ids and maximums the jury scores by; data files are uploaded in `/admin` → cases. Row-level security
    and storage policies keep both closed until `cases_publish_at`.
 6. Deploy the Edge Function `supabase/functions/check-submission` (JWT verification on). It opens the
    links of a submission and writes the report to `public.submission_checks`.

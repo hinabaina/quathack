@@ -7,16 +7,40 @@
 
 export const ROUNDS = ['online', 'final'];
 
-// 100-point scale from the regulations; `column` is the judge_scores column, `arg` the RPC argument.
+// Common 100-point scale: the final and teams without a case. In the online stage every case has its
+// own criteria (supabase/migrations/20270104_case_judging.sql), see describeCriteria. `column` is the old judge_scores column.
 export const CRITERIA = [
-  { id: 'functionality', column: 'score_functionality', avg: 'avg_functionality', arg: 'p_functionality', max: 30 },
-  { id: 'value', column: 'score_value', avg: 'avg_value', arg: 'p_value', max: 25 },
-  { id: 'presentation', column: 'score_presentation', avg: 'avg_presentation', arg: 'p_presentation', max: 20 },
-  { id: 'innovation', column: 'score_innovation', avg: 'avg_innovation', arg: 'p_innovation', max: 15 },
-  { id: 'uiux', column: 'score_uiux', avg: 'avg_uiux', arg: 'p_uiux', max: 10 },
+  { id: 'functionality', column: 'score_functionality', max: 30 },
+  { id: 'value', column: 'score_value', max: 25 },
+  { id: 'presentation', column: 'score_presentation', max: 20 },
+  { id: 'innovation', column: 'score_innovation', max: 15 },
+  { id: 'uiux', column: 'score_uiux', max: 10 },
 ];
 
-export const MAX_TOTAL = CRITERIA.reduce((sum, c) => sum + c.max, 0);
+/** Points of the scale without bonus criteria, which are added on top. */
+export const maxTotal = (criteria = CRITERIA) => criteria.reduce((sum, c) => sum + (c.bonus ? 0 : c.max), 0);
+export const MAX_TOTAL = maxTotal();
+
+/**
+ * Criteria with their texts for the screen.
+ * base: [{ id, max, bonus }] from the database (null = the common scale); caseCriteria: the same criteria in
+ * the texts of the case; common: judgeText.criteria.
+ */
+export function describeCriteria(base, caseCriteria, common) {
+  const list = base?.length ? base : CRITERIA;
+  return list.map((c) => {
+    const own = caseCriteria?.find((item) => item.id === c.id);
+    const shared = common?.[c.id];
+    return {
+      id: c.id,
+      max: c.max,
+      bonus: Boolean(c.bonus),
+      name: own?.name || shared?.name || c.id,
+      hints: own?.checks || shared?.hints || [],
+      levels: own?.levels || [],
+    };
+  });
+}
 export const COMMENT_MAX = 1000;
 export const JUDGE_CASES = ['case1', 'case2', 'case3'];
 
@@ -93,9 +117,9 @@ const row = (result) =>
   result.error ? result : { data: Array.isArray(result.data) ? result.data[0] ?? null : result.data ?? null, error: null };
 
 /** Sum of criterion scores; null when any score is missing. */
-export function totalOf(scores) {
+export function totalOf(scores, criteria = CRITERIA) {
   let sum = 0;
-  for (const c of CRITERIA) {
+  for (const c of criteria) {
     const v = scores?.[c.id];
     if (v === null || v === undefined || v === '' || !Number.isFinite(Number(v))) return null;
     sum += Number(v);
@@ -104,8 +128,8 @@ export function totalOf(scores) {
 }
 
 /** Ids of criteria whose value is missing, fractional or outside 0..max. */
-export function invalidCriteria(scores) {
-  return CRITERIA.filter((c) => {
+export function invalidCriteria(scores, criteria = CRITERIA) {
+  return criteria.filter((c) => {
     const v = scores?.[c.id];
     if (v === null || v === undefined || v === '') return true;
     const n = Number(v);
@@ -113,29 +137,26 @@ export function invalidCriteria(scores) {
   }).map((c) => c.id);
 }
 
-/** Criterion values of a judge_list_teams / judge_scores row as { functionality, value, ... }. */
-export function scoresFromRow(r) {
+/** Criterion values of a judge_list_teams / judge_scores row as { criterion id: points or null }. */
+export function scoresFromRow(r, criteria = CRITERIA) {
   const out = {};
-  for (const c of CRITERIA) out[c.id] = r?.[c.column] ?? null;
+  for (const c of criteria) out[c.id] = r?.scores?.[c.id] ?? r?.[c.column] ?? null;
   return out;
 }
 
 // --- Judge -------------------------------------------------------------------
 
 /** Rows: team_id, team_name, case_id, team_status, member_count, repo_url, video_url, pdf_url,
- *  demo_url, description, submitted_at, score_* (own sheet or null), total, comment, scored_at. */
+ *  demo_url, description, submitted_at, scores (own sheet or null), total, comment, scored_at,
+ *  criteria (the scale of this team in this round). */
 export async function listJudgeTeams(round) {
-  return rows(await rpc('judge_list_teams', { p_round: round }));
+  return rows(await rpc('judge_teams', { p_round: round }));
 }
 
 /** Saves the caller's sheet; data is the judge_scores row. */
 export async function saveScore({ round, teamId, scores, comment }) {
-  const args = { p_round: round, p_team_id: teamId, p_comment: comment ?? null };
-  for (const c of CRITERIA) {
-    const v = scores?.[c.id];
-    args[c.arg] = v === null || v === undefined || v === '' ? null : Number(v);
-  }
-  return row(await rpc('judge_save_score', args));
+  const points = Object.fromEntries(Object.entries(scores || {}).map(([id, v]) => [id, v === null || v === '' ? null : Number(v)]));
+  return row(await rpc('judge_save_scores', { p_round: round, p_team_id: teamId, p_scores: points, p_comment: comment ?? null }));
 }
 
 /** { online: { is_open, results_published }, final: {...} } */
@@ -162,14 +183,14 @@ export async function getJudgingSettings() {
 
 // --- Admin -------------------------------------------------------------------
 
-/** Rows: team_id, team_name, case_id, team_status, scores_count, avg_* , total, place_in_case. */
+/** Rows: team_id, team_name, case_id, team_status, scores_count, averages, total, place_in_case. */
 export async function adminResults(round) {
-  return rows(await rpc('admin_results', { p_round: round }));
+  return rows(await rpc('admin_team_results', { p_round: round }));
 }
 
-/** Rows: id, team_id, judge_id, judge_name, judge_case_id, score_*, total, comment, updated_at. */
+/** Rows: id, team_id, judge_id, judge_name, judge_case_id, scores, total, comment, updated_at. */
 export async function adminRoundScores(round) {
-  return rows(await rpc('admin_round_scores', { p_round: round }));
+  return rows(await rpc('admin_score_sheets', { p_round: round }));
 }
 
 export async function adminSetJudging(round, { isOpen = null, resultsPublished = null } = {}) {
@@ -220,40 +241,44 @@ export async function myTeamResults(round) {
 
 const num = (v) => (v === null || v === undefined ? '' : Number(v));
 
+/** Every criterion used by the listed cases, in order: files with several cases keep one column per criterion. */
+function csvColumns(caseIds, labels) {
+  const columns = [];
+  for (const caseId of [...new Set(caseIds)]) {
+    for (const c of labels.criteriaOf(caseId)) {
+      const title = `${c.name} (${c.bonus ? '+' : ''}${c.max})`;
+      const same = columns.find((column) => column.title === title);
+      if (same) same.ids[caseId ?? ''] = c.id;
+      else columns.push({ title, ids: { [caseId ?? '']: c.id } });
+    }
+  }
+  return columns;
+}
+
 /**
  * Rows for downloadCsv: ranking of one round.
- * labels: { round, case, place, team, status, count, total, criteria: { [id]: name }, caseName(id), roundName(id) }
+ * labels: { round, case, place, team, status, count, total, criteriaOf(caseId), caseName(id), roundName(id) }
  */
 export function resultsCsvRows(round, results, labels) {
-  const header = [
-    labels.round, labels.case, labels.place, labels.team, labels.status, labels.count,
-    ...CRITERIA.map((c) => `${labels.criteria[c.id]} (${c.max})`),
-    `${labels.total} (${MAX_TOTAL})`,
-  ];
+  const columns = csvColumns(results.map((r) => r.case_id ?? null), labels);
   return [
-    header,
+    [labels.round, labels.case, labels.place, labels.team, labels.status, labels.count, ...columns.map((c) => c.title), labels.total],
     ...results.map((r) => [
       labels.roundName(round), labels.caseName(r.case_id), num(r.place_in_case), r.team_name, r.team_status,
-      num(r.scores_count), ...CRITERIA.map((c) => num(r[c.avg])), num(r.total),
+      num(r.scores_count), ...columns.map((c) => num(r.averages?.[c.ids[r.case_id ?? '']])), num(r.total),
     ]),
   ];
 }
 
 /** Rows for downloadCsv: every judge sheet of one round. teamsById maps team_id -> results row. */
 export function sheetsCsvRows(round, sheets, teamsById, labels) {
-  const header = [
-    labels.round, labels.case, labels.team, labels.judge,
-    ...CRITERIA.map((c) => `${labels.criteria[c.id]} (${c.max})`),
-    `${labels.total} (${MAX_TOTAL})`, labels.comment, labels.updated,
-  ];
+  const caseOf = (s) => teamsById[s.team_id]?.case_id ?? null;
+  const columns = csvColumns(sheets.map(caseOf), labels);
   return [
-    header,
-    ...sheets.map((s) => {
-      const team = teamsById[s.team_id];
-      return [
-        labels.roundName(round), labels.caseName(team?.case_id ?? null), team?.team_name ?? s.team_id, s.judge_name,
-        ...CRITERIA.map((c) => num(s[c.column])), num(s.total), s.comment ?? '', s.updated_at ?? '',
-      ];
-    }),
+    [labels.round, labels.case, labels.team, labels.judge, ...columns.map((c) => c.title), labels.total, labels.comment, labels.updated],
+    ...sheets.map((s) => [
+      labels.roundName(round), labels.caseName(caseOf(s)), teamsById[s.team_id]?.team_name ?? s.team_id, s.judge_name,
+      ...columns.map((c) => num(s.scores?.[c.ids[caseOf(s) ?? '']])), num(s.total), s.comment ?? '', s.updated_at ?? '',
+    ]),
   ];
 }

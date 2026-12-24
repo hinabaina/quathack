@@ -5,7 +5,7 @@ export const judgeText = {
   ru: {
     kicker: 'ЖЮРИ',
     title: 'Оценивание проектов',
-    subtitle: 'Оцените каждую назначенную вам команду по пяти критериям 100-балльной шкалы. Оценки видят только организаторы до публикации итогов.',
+    subtitle: 'Оцените каждую назначенную вам команду по критериям её кейса, в финале — по единой 100-балльной шкале. Оценки видят только организаторы до публикации итогов.',
     loading: 'Загрузка…',
     notConfigured: 'Подключение к базе данных не настроено.',
     signInTitle: 'Нужно войти',
@@ -114,7 +114,7 @@ export const judgeText = {
     },
     panel: {
       title: 'Оценки жюри',
-      subtitle: 'Рейтинг по этапу и кейсу: среднее по каждому критерию, итог — сумма средних. При равенстве выше команда с большей работоспособностью, затем — с большей практической пользой.',
+      subtitle: 'Рейтинг по этапу и кейсу: среднее по каждому критерию, итог — сумма средних. При равенстве выше команда с большим баллом по первому критерию, затем — по второму.',
       caseFilter: 'Кейс',
       allCases: 'Все кейсы',
       settingsTitle: 'Настройки этапа',
@@ -177,7 +177,7 @@ export const judgeText = {
   kz: {
     kicker: 'ҚАЗЫЛАР',
     title: 'Жобаларды бағалау',
-    subtitle: 'Сізге тағайындалған әр команданы 100 балдық шкаланың бес критерийі бойынша бағалаңыз. Қорытынды жарияланғанға дейін бағаларды тек ұйымдастырушылар көреді.',
+    subtitle: 'Сізге тағайындалған әр команданы оның кейсінің критерийлері бойынша, ал финалда бірыңғай 100 балдық шкала бойынша бағалаңыз. Қорытынды жарияланғанға дейін бағаларды тек ұйымдастырушылар көреді.',
     loading: 'Жүктелуде…',
     notConfigured: 'Дерекқорға қосылу бапталмаған.',
     signInTitle: 'Кіру қажет',
@@ -286,7 +286,7 @@ export const judgeText = {
     },
     panel: {
       title: 'Қазылар бағалары',
-      subtitle: 'Кезең мен кейс бойынша рейтинг: әр критерий бойынша орташа балл, қорытынды — орташалардың қосындысы. Тең болса, жұмыс істеу қабілеті жоғары, одан кейін практикалық пайдасы жоғары команда жоғары тұрады.',
+      subtitle: 'Кезең мен кейс бойынша рейтинг: әр критерий бойынша орташа балл, қорытынды — орташалардың қосындысы. Тең болса, бірінші критерий бойынша, одан кейін екінші критерий бойынша балы көп команда жоғары тұрады.',
       caseFilter: 'Кейс',
       allCases: 'Барлық кейс',
       settingsTitle: 'Кезең баптаулары',
@@ -349,7 +349,7 @@ export const judgeText = {
   en: {
     kicker: 'JURY',
     title: 'Project scoring',
-    subtitle: 'Score every team assigned to you on the five criteria of the 100-point scale. Until results are published, only the organizers see the scores.',
+    subtitle: 'Score every team assigned to you on the criteria of its case, and in the final on the common 100-point scale. Until results are published, only the organizers see the scores.',
     loading: 'Loading…',
     notConfigured: 'The database connection is not configured.',
     signInTitle: 'Sign in required',
@@ -458,7 +458,7 @@ export const judgeText = {
     },
     panel: {
       title: 'Jury scores',
-      subtitle: 'Ranking by stage and case: the average of each criterion, total = sum of the averages. On a tie, the team with higher functionality ranks higher, then the one with higher practical value.',
+      subtitle: 'Ranking by stage and case: the average of each criterion, total = sum of the averages. On a tie, the team with the higher score on the first criterion ranks higher, then on the second.',
       caseFilter: 'Case',
       allCases: 'All cases',
       settingsTitle: 'Stage settings',

@@ -189,6 +189,43 @@ describe('Cases opened by date', { skip, concurrency: false }, () => {
     sql("update public.cases set is_active = true where id = 'case3'");
   });
 
+  it('the online stage is scored by the criteria of the case, the final by the common scale', async () => {
+    const rounds = sql("select json_agg(s) from public.judging_settings s");
+    sql(`update public.cases set requirements = '{"criteria": [{"id": "a", "max": 60}, {"id": "b", "max": 40}, {"id": "extra", "max": 10, "bonus": true}]}' where id = 'case2';
+         insert into public.submissions (team_id, repo_url, video_url, pdf_url, description, self_made_confirmed)
+         values ('${teamId}', 'https://a.kz', 'https://a.kz', 'https://a.kz', 'x', true);
+         update public.judging_settings set is_open = true`);
+    try {
+      const save = (scores, round = 'online', token = users.admin.token) => rpc(
+        'judge_save_scores', { p_round: round, p_team_id: teamId, p_scores: scores, p_comment: null }, token,
+      );
+      for (const bad of [null, [], {}, { a: 60, b: 40 }, { a: 61, b: 0, extra: 0 }, { a: 1.5, b: 0, extra: 0 }, { a: -1, b: 0, extra: 0 },
+        { a: null, b: 0, extra: 0 }, { a: 1, b: 1, extra: 1, more: 1 }, { functionality: 30, value: 25, presentation: 20, innovation: 15, uiux: 10 }]) {
+        assert.equal((await save(bad)).data.message, 'out_of_range', JSON.stringify(bad));
+      }
+      assert.equal((await save({ a: 50, b: 30, extra: 5 }, 'online', users.captain.token)).data.message, 'not_judge');
+      const saved = await save({ a: 50, b: 30, extra: 5 });
+      assert.equal(saved.status, 200, JSON.stringify(saved.data));
+      assert.equal(saved.data.total, 85);
+
+      const listed = (await rpc('judge_teams', { p_round: 'online' }, users.admin.token)).data.find((r) => r.team_id === teamId);
+      assert.deepEqual(listed.scores, { a: 50, b: 30, extra: 5 });
+      assert.deepEqual(listed.criteria.map((c) => c.id), ['a', 'b', 'extra']);
+      const result = (await rpc('admin_team_results', { p_round: 'online' }, users.admin.token)).data.find((r) => r.team_id === teamId);
+      assert.deepEqual([result.total, result.averages], [85, { a: 50, b: 30, extra: 5 }]);
+
+      sql(`update public.teams set status = 'finalist' where id = '${teamId}'`);
+      assert.equal((await save({ a: 50, b: 30, extra: 5 }, 'final')).data.message, 'out_of_range');
+      const final = await save({ functionality: 30, value: 25, presentation: 20, innovation: 15, uiux: 10 }, 'final');
+      assert.deepEqual([final.data.total, final.data.score_functionality], [100, 30]);
+    } finally {
+      sql(`delete from public.submissions where team_id = '${teamId}';
+           update public.teams set status = 'draft' where id = '${teamId}';
+           update public.cases set requirements = '{"video_max_min": 3}' where id = 'case2';
+           update public.judging_settings s set is_open = o.is_open from json_populate_recordset(null::public.judging_settings, '${rounds}') o where o.round = s.round`);
+    }
+  });
+
   it('jury members can be assigned to the third case', async () => {
     const set = await rpc('admin_set_judge', { p_profile_id: users.outsider.id, p_case_id: 'case3' }, users.admin.token);
     assert.equal(set.status, 200, JSON.stringify(set.data));

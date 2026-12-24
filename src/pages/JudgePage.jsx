@@ -3,22 +3,27 @@ import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, ExternalLink, RefreshCw, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useCases } from '../hooks/useCases';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { casesText } from '../i18n/cases';
 import { fill, judgeText } from '../i18n/judge';
+import { caseText, levelOf } from '../lib/cases';
 import {
   COMMENT_MAX,
-  CRITERIA,
-  MAX_TOTAL,
   ROUNDS,
+  describeCriteria,
   getJudgingSettings,
   invalidCriteria,
   listJudgeTeams,
+  maxTotal,
   saveScore,
   scoresFromRow,
   totalOf,
 } from '../lib/judging';
+import { CriterionLevels } from './CaseContent';
 import '../styles/portal.css';
 import '../styles/judge.css';
+import '../styles/cases.css';
 
 const LOCALES = { ru: 'ru-RU', kz: 'kk-KZ', en: 'en-GB' };
 const SAFE_URL = /^https:\/\//i;
@@ -33,10 +38,7 @@ function readStoredDraft(userId, round, teamId) {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || typeof parsed.scores !== 'object') return null;
     const scores = {};
-    for (const c of CRITERIA) {
-      const v = parsed.scores?.[c.id];
-      scores[c.id] = v === null || v === undefined || v === '' ? null : Number(v);
-    }
+    for (const [id, v] of Object.entries(parsed.scores || {})) scores[id] = v === null || v === '' ? null : Number(v);
     return { scores, comment: typeof parsed.comment === 'string' ? parsed.comment.slice(0, COMMENT_MAX) : '' };
   } catch {
     return null;
@@ -63,9 +65,10 @@ function clearStoredDraft(userId, round, teamId) {
 }
 
 const sameDraft = (a, b) =>
-  CRITERIA.every((c) => (a.scores[c.id] ?? null) === (b.scores[c.id] ?? null)) && (a.comment || '') === (b.comment || '');
+  [...new Set([...Object.keys(a.scores), ...Object.keys(b.scores)])].every((id) => (a.scores[id] ?? null) === (b.scores[id] ?? null))
+  && (a.comment || '') === (b.comment || '');
 
-const savedDraftOf = (team) => ({ scores: scoresFromRow(team), comment: team?.comment || '' });
+const savedDraftOf = (team) => ({ scores: scoresFromRow(team, team?.criteria || undefined), comment: team?.comment || '' });
 
 export default function JudgePage() {
   const { language } = useLanguage();
@@ -75,6 +78,7 @@ export default function JudgePage() {
   const role = profile?.role;
   const allowed = role === 'judge' || role === 'admin';
   const userId = user?.id || null;
+  const cases = useCases(Boolean(user) && allowed);
 
   const [round, setRound] = useState('online');
   const [tick, setTick] = useState(0);
@@ -105,7 +109,8 @@ export default function JudgePage() {
       const restored = {};
       for (const team of teams) {
         const stored = readStoredDraft(userId, round, team.team_id);
-        if (!stored) continue;
+        // A draft made for another scale (the criteria of the case changed) cannot be continued.
+        if (!stored || !Object.keys(stored.scores).every((id) => id in savedDraftOf(team).scores)) continue;
         if (sameDraft(stored, savedDraftOf(team))) {
           clearStoredDraft(userId, round, team.team_id);
         } else {
@@ -124,6 +129,11 @@ export default function JudgePage() {
   const teams = current.teams;
   const isOpen = Boolean(current.settings?.[round]?.is_open);
   const selected = teams.find((t) => t.team_id === selectedId) || null;
+  const { byId } = cases;
+  const criteria = useMemo(
+    () => (selected ? describeCriteria(selected.criteria, caseText(byId(selected.case_id), language).text?.criteria, jt.criteria) : []),
+    [selected, byId, language, jt],
+  );
   const draftKey = selected ? `${round}:${selected.team_id}` : '';
   const draft = (selected && drafts[draftKey]) || (selected ? savedDraftOf(selected) : null);
   const dirty = Boolean(selected && drafts[draftKey] && !sameDraft(drafts[draftKey], savedDraftOf(selected)));
@@ -169,7 +179,7 @@ export default function JudgePage() {
     if (!selected || !draft || !isOpen) return;
     const key = draftKey;
     const teamId = selected.team_id;
-    const bad = invalidCriteria(draft.scores);
+    const bad = invalidCriteria(draft.scores, criteria);
     if (bad.length) {
       setStatus({ key, kind: 'error', code: 'invalid' });
       document.getElementById(`judge-${bad[0]}-number`)?.focus();
@@ -189,8 +199,8 @@ export default function JudgePage() {
         t.team_id === teamId
           ? {
               ...t,
-              ...Object.fromEntries(CRITERIA.map((c) => [c.column, data?.[c.column] ?? draft.scores[c.id]])),
-              total: data?.total ?? totalOf(draft.scores),
+              scores: data?.scores ?? draft.scores,
+              total: data?.total ?? totalOf(draft.scores, criteria),
               comment: data ? data.comment : draft.comment,
               scored_at: data?.updated_at ?? new Date().toISOString(),
             }
@@ -278,8 +288,9 @@ export default function JudgePage() {
         ? fill(jt.assignment.one, { case: caseName(profile.judge_case_id) })
         : jt.assignment.all;
   const currentStatus = status && status.key === draftKey ? status : null;
-  const total = draft ? totalOf(draft.scores) : null;
-  const invalid = draft ? invalidCriteria(draft.scores) : [];
+  const total = draft ? totalOf(draft.scores, criteria) : null;
+  const invalid = draft ? invalidCriteria(draft.scores, criteria) : [];
+  const caseT = casesText[language] || casesText.ru;
   const errorText = (code) => (code === 'invalid' ? jt.invalid : jt.errors[code] || jt.errors.unknown);
 
   return (
@@ -377,7 +388,7 @@ export default function JudgePage() {
                         <span className="qt-judge-team-name">{team.team_name}</span>
                         <span className="qt-judge-team-meta">{caseName(team.case_id)}</span>
                         <span className={`qt-judge-badge ${scored ? 'is-scored' : ''}`}>
-                          {scored ? fill(jt.scored, { total: `${team.total}/${MAX_TOTAL}` }) : jt.notScored}
+                          {scored ? fill(jt.scored, { total: `${team.total}/${maxTotal(team.criteria || undefined)}` }) : jt.notScored}
                         </span>
                         {hasDraft && <span className="qt-judge-badge is-draft">{jt.draftBadge}</span>}
                       </button>
@@ -442,16 +453,18 @@ export default function JudgePage() {
                     )}
                     {!isOpen && <p className="qt-judge-note">{jt.closed}</p>}
 
-                    {CRITERIA.map((c) => {
-                      const text = jt.criteria[c.id];
-                      const value = draft.scores[c.id];
+                    {criteria.map((c) => {
+                      const value = draft.scores[c.id] ?? null;
+                      const level = levelOf(value, c.max);
                       const hintId = `judge-${c.id}-hint`;
                       const isBad = currentStatus?.code === 'invalid' && invalid.includes(c.id);
                       return (
                         <fieldset key={c.id} className="qt-judge-criterion" disabled={!isOpen}>
                           <legend>
-                            <span>{text.name}</span>
-                            <span className="qt-judge-max">{fill(jt.pointsOf, { max: c.max })}</span>
+                            <span>{c.name}</span>
+                            <span className="qt-judge-max">
+                              {fill(jt.pointsOf, { max: c.max })}{c.bonus && ` · ${caseT.bonusPoints}`}
+                            </span>
                           </legend>
                           <div className="qt-judge-inputs">
                             <input
@@ -461,7 +474,7 @@ export default function JudgePage() {
                               max={c.max}
                               step={1}
                               value={value ?? 0}
-                              aria-label={text.name}
+                              aria-label={c.name}
                               aria-describedby={hintId}
                               aria-valuetext={value === null ? '—' : `${value} / ${c.max}`}
                               className={value === null ? 'is-empty' : ''}
@@ -475,7 +488,7 @@ export default function JudgePage() {
                               step={1}
                               inputMode="numeric"
                               value={value ?? ''}
-                              aria-label={fill(jt.pointsInput, { name: text.name, max: c.max })}
+                              aria-label={fill(jt.pointsInput, { name: c.name, max: c.max })}
                               aria-invalid={isBad || undefined}
                               onChange={(e) => setScore(c, e.target.value)}
                             />
@@ -483,19 +496,23 @@ export default function JudgePage() {
                           <details className="qt-judge-hints">
                             <summary>{jt.whatAssessed}</summary>
                             <ul id={hintId}>
-                              {text.hints.map((h) => (
+                              {c.hints.map((h) => (
                                 <li key={h}>{h}</li>
                               ))}
                             </ul>
+                            {c.levels.length > 0 && <CriterionLevels item={c} ct={caseT} active={level} />}
                           </details>
+                          {c.levels.length > 0 && level >= 0 && (
+                            <p className="qt-judge-level"><strong>{caseT.levels[level]}.</strong> {c.levels[level]}</p>
+                          )}
                         </fieldset>
                       );
                     })}
 
                     <div className="qt-judge-total">
                       <span>{jt.total}</span>
-                      <output htmlFor={CRITERIA.map((c) => `judge-${c.id}-number`).join(' ')}>
-                        <strong>{total ?? '—'}</strong> / {MAX_TOTAL}
+                      <output htmlFor={criteria.map((c) => `judge-${c.id}-number`).join(' ')}>
+                        <strong>{total ?? '—'}</strong> / {maxTotal(criteria)}
                       </output>
                     </div>
 

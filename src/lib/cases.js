@@ -15,6 +15,16 @@ export function caseText(item, language) {
   return { text, translated: Boolean(item?.content?.[language]) };
 }
 
+/** Point ranges of the four levels of a criterion, best first: 85, 60 and 30 % of its maximum. */
+export function levelRanges(max) {
+  const [top, good, part] = [0.85, 0.6, 0.3].map((share) => Math.ceil(share * max - 1e-9));
+  return [[top, max], [good, top - 1], [part, good - 1], [0, part - 1]];
+}
+
+/** Index of the level for a score, or -1 when there is no score yet. */
+export const levelOf = (value, max) => (value === null || value === undefined ? -1
+  : levelRanges(max).findIndex(([from, to]) => value >= from && value <= to));
+
 export async function listCaseFiles(caseId) {
   const { data, error } = await supabase.storage.from('case-files').list(caseId, { sortBy: { column: 'name', order: 'asc' } });
   // Folders and the placeholder of an empty folder have no id.

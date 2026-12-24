@@ -51,9 +51,9 @@ export const rulesContent = {
       subtitle:
         'Регламент участия, регистрации, проведения онлайн-этапа и очного финала, критериев оценивания, награждения и защиты персональных данных.',
       versionLabel: 'Версия',
-      version: '1.0',
+      version: '1.1',
       dateLabel: 'Дата утверждения',
-      effectiveDate: '15.12.2026',
+      effectiveDate: '24.12.2026',
       timezoneNote: 'Все даты и сроки указаны по времени Казахстана (UTC+5).',
       footerDoc: 'QUATATHON 2027 · Положение о проведении республиканского AI-хакатона',
       pageLabel: 'Стр.',
@@ -200,17 +200,17 @@ export const rulesContent = {
           },
           {
             num: '4.2',
-            text: 'Онлайн-этап (26–28 декабря 2026 года, UTC+5):',
+            text: 'Онлайн-этап (27–29 декабря 2026 года, UTC+5):',
             bullets: [
-              'начало этапа — 26 декабря 2026 года: кейсы онлайн-этапа публикуются на сайте и в официальных каналах в начале этапа;',
-              'продолжительность этапа — 2 дня на анализ бизнес-задачи и разработку работающего AI-прототипа;',
+              'начало этапа — 27 декабря 2026 года: кейсы онлайн-этапа публикуются на сайте и в официальных каналах в начале этапа;',
+              'продолжительность этапа — 3 дня на анализ бизнес-задачи и разработку работающего AI-прототипа;',
               'после публикации кейсов капитан выбирает конкурсный кейс для своей команды в личном кабинете;',
-              'дедлайн сдачи решений — 28 декабря 2026 года, 23:59 (UTC+5) через форму сдачи в личном кабинете.',
+              'дедлайн сдачи решений — 29 декабря 2026 года, 23:59 (UTC+5) через форму сдачи в личном кабинете.',
             ],
           },
           {
             num: '4.3',
-            text: 'Отбор финалистов: после завершения онлайн-этапа жюри оценивает проекты по единой 100-балльной шкале (раздел 6), и авторы лучших проектов по рейтингу получают приглашение в финал. Число мест в финале, список финалистов и порядок подтверждения участия определяются организаторами и публикуются на сайте и в официальных каналах после проверки работ.',
+            text: 'Отбор финалистов: после завершения онлайн-этапа жюри оценивает проекты по критериям выбранного кейса (раздел 6), и авторы лучших проектов по рейтингу получают приглашение в финал. Число мест в финале, список финалистов и порядок подтверждения участия определяются организаторами и публикуются на сайте и в официальных каналах после проверки работ.',
           },
           {
             num: '4.4',
@@ -235,11 +235,11 @@ export const rulesContent = {
         clauses: [
           {
             num: '5.1',
-            text: 'Решение онлайн-этапа сдаёт капитан команды в личном кабинете на сайте до дедлайна — 28 декабря 2026 года, 23:59 (UTC+5). Порядок сдачи решения в финале определяется организаторами и сообщается финалистам.',
+            text: 'Решение онлайн-этапа сдаёт капитан команды в личном кабинете на сайте до дедлайна — 29 декабря 2026 года, 23:59 (UTC+5). Порядок сдачи решения в финале определяется организаторами и сообщается финалистам.',
           },
           {
             num: '5.2',
-            text: 'Обязательный состав сдаваемых материалов (в виде активных ссылок):',
+            text: 'Обязательный состав сдаваемых материалов (в виде активных ссылок). Если в условии кейса указаны другие лимиты видео и PDF или дополнительные требования, действует условие кейса:',
             bullets: [
               'публичный репозиторий с исходным кодом проекта и файлом README, содержащим понятную инструкцию по установке, настройке переменных и запуску;',
               'видео-демонстрация работы прототипа продолжительностью до 3 минут, наглядно показывающая ключевой пользовательский сценарий;',
@@ -275,7 +275,7 @@ export const rulesContent = {
         clauses: [
           {
             num: '6.1',
-            text: 'Проекты онлайн-этапа и очного финала оцениваются по единой 100-балльной шкале из пяти критериев: «Работоспособность и техническая сложность» — 30 баллов, «Практическая польза для партнёра» — 25, «Презентация и ответы жюри» — 20, «Инновационность» — 15, «UI/UX» — 10. Что оценивается по каждому критерию, шкала уровней и примеры приведены в таблице и описаниях критериев ниже.',
+            text: 'Проекты онлайн-этапа оцениваются по критериям выбранного кейса: у каждого кейса они свои, в сумме дают 100 баллов и публикуются вместе с кейсом в личном кабинете с описанием четырёх уровней. Если это указано в кейсе, бонусные задания могут добавить баллы сверх 100. Проекты очного финала оцениваются по единой 100-балльной шкале из пяти критериев: «Работоспособность и техническая сложность» — 30 баллов, «Практическая польза для партнёра» — 25, «Презентация и ответы жюри» — 20, «Инновационность» — 15, «UI/UX» — 10. Что оценивается по каждому критерию, шкала уровней и примеры приведены в таблице и описаниях критериев ниже.',
           },
           {
             num: '6.2',
@@ -287,15 +287,15 @@ export const rulesContent = {
           },
           {
             num: '6.4',
-            text: 'Каждый член жюри оценивает проект независимо и не видит оценок других членов жюри. По каждому критерию он выставляет целое число баллов от 0 до максимума критерия, ориентируясь на шкалу уровней ниже, и может оставить комментарий для организаторов. Пока оценивание этапа открыто, член жюри может исправить свою оценку.',
+            text: 'Каждый член жюри оценивает проект независимо и не видит оценок других членов жюри. По каждому критерию он выставляет целое число баллов от 0 до максимума критерия, ориентируясь на описание уровней кейса, а в финале — на шкалу уровней ниже, и может оставить комментарий для организаторов. Пока оценивание этапа открыто, член жюри может исправить свою оценку.',
           },
           {
             num: '6.5',
-            text: 'Итог команды рассчитывается так: по каждому критерию берётся среднее арифметическое баллов всех членов жюри, оценивших проект; итоговый балл — сумма пяти средних (максимум 100). Это равно среднему арифметическому итоговых оценок членов жюри.',
+            text: 'Итог команды рассчитывается так: по каждому критерию берётся среднее арифметическое баллов всех членов жюри, оценивших проект; итоговый балл — сумма этих средних (максимум 100, не считая бонусных баллов кейса). Это равно среднему арифметическому итоговых оценок членов жюри.',
           },
           {
             num: '6.6',
-            text: 'Рейтинг составляется отдельно по каждому кейсу этапа. При равенстве итоговых баллов (тай-брейк) выше стоит команда с большим средним баллом по критерию «Работоспособность и техническая сложность», при дальнейшем равенстве — с большим средним баллом по критерию «Практическая польза для партнёра». Команды, у которых совпадают все три показателя, делят место.',
+            text: 'Рейтинг составляется отдельно по каждому кейсу этапа. При равенстве итоговых баллов (тай-брейк) выше стоит команда с большим средним баллом по первому критерию кейса, при дальнейшем равенстве — по второму. В финале это критерии «Работоспособность и техническая сложность» и «Практическая польза для партнёра». Команды, у которых совпадают все три показателя, делят место.',
           },
           {
             num: '6.7',
@@ -303,7 +303,7 @@ export const rulesContent = {
           },
         ],
         criteriaRubric: {
-          intro: 'Полная таблица критериев, детализация показателей, уровневая шкала (0–100% от веса критерия) и ориентиры для жюри:',
+          intro: 'Критерии очного финала: таблица весов, детализация показателей, уровневая шкала (0–100% от веса критерия) и ориентиры для жюри:',
           totalPoints: 100,
           items: [
             {
@@ -644,9 +644,9 @@ export const rulesContent = {
       subtitle:
         'Қатысу, тіркелу, онлайн-кезең мен бетпе-бет финалды өткізу, жобаларды бағалау критерийлері, марапаттау және дербес деректерді қорғау тәртібі.',
       versionLabel: 'Нұсқа',
-      version: '1.0',
+      version: '1.1',
       dateLabel: 'Бекітілген күні',
-      effectiveDate: '15.12.2026',
+      effectiveDate: '24.12.2026',
       timezoneNote: 'Барлық күндер мен мерзімдер Қазақстан уақытымен (UTC+5) көрсетілген.',
       footerDoc: 'QUATATHON 2027 · Республикалық AI-хакатонды өткізу туралы ереже',
       pageLabel: 'Бет',
@@ -793,17 +793,17 @@ export const rulesContent = {
           },
           {
             num: '4.2',
-            text: 'Онлайн-кезең (2026 жылғы 26–28 желтоқсан, UTC+5):',
+            text: 'Онлайн-кезең (2026 жылғы 27–29 желтоқсан, UTC+5):',
             bullets: [
-              'кезеңнің басталуы — 2026 жылғы 26 желтоқсан: онлайн-кезең кейстері кезең басында сайтта және ресми арналарда жарияланады;',
-              'кезең ұзақтығы — нақты бизнес-міндетті талдауға және жұмыс істейтін AI-прототипті әзірлеуге берілетін 2 күн;',
+              'кезеңнің басталуы — 2026 жылғы 27 желтоқсан: онлайн-кезең кейстері кезең басында сайтта және ресми арналарда жарияланады;',
+              'кезең ұзақтығы — нақты бизнес-міндетті талдауға және жұмыс істейтін AI-прототипті әзірлеуге берілетін 3 күн;',
               'кейстер жарияланғаннан кейін капитан жеке кабинетте өз командасы үшін кейсті таңдайды;',
-              'шешімдерді тапсыру дедлайны — 2026 жылғы 28 желтоқсан, 23:59 (UTC+5), сайттағы жеке кабинеттің тапсыру формасы арқылы.',
+              'шешімдерді тапсыру дедлайны — 2026 жылғы 29 желтоқсан, 23:59 (UTC+5), сайттағы жеке кабинеттің тапсыру формасы арқылы.',
             ],
           },
           {
             num: '4.3',
-            text: 'Финалистерді іріктеу: онлайн-кезең аяқталғаннан кейін қазылар алқасы жобаларды бірыңғай 100 балдық шкала бойынша бағалайды (6-бөлім), рейтинг бойынша үздік жобалардың авторлары финалға шақырылады. Финалдағы орындар саны, финалистер тізімі және қатысуды растау тәртібін ұйымдастырушылар айқындайды және жұмыстар тексерілгеннен кейін сайт пен ресми арналарда жариялайды.',
+            text: 'Финалистерді іріктеу: онлайн-кезең аяқталғаннан кейін қазылар алқасы жобаларды таңдалған кейстің критерийлері бойынша бағалайды (6-бөлім), рейтинг бойынша үздік жобалардың авторлары финалға шақырылады. Финалдағы орындар саны, финалистер тізімі және қатысуды растау тәртібін ұйымдастырушылар айқындайды және жұмыстар тексерілгеннен кейін сайт пен ресми арналарда жариялайды.',
           },
           {
             num: '4.4',
@@ -828,11 +828,11 @@ export const rulesContent = {
         clauses: [
           {
             num: '5.1',
-            text: 'Онлайн-кезең шешімін команда капитаны сайттағы жеке кабинет арқылы дедлайнға дейін — 2026 жылғы 28 желтоқсан, 23:59 (UTC+5) тапсырады. Финалда шешімді тапсыру тәртібін ұйымдастырушылар айқындайды және финалистерге хабарлайды.',
+            text: 'Онлайн-кезең шешімін команда капитаны сайттағы жеке кабинет арқылы дедлайнға дейін — 2026 жылғы 29 желтоқсан, 23:59 (UTC+5) тапсырады. Финалда шешімді тапсыру тәртібін ұйымдастырушылар айқындайды және финалистерге хабарлайды.',
           },
           {
             num: '5.2',
-            text: 'Тапсырылатын міндетті материалдар құрамы (белсенді сілтемелер түрінде):',
+            text: 'Тапсырылатын міндетті материалдар құрамы (белсенді сілтемелер түрінде). Кейс шартында бейне мен PDF үшін басқа лимиттер немесе қосымша талаптар көрсетілсе, кейс шарты қолданылады:',
             bullets: [
               'жобаның бастапқы коды және орнату мен іске қосу нұсқаулығы анық жазылған README файлы бар жария (ашық) репозиторий;',
               'прототиптің жұмысын және негізгі пайдаланушы сценарийін көрнекі түрде көрсететін ұзақтығы 3 минутқа дейінгі бейне-демонстрация;',
@@ -868,7 +868,7 @@ export const rulesContent = {
         clauses: [
           {
             num: '6.1',
-            text: 'Онлайн-кезең мен бетпе-бет финалдың жобалары бес критерийден тұратын бірыңғай 100 балдық шкала бойынша бағаланады: «Жұмыс істеу қабілеті және техникалық күрделілігі» — 30 балл, «Серіктес үшін практикалық пайдасы» — 25, «Презентация және қазылар сұрақтарына жауаптар» — 20, «Инновациялылығы» — 15, «UI/UX» — 10. Әр критерий бойынша не бағаланатыны, деңгейлер шкаласы және мысалдар төмендегі кестеде және критерийлер сипаттамасында келтірілген.',
+            text: 'Онлайн-кезең жобалары таңдалған кейстің критерийлері бойынша бағаланады: әр кейстің критерийлері өзіндік, қосындысы 100 балл, олар төрт деңгейдің сипаттамасымен бірге кейспен қатар жеке кабинетте жарияланады. Кейсте көрсетілсе, бонустық тапсырмалар 100 балдан тыс қосымша балл бере алады. Бетпе-бет финал жобалары бес критерийден тұратын бірыңғай 100 балдық шкала бойынша бағаланады: «Жұмыс істеу қабілеті және техникалық күрделілігі» — 30 балл, «Серіктес үшін практикалық пайдасы» — 25, «Презентация және қазылар сұрақтарына жауаптар» — 20, «Инновациялылығы» — 15, «UI/UX» — 10. Әр критерий бойынша не бағаланатыны, деңгейлер шкаласы және мысалдар төмендегі кестеде және критерийлер сипаттамасында келтірілген.',
           },
           {
             num: '6.2',
@@ -880,15 +880,15 @@ export const rulesContent = {
           },
           {
             num: '6.4',
-            text: 'Әр қазы жобаны тәуелсіз бағалайды және басқа қазылардың бағаларын көрмейді. Әр критерий бойынша ол төмендегі деңгейлер шкаласын басшылыққа ала отырып, 0-ден критерийдің ең жоғары балына дейінгі бүтін сан қояды және ұйымдастырушыларға арналған пікір қалдыра алады. Кезеңде бағалау ашық тұрғанда қазы өз бағасын түзете алады.',
+            text: 'Әр қазы жобаны тәуелсіз бағалайды және басқа қазылардың бағаларын көрмейді. Әр критерий бойынша ол кейс деңгейлерінің сипаттамасын, ал финалда төмендегі деңгейлер шкаласын басшылыққа ала отырып, 0-ден критерийдің ең жоғары балына дейінгі бүтін сан қояды және ұйымдастырушыларға арналған пікір қалдыра алады. Кезеңде бағалау ашық тұрғанда қазы өз бағасын түзете алады.',
           },
           {
             num: '6.5',
-            text: 'Команданың қорытындысы былай есептеледі: әр критерий бойынша жобаны бағалаған барлық қазылардың балдарының арифметикалық ортасы алынады; қорытынды балл — бес орташа балдың қосындысы (ең көбі 100). Бұл қазылардың қорытынды бағаларының арифметикалық ортасына тең.',
+            text: 'Команданың қорытындысы былай есептеледі: әр критерий бойынша жобаны бағалаған барлық қазылардың балдарының арифметикалық ортасы алынады; қорытынды балл — осы орташа балдардың қосындысы (кейстің бонустық балдарын есептемегенде, ең көбі 100). Бұл қазылардың қорытынды бағаларының арифметикалық ортасына тең.',
           },
           {
             num: '6.6',
-            text: 'Рейтинг кезеңнің әр кейсі бойынша бөлек құрылады. Қорытынды балдар тең болса (тай-брейк), «Жұмыс істеу қабілеті және техникалық күрделілігі» критерийі бойынша орташа балы жоғары команда жоғары тұрады, бұл да тең болса — «Серіктес үшін практикалық пайдасы» критерийі бойынша орташа балы жоғары команда. Үш көрсеткіші де бірдей командалар орынды бөліседі.',
+            text: 'Рейтинг кезеңнің әр кейсі бойынша бөлек құрылады. Қорытынды балдар тең болса (тай-брейк), кейстің бірінші критерийі бойынша орташа балы жоғары команда жоғары тұрады, бұл да тең болса — екінші критерийі бойынша. Финалда бұл «Жұмыс істеу қабілеті және техникалық күрделілігі» және «Серіктес үшін практикалық пайдасы» критерийлері. Үш көрсеткіші де бірдей командалар орынды бөліседі.',
           },
           {
             num: '6.7',
@@ -896,7 +896,7 @@ export const rulesContent = {
           },
         ],
         criteriaRubric: {
-          intro: 'Критерийлердің толық кестесі, көрсеткіштер тізімі, деңгейлік бағалау шкаласы (критерий салмағының 0–100%) және қазылар алқасына арналған бағдарлар:',
+          intro: 'Бетпе-бет финалдың критерийлері: салмақтар кестесі, көрсеткіштер тізімі, деңгейлік бағалау шкаласы (критерий салмағының 0–100%) және қазылар алқасына арналған бағдарлар:',
           totalPoints: 100,
           items: [
             {
@@ -1237,9 +1237,9 @@ export const rulesContent = {
       subtitle:
         'Rules governing eligibility, registration, online stage, onsite final, evaluation rubric, prizes, academic integrity, and personal data protection.',
       versionLabel: 'Version',
-      version: '1.0',
+      version: '1.1',
       dateLabel: 'Effective Date',
-      effectiveDate: '15.12.2026',
+      effectiveDate: '24.12.2026',
       timezoneNote: 'All dates and deadlines are in Kazakhstan time (UTC+5).',
       footerDoc: 'QUATATHON 2027 · Official Hackathon Regulations',
       pageLabel: 'Page',
@@ -1386,17 +1386,17 @@ export const rulesContent = {
           },
           {
             num: '4.2',
-            text: 'Online Stage (December 26–28, 2026, UTC+5):',
+            text: 'Online Stage (December 27–29, 2026, UTC+5):',
             bullets: [
-              'stage kickoff — December 26, 2026: the online stage cases are published on the website and official channels at the start of the stage;',
-              'duration — 2 days to analyze a real business problem and build a working AI prototype;',
+              'stage kickoff — December 27, 2026: the online stage cases are published on the website and official channels at the start of the stage;',
+              'duration — 3 days to analyze a real business problem and build a working AI prototype;',
               'after cases are published, the captain selects the team competition case in the cabinet;',
-              'submission deadline — December 28, 2026 at 23:59 (UTC+5) via the submission form in the team cabinet.',
+              'submission deadline — December 29, 2026 at 23:59 (UTC+5) via the submission form in the team cabinet.',
             ],
           },
           {
             num: '4.3',
-            text: 'Finalist selection: after the online stage closes, the jury scores projects on the unified 100-point scale (Section 6), and the authors of the top-ranked projects are invited to the final. The number of final slots, the list of finalists, and the confirmation procedure are determined by the organizers and published on the website and official channels after review.',
+            text: 'Finalist selection: after the online stage closes, the jury scores projects on the criteria of the chosen case (Section 6), and the authors of the top-ranked projects are invited to the final. The number of final slots, the list of finalists, and the confirmation procedure are determined by the organizers and published on the website and official channels after review.',
           },
           {
             num: '4.4',
@@ -1421,11 +1421,11 @@ export const rulesContent = {
         clauses: [
           {
             num: '5.1',
-            text: 'The online stage solution is submitted by the team captain in the website cabinet before the deadline — December 28, 2026 at 23:59 (UTC+5). The submission procedure at the final is determined by the organizers and communicated to finalists.',
+            text: 'The online stage solution is submitted by the team captain in the website cabinet before the deadline — December 29, 2026 at 23:59 (UTC+5). The submission procedure at the final is determined by the organizers and communicated to finalists.',
           },
           {
             num: '5.2',
-            text: 'Mandatory deliverables (submitted as accessible links):',
+            text: 'Mandatory deliverables (submitted as accessible links). If the case sets other video and PDF limits or additional requirements, the terms of the case apply:',
             bullets: [
               'public source code repository containing a clear README with installation, environment configuration, and launch instructions;',
               'demo video up to 3 minutes long demonstrating the working prototype and core user workflow;',
@@ -1461,7 +1461,7 @@ export const rulesContent = {
         clauses: [
           {
             num: '6.1',
-            text: 'Projects of the online stage and the onsite final are evaluated on a single 100-point scale of five criteria: “Functionality & Technical Complexity” — 30 points, “Practical Value for the Partner” — 25, “Presentation & Jury Q&A” — 20, “Innovation” — 15, “UI/UX” — 10. What each criterion covers, the level scale and examples are given in the table and the criterion descriptions below.',
+            text: 'Projects of the online stage are evaluated on the criteria of the chosen case: every case has its own criteria, which add up to 100 points and are published together with the case in the cabinet with a description of four levels. If the case says so, bonus tasks may add points on top of 100. Projects of the onsite final are evaluated on a single 100-point scale of five criteria: “Functionality & Technical Complexity” — 30 points, “Practical Value for the Partner” — 25, “Presentation & Jury Q&A” — 20, “Innovation” — 15, “UI/UX” — 10. What each criterion covers, the level scale and examples are given in the table and the criterion descriptions below.',
           },
           {
             num: '6.2',
@@ -1473,15 +1473,15 @@ export const rulesContent = {
           },
           {
             num: '6.4',
-            text: 'Each jury member evaluates a project independently and does not see the scores of other jury members. For each criterion they give a whole number of points from 0 to the criterion maximum, guided by the level scale below, and may leave a comment for the organizers. While scoring for the stage is open, a jury member may correct their score.',
+            text: 'Each jury member evaluates a project independently and does not see the scores of other jury members. For each criterion they give a whole number of points from 0 to the criterion maximum, guided by the level descriptions of the case, and in the final by the level scale below, and may leave a comment for the organizers. While scoring for the stage is open, a jury member may correct their score.',
           },
           {
             num: '6.5',
-            text: 'A team’s result is calculated as follows: for each criterion, the arithmetic mean of the points of all jury members who evaluated the project is taken; the total score is the sum of the five means (maximum 100). This equals the arithmetic mean of the jury members’ total scores.',
+            text: 'A team’s result is calculated as follows: for each criterion, the arithmetic mean of the points of all jury members who evaluated the project is taken; the total score is the sum of these means (maximum 100, not counting the bonus points of the case). This equals the arithmetic mean of the jury members’ total scores.',
           },
           {
             num: '6.6',
-            text: 'The ranking is compiled separately for each case of the stage. If total scores are equal (tie-breaker), the team with the higher mean score for “Functionality & Technical Complexity” ranks higher; if still equal, the team with the higher mean score for “Practical Value for the Partner”. Teams equal on all three share the place.',
+            text: 'The ranking is compiled separately for each case of the stage. If total scores are equal (tie-breaker), the team with the higher mean score on the first criterion of the case ranks higher; if still equal, on the second. In the final these are “Functionality & Technical Complexity” and “Practical Value for the Partner”. Teams equal on all three share the place.',
           },
           {
             num: '6.7',
@@ -1489,7 +1489,7 @@ export const rulesContent = {
           },
         ],
         criteriaRubric: {
-          intro: 'Complete criterion weights, assessment checkpoints, level-by-level scoring scale (0–100% of criterion weight), and benchmark examples:',
+          intro: 'Criteria of the onsite final: criterion weights, assessment checkpoints, level-by-level scoring scale (0–100% of criterion weight), and benchmark examples:',
           totalPoints: 100,
           items: [
             {
