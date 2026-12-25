@@ -200,6 +200,6 @@ export function toSignUpMetadata(data, lang = 'ru') {
 // Mirrors team_fee_kzt and fee_free_until in public.registration_settings.
 export const TEAM_FEE_KZT = 3000;
 export const FEE_FREE_UNTIL = '2026-12-18T23:59:59+05:00';
-export const KASPI_RECIPIENT = { phoneDisplay: '+7 708 471 08 15', phone: '+77084710815', name: 'Өмірәлі Ә.' };
+export const KASPI_RECIPIENT = { phoneDisplay: '+7 708 471 08 15', phone: '+77084710815', name: 'Әмірхан Ө.' };
 export const teamNeedsFee = (teamCreatedAtIso, feeFreeUntil = FEE_FREE_UNTIL) =>
   Date.parse(teamCreatedAtIso) > Date.parse(feeFreeUntil || FEE_FREE_UNTIL);
