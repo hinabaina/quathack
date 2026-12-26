@@ -2,7 +2,7 @@ export const registrationText = {
   ru: {
     eyebrow: 'Регистрация',
     title: 'Регистрация на QUATATHON 2027',
-    subtitle: 'Для школьников 7–12 классов. Приём заявок до 26 декабря 2026, 23:59 (UTC+5). До 18 декабря включительно — бесплатно.',
+    subtitle: 'Для школьников 7–12 классов. Новые команды больше не создаются. Зарегистрироваться и вступить в команду по коду капитана можно до 29 декабря 2026, 23:59 (UTC+5).',
     required: '(обязательно)',
     optional: 'необязательно',
     already: {
@@ -13,12 +13,12 @@ export const registrationText = {
     },
     fieldsToFix: 'Исправьте поля: {count}',
     statusUpcoming: 'Регистрация откроется 14 декабря в 00:00 (UTC+5)',
-    statusClosed: 'Регистрация завершена 26 декабря в 23:59 (UTC+5)',
+    statusClosed: 'Регистрация завершена 29 декабря в 23:59 (UTC+5)',
     aside: {
       title: 'Что происходит после регистрации',
       step1: 'Подтвердите email по ссылке из письма (если письмо с подтверждением пришло).',
       step2: 'Войдите в личный кабинет с теми же email и паролем.',
-      step3Before: 'Капитан создаёт команду и делится её кодом, участники вступают по коду, а капитан может найти недостающих участников в ',
+      step3Before: 'Вступите в команду по коду, который даст капитан, а капитан может найти недостающих участников в ',
       step3Lobby: 'каталоге участников',
       step3After: '.',
       step4: 'Команды, созданные до 18 декабря включительно, участвуют бесплатно. С 19 декабря капитан переводит 3\u00A0000\u00A0₸ за команду одним платежом через Kaspi. Номер для перевода и форма загрузки чека — в кабинете капитана.',
@@ -184,7 +184,7 @@ export const registrationText = {
   kz: {
     eyebrow: 'Тіркелу',
     title: 'QUATATHON 2027-ге тіркелу',
-    subtitle: '7–12-сынып оқушыларына арналған. Өтінімдер 2026 жылғы 26 желтоқсан, 23:59-ға дейін қабылданады (UTC+5). 18 желтоқсанды қоса алғанда — тегін.',
+    subtitle: '7–12-сынып оқушыларына арналған. Жаңа командалар енді құрылмайды. Тіркеліп, капитанның коды арқылы командаға 2026 жылғы 29 желтоқсан, 23:59-ға (UTC+5) дейін қосылуға болады.',
     required: '(міндетті)',
     optional: 'міндетті емес',
     already: {
@@ -195,12 +195,12 @@ export const registrationText = {
     },
     fieldsToFix: 'Түзетілетін өрістер: {count}',
     statusUpcoming: 'Тіркелу 14 желтоқсанда сағат 00:00-де ашылады (UTC+5)',
-    statusClosed: 'Тіркелу 26 желтоқсанда сағат 23:59-да аяқталды (UTC+5)',
+    statusClosed: 'Тіркелу 29 желтоқсанда сағат 23:59-да аяқталды (UTC+5)',
     aside: {
       title: 'Тіркелгеннен кейін не болады',
       step1: 'Хаттағы сілтеме арқылы email-ді растаңыз (егер растау хаты келсе).',
       step2: 'Сол email және құпиясөзбен жеке кабинетке кіріңіз.',
-      step3Before: 'Капитан команда құрып, оның кодын бөліседі, қатысушылар код арқылы қосылады, ал жетпейтін қатысушыларды капитан ',
+      step3Before: 'Капитан берген код арқылы командаға қосылыңыз, ал жетпейтін қатысушыларды капитан ',
       step3Lobby: 'қатысушылар каталогынан',
       step3After: ' таба алады.',
       step4: '18 желтоқсанды қоса алғанда құрылған командалар тегін қатысады. 19 желтоқсаннан бастап капитан команда үшін Kaspi арқылы бір аударыммен 3\u00A0000\u00A0₸ төлейді. Аударым жасалатын нөмір мен түбіртекті жүктеу формасы капитанның жеке кабинетінде.',
@@ -366,7 +366,7 @@ export const registrationText = {
   en: {
     eyebrow: 'Registration',
     title: 'Registration for QUATATHON 2027',
-    subtitle: 'For school students in grades 7–12. Applications until 26 December 2026, 23:59 (UTC+5). Free through 18 December.',
+    subtitle: 'For school students in grades 7–12. New teams are no longer created. You can register and join a team with the captain’s code until 29 December 2026, 23:59 (UTC+5).',
     required: '(required)',
     optional: 'optional',
     already: {
@@ -377,12 +377,12 @@ export const registrationText = {
     },
     fieldsToFix: 'Fields to fix: {count}',
     statusUpcoming: 'Registration opens 14 December at 00:00 (UTC+5)',
-    statusClosed: 'Registration closed on 26 December at 23:59 (UTC+5)',
+    statusClosed: 'Registration closed on 29 December at 23:59 (UTC+5)',
     aside: {
       title: 'What happens after registration',
       step1: 'Confirm your email using the link in the email (if a confirmation email arrived).',
       step2: 'Sign in to your personal cabinet with the same email and password.',
-      step3Before: 'The captain creates a team and shares its code, members join by the code, and the captain can find missing members in the ',
+      step3Before: 'Join a team with the code your captain gives you, and the captain can find missing members in the ',
       step3Lobby: 'participant directory',
       step3After: '.',
       step4: 'Teams created through December 18 participate for free. From December 19, the captain pays 3\u00A0000\u00A0₸ per team in one Kaspi transfer. The captain’s dashboard shows the transfer number and the receipt upload form.',

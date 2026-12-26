@@ -163,12 +163,16 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
   // These tests create teams as participants; keep the free period open while they run
   // (after fee_free_until a team is created only with a receipt, see supabase-receipt-first.test.mjs).
   let feeFreeUntil;
+  let teamWindow; // new teams are closed on 26.12.2026, so the tests open their own window
   before(() => {
     feeFreeUntil = psql("select fee_free_until from public.registration_settings where id");
+    teamWindow = JSON.parse(psql("select json_build_object('closes_at', closes_at, 'teams_close_at', teams_close_at, 'cases_publish_at', cases_publish_at) from public.registration_settings where id"));
+    psql("update public.registration_settings set closes_at = now() + interval '1 day', teams_close_at = now() + interval '1 day', cases_publish_at = now() + interval '1 day' where id");
     psql("update public.registration_settings set fee_free_until = now() + interval '1 day' where id");
   });
   after(() => {
     if (feeFreeUntil) psql(`update public.registration_settings set fee_free_until = '${feeFreeUntil}' where id`);
+    if (teamWindow) psql(`update public.registration_settings set closes_at = '${teamWindow.closes_at}', teams_close_at = '${teamWindow.teams_close_at}', cases_publish_at = '${teamWindow.cases_publish_at}' where id`);
   });
   const users = {};
   const teams = {};
@@ -442,6 +446,19 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
     assertRpcError(ownTeam, 'already_in_team');
   });
 
+  it('after teams_close_at new teams are refused while people still join and leave', () => {
+    const closeTeams = "update public.registration_settings set teams_close_at = now() - interval '1 minute' where id";
+    const codeB = psql(`select join_code from public.teams where id = '${teams.b.id}'`);
+    const run1 = (user, statement) => sqlErrorInRollback(`${closeTeams}; ${asUser(user.id)}; ${statement}`);
+    assert.equal(run1(users.outsider, `insert into public.teams (name, captain_id) values ('Late team', '${users.outsider.id}')`), 'team_creation_closed');
+    assert.equal(run1(users.outsider, `do $$ begin if public.can_upload_new_team_receipt(gen_random_uuid()) then raise exception 'receipt allowed'; end if; end $$`), null);
+    assert.equal(run1(users.solo, `select public.join_team_by_code('${codeB}')`), null);
+    assert.equal(run1(users.solo, `select public.request_to_join('${teams.b.id}')`), null);
+    assert.equal(run1(users.cap2, `select public.invite_to_team('${users.outsider.id}')`), null);
+    assert.equal(run1(users.m3, 'select public.leave_team()'), null);
+    assert.equal(run1(users.cap, `select public.remove_team_member('${users.m3.id}')`), null);
+  });
+
   it('team composition does not change after closes_at', () => {
     const code = teams.a.join_code;
     const codeB = psql(`select join_code from public.teams where id = '${teams.b.id}'`);
@@ -456,7 +473,8 @@ describe('Supabase community: catalog, teams, requests and invitations', { skip,
       [users.cap, `select public.remove_team_member('${users.m3.id}')`],
       [users.outsider, `insert into public.teams (name, captain_id) values ('Late team', '${users.outsider.id}')`],
     ]) {
-      assert.equal(sqlErrorInRollback(`${CLOSE_WINDOW}; ${asUser(user.id)}; ${statement}`), 'registration_closed', statement);
+      const expected = statement.startsWith('insert into public.teams') ? 'team_creation_closed' : 'registration_closed';
+      assert.equal(sqlErrorInRollback(`${CLOSE_WINDOW}; ${asUser(user.id)}; ${statement}`), expected, statement);
     }
     // Direct deletes of team rows are not allowed at all (leave_team / remove_team_member do it).
     assert.equal(sqlErrorInRollback(`${asUser(users.m3.id)}; delete from public.team_members where profile_id = '${users.m3.id}'`),

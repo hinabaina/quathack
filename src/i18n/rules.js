@@ -51,9 +51,9 @@ export const rulesContent = {
       subtitle:
         'Регламент участия, регистрации, проведения онлайн-этапа и очного финала, критериев оценивания, награждения и защиты персональных данных.',
       versionLabel: 'Версия',
-      version: '1.2',
+      version: '1.3',
       dateLabel: 'Дата утверждения',
-      effectiveDate: '26.12.2026',
+      effectiveDate: '27.12.2026',
       timezoneNote: 'Все даты и сроки указаны по времени Казахстана (UTC+5).',
       footerDoc: 'QUATATHON 2027 · Положение о проведении республиканского AI-хакатона',
       pageLabel: 'Стр.',
@@ -148,7 +148,7 @@ export const rulesContent = {
           },
           {
             num: '2.6',
-            text: 'Участник, не имеющий сформированной команды на момент регистрации, может создать аккаунт индивидуально с отметкой о поиске команды, и найти команду через каталог участников на сайте: капитаны могут пригласить его в свою команду. Для участия в онлайн-этапе и сдачи проекта необходимо объединиться в команду из 2–4 человек до закрытия регистрации.',
+            text: 'Участник, не имеющий сформированной команды на момент регистрации, может создать аккаунт индивидуально с отметкой о поиске команды, и найти команду через каталог участников на сайте: капитаны могут пригласить его в свою команду. Для участия в онлайн-этапе и сдачи проекта необходимо объединиться в команду из 2–4 человек до окончания приёма работ.',
           },
         ],
       },
@@ -172,7 +172,7 @@ export const rulesContent = {
               'открытие регистрации: 14 декабря 2026 года, 00:00;',
               'ранняя регистрация (бесплатно): с 14 декабря по 18 декабря 2026 года, 23:59 включительно — 0 ₸ за команду;',
               'основной период регистрации: с 19 декабря 2026 года, 00:00 по 26 декабря 2026 года, 23:59 — единоразовый организационный взнос 3 000 ₸ за всю команду;',
-              'закрытие регистрации и фиксация составов команд: 26 декабря 2026 года, 23:59 (UTC+5).',
+              'последний день создания новых команд: 26 декабря 2026 года, 23:59 (UTC+5); состав существующих команд можно менять до 29 декабря 2026 года, 23:59 (UTC+5).',
             ],
           },
           {
@@ -185,7 +185,7 @@ export const rulesContent = {
           },
           {
             num: '3.6',
-            text: 'После закрытия регистрации (26.12.2026, 23:59 UTC+5) изменение состава команды, переход между командами и регистрация новых участников прекращаются. Актуальные даты регистрации отображаются на сайте; если организаторы их изменят, новые даты публикуются на сайте и в официальных каналах.',
+            text: 'После 26.12.2026, 23:59 (UTC+5) новые команды не создаются. Регистрация участников, вступление в существующую команду, выход из неё и переход между командами возможны до 29.12.2026, 23:59 (UTC+5), после чего составы команд фиксируются. Актуальные даты регистрации отображаются на сайте; если организаторы их изменят, новые даты публикуются на сайте и в официальных каналах.',
           },
         ],
       },
@@ -644,9 +644,9 @@ export const rulesContent = {
       subtitle:
         'Қатысу, тіркелу, онлайн-кезең мен бетпе-бет финалды өткізу, жобаларды бағалау критерийлері, марапаттау және дербес деректерді қорғау тәртібі.',
       versionLabel: 'Нұсқа',
-      version: '1.2',
+      version: '1.3',
       dateLabel: 'Бекітілген күні',
-      effectiveDate: '26.12.2026',
+      effectiveDate: '27.12.2026',
       timezoneNote: 'Барлық күндер мен мерзімдер Қазақстан уақытымен (UTC+5) көрсетілген.',
       footerDoc: 'QUATATHON 2027 · Республикалық AI-хакатонды өткізу туралы ереже',
       pageLabel: 'Бет',
@@ -741,7 +741,7 @@ export const rulesContent = {
           },
           {
             num: '2.6',
-            text: 'Тіркелу кезінде дайын командасы жоқ қатысушы сайтта команда іздеу белгісімен жеке тіркелгі ашып, сайттағы қатысушылар каталогы арқылы команда таба алады: капитандар оны өз командасына шақыра алады. Онлайн-кезеңге қатысу және жобаны тапсыру үшін тіркеу жабылғанға дейін 2–4 адамнан тұратын командаға бірігу қажет.',
+            text: 'Тіркелу кезінде дайын командасы жоқ қатысушы сайтта команда іздеу белгісімен жеке тіркелгі ашып, сайттағы қатысушылар каталогы арқылы команда таба алады: капитандар оны өз командасына шақыра алады. Онлайн-кезеңге қатысу және жобаны тапсыру үшін жұмыстарды қабылдау аяқталғанға дейін 2–4 адамнан тұратын командаға бірігу қажет.',
           },
         ],
       },
@@ -765,7 +765,7 @@ export const rulesContent = {
               'тіркелудің ашылуы: 2026 жылғы 14 желтоқсан, 00:00;',
               'ерте тіркелу (тегін): 2026 жылғы 14 желтоқсаннан 18 желтоқсан, 23:59-ға дейін (қоса алғанда) — команда үшін 0 ₸;',
               'негізгі тіркелу кезеңі: 2026 жылғы 19 желтоқсан, 00:00-ден 26 желтоқсан, 23:59-ға дейін — бүкіл команда үшін біржолғы ұйымдастыру жарнасы 3 000 ₸;',
-              'тіркелудің жабылуы және команда құрамдарын бекіту: 2026 жылғы 26 желтоқсан, 23:59 (UTC+5).',
+              'жаңа команда құрудың соңғы күні: 2026 жылғы 26 желтоқсан, 23:59 (UTC+5); бар командалардың құрамын 2026 жылғы 29 желтоқсан, 23:59-ға (UTC+5) дейін өзгертуге болады.',
             ],
           },
           {
@@ -778,7 +778,7 @@ export const rulesContent = {
           },
           {
             num: '3.6',
-            text: 'Тіркеу жабылғаннан кейін (26.12.2026, 23:59 UTC+5) команда құрамын өзгерту, бір командадан екінші командаға ауысу және жаңа қатысушыларды тіркеу тоқтатылады. Тіркелудің өзекті күндері сайтта көрсетіледі; ұйымдастырушылар оларды өзгертсе, жаңа күндер сайтта және ресми арналарда жарияланады.',
+            text: '26.12.2026, 23:59-дан (UTC+5) кейін жаңа командалар құрылмайды. Қатысушыларды тіркеу, бар командаға қосылу, одан шығу және бір командадан екіншісіне ауысу 29.12.2026, 23:59-ға (UTC+5) дейін мүмкін, содан кейін команда құрамдары бекітіледі. Тіркелудің өзекті күндері сайтта көрсетіледі; ұйымдастырушылар оларды өзгертсе, жаңа күндер сайтта және ресми арналарда жарияланады.',
           },
         ],
       },
@@ -1237,9 +1237,9 @@ export const rulesContent = {
       subtitle:
         'Rules governing eligibility, registration, online stage, onsite final, evaluation rubric, prizes, academic integrity, and personal data protection.',
       versionLabel: 'Version',
-      version: '1.2',
+      version: '1.3',
       dateLabel: 'Effective Date',
-      effectiveDate: '26.12.2026',
+      effectiveDate: '27.12.2026',
       timezoneNote: 'All dates and deadlines are in Kazakhstan time (UTC+5).',
       footerDoc: 'QUATATHON 2027 · Official Hackathon Regulations',
       pageLabel: 'Page',
@@ -1334,7 +1334,7 @@ export const rulesContent = {
           },
           {
             num: '2.6',
-            text: 'A participant registering without an existing team may create an individual account marked as looking for a team and find a team through the participant directory on the website, where captains can invite them. To compete in the online stage and submit a project, participants must form or join a team of 2–4 members before registration closes.',
+            text: 'A participant registering without an existing team may create an individual account marked as looking for a team and find a team through the participant directory on the website, where captains can invite them. To compete in the online stage and submit a project, participants must form or join a team of 2–4 members before submissions close.',
           },
         ],
       },
@@ -1358,7 +1358,7 @@ export const rulesContent = {
               'registration opens: December 14, 2026 at 00:00;',
               'early registration (free): December 14 through December 18, 2026 at 23:59 inclusive — 0 ₸ per team;',
               'standard registration: December 19, 2026 at 00:00 through December 26, 2026 at 23:59 — one-time fee of 3,000 ₸ per team;',
-              'registration closes and team rosters lock: December 26, 2026 at 23:59 (UTC+5).',
+              'last day to create new teams: December 26, 2026 at 23:59 (UTC+5); rosters of existing teams may change until December 29, 2026 at 23:59 (UTC+5).',
             ],
           },
           {
@@ -1371,7 +1371,7 @@ export const rulesContent = {
           },
           {
             num: '3.6',
-            text: 'Once registration closes (26.12.2026, 23:59 UTC+5), roster changes, team transfers, and new registrations are disabled. Current registration dates are shown on the website; if the organizers change them, the new dates are published on the website and official channels.',
+            text: 'After 26.12.2026, 23:59 (UTC+5) no new teams are created. Participants may register, join or leave an existing team, and move between teams until 29.12.2026, 23:59 (UTC+5); after that the rosters are locked. Current registration dates are shown on the website; if the organizers change them, the new dates are published on the website and official channels.',
           },
         ],
       },

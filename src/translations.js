@@ -91,7 +91,7 @@ export const translations = {
         {
           date: '26 дек, 23:59',
           title: 'Конец регистрации',
-          desc: 'Закрытие регистрации участников и фиксация состава команд (UTC+5).',
+          desc: 'Последний день создания новых команд (UTC+5). Вступить в команду по коду можно до 29 декабря.',
         },
         {
           date: '27–29 дек',
@@ -122,7 +122,7 @@ export const translations = {
       title: 'Что нужно делать участнику',
       subtitle: 'Пошаговый маршрут от регистрации до защиты прототипа в финале.',
       steps: [
-        'Зарегистрируйтесь на сайте до 26 декабря, 23:59 (UTC+5): каждый школьник 7–12 классов создаёт личный аккаунт.',
+        'Зарегистрируйтесь на сайте до 29 декабря, 23:59 (UTC+5), чтобы вступить в команду: каждый школьник 7–12 классов создаёт личный аккаунт.',
         'Подтвердите email (если пришло письмо) и войдите в личный кабинет.',
         'Соберите команду из 2–4 человек: капитан создаёт команду в кабинете и делится кодом команды, либо найдите команду в каталогах сайта.',
         'До 18 декабря включительно участие бесплатно (0\u00A0₸). С 19 декабря капитан переводит 3\u00A0000\u00A0₸ за команду через Kaspi и указывает название команды в комментарии. Номер для перевода и форма загрузки чека — в кабинете капитана.',
@@ -337,13 +337,13 @@ export const translations = {
           id: 'after-reg',
           group: 'registration',
           q: 'Какие сроки регистрации и как создать команду?',
-          a: 'Регистрация открыта до 26 декабря 2026, 23:59 (UTC+5). Капитан создаёт команду в личном кабинете и получает код команды, по которому присоединяются остальные участники, либо принимает заявки из каталога /people.',
+          a: 'Новые команды создавались до 26 декабря 2026, 23:59 (UTC+5). Зарегистрироваться и вступить в существующую команду можно до 29 декабря, 23:59: по коду, который даст капитан, или по его приглашению.',
         },
         {
           id: 'login-trouble',
           group: 'registration',
           q: 'Не могу войти или нужно изменить профиль',
-          a: 'Проверьте почту (включая «Спам») для подтверждения email или нажмите «Забыли пароль?» на странице входа. Редактировать профиль и состав команды (до закрытия регистрации) можно в личном кабинете.',
+          a: 'Проверьте почту (включая «Спам») для подтверждения email или нажмите «Забыли пароль?» на странице входа. Редактировать профиль и состав команды (до 29 декабря, 23:59) можно в личном кабинете.',
         },
         {
           id: 'online-stage',
@@ -521,7 +521,7 @@ export const translations = {
         {
           date: '26 жел, 23:59',
           title: 'Тіркелудің жабылуы',
-          desc: 'Қатысушыларды тіркеуді аяқтау және команда құрамын бекіту мерзімі (UTC+5).',
+          desc: 'Жаңа команда құрудың соңғы күні (UTC+5). Командаға код арқылы 29 желтоқсанға дейін қосылуға болады.',
         },
         {
           date: '27–29 жел',
@@ -552,7 +552,7 @@ export const translations = {
       title: 'Қатысушы не істеуі керек',
       subtitle: 'Тіркелуден бастап финалда прототипті қорғауға дейінгі қадамдық жоспар.',
       steps: [
-        'Сайтта 26 желтоқсан 23:59-ға (UTC+5) дейін тіркеліңіз: 7–12-сыныпта оқитын әр қатысушы жеке аккаунт ашады.',
+        'Командаға қосылу үшін сайтта 29 желтоқсан 23:59-ға (UTC+5) дейін тіркеліңіз: 7–12-сыныпта оқитын әр қатысушы жеке аккаунт ашады.',
         'Поштаңыздан email-ді растап (егер хат келсе), жеке кабинетке кіріңіз.',
         '2–4 адамнан тұратын команда жинаңыз: капитан кабинетте команда құрып, команда кодын бөліседі не сайт каталогынан серіктес табыңыз.',
         '18 желтоқсанды қоса алғанда қатысу тегін (0\u00A0₸). 19 желтоқсаннан бастап капитан команда үшін Kaspi арқылы 3\u00A0000\u00A0₸ аударып, түсініктемеге команда атауын жазады. Аударым жасалатын нөмір мен түбіртекті жүктеу формасы капитанның жеке кабинетінде.',
@@ -767,13 +767,13 @@ export const translations = {
           id: 'after-reg',
           group: 'registration',
           q: 'Тіркелу мерзімдері қандай және команданы қалай құрады?',
-          a: 'Тіркелу 2026 жылғы 26 желтоқсан 23:59-ға (UTC+5) дейін ашық. Капитан жеке кабинетте команда құрып, мүшелерді шақыру үшін команда кодын алады не /people каталогынан өтінімдер қабылдайды.',
+          a: 'Жаңа командалар 2026 жылғы 26 желтоқсан 23:59-ға (UTC+5) дейін құрылды. Тіркеліп, бар командаға 29 желтоқсан 23:59-ға дейін капитан берген код немесе оның шақыруы арқылы қосылуға болады.',
         },
         {
           id: 'login-trouble',
           group: 'registration',
           q: 'Кіре алмай жатырмын немесе профильді өзгерту керек',
-          a: 'Email-ді растау үшін поштаңызды (соның ішінде «Спам» бумасын) тексеріңіз немесе кіру бетінде «Құпиясөзді ұмыттыңыз ба?» батырмасын басыңыз. Профиль мен команда құрамын (тіркелу жабылғанға дейін) жеке кабинетте өзгертуге болады.',
+          a: 'Email-ді растау үшін поштаңызды (соның ішінде «Спам» бумасын) тексеріңіз немесе кіру бетінде «Құпиясөзді ұмыттыңыз ба?» батырмасын басыңыз. Профиль мен команда құрамын (29 желтоқсан 23:59-ға дейін) жеке кабинетте өзгертуге болады.',
         },
         {
           id: 'online-stage',
@@ -951,7 +951,7 @@ export const translations = {
         {
           date: 'Dec 26, 23:59',
           title: 'Registration closes',
-          desc: 'Final deadline to register participants and lock team rosters (UTC+5).',
+          desc: 'Last day to create new teams (UTC+5). Joining a team by code stays open until Dec 29.',
         },
         {
           date: 'Dec 27–29',
@@ -982,7 +982,7 @@ export const translations = {
       title: 'What a participant needs to do',
       subtitle: 'Step-by-step path from registration to pitching at the final.',
       steps: [
-        'Register on the website before Dec 26, 23:59 (UTC+5): each school student in grades 7–12 creates an account.',
+        'Register on the website before Dec 29, 23:59 (UTC+5) to join a team: each school student in grades 7–12 creates an account.',
         'Confirm your email if a confirmation link arrives and sign in to your personal cabinet.',
         'Form a team of 2–4 members: the captain creates a team in the cabinet and shares the join code, or find teammates in the site directories.',
         'Registration is free (0\u00A0₸) through December 18. From December 19, the captain pays 3\u00A0000\u00A0₸ per team via Kaspi and includes the team name in the comment. The captain’s dashboard shows the transfer number and the receipt upload form.',
@@ -1197,13 +1197,13 @@ export const translations = {
           id: 'after-reg',
           group: 'registration',
           q: 'What are the registration dates and how do we form a team?',
-          a: 'Registration is open until December 26, 2026, 23:59 (UTC+5). A captain creates a team in the cabinet and gets a join code for teammates, or reviews incoming requests from the /people directory.',
+          a: 'New teams were created until December 26, 2026, 23:59 (UTC+5). You can register and join an existing team until December 29, 23:59 with the captain’s code or an invitation.',
         },
         {
           id: 'login-trouble',
           group: 'registration',
           q: 'I cannot sign in or need to update my profile',
-          a: 'Check your inbox (including Spam) for a confirmation link or use "Forgot password?" on the sign-in page. Profile details and team roster can be updated in your cabinet before registration closes.',
+          a: 'Check your inbox (including Spam) for a confirmation link or use "Forgot password?" on the sign-in page. Profile details and team roster can be updated in your cabinet until December 29, 23:59.',
         },
         {
           id: 'online-stage',

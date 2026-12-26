@@ -137,13 +137,17 @@ async function createConfirmedUser(name, role = 'participant') {
 
 describe('Supabase receipt-first team creation', { skip, concurrency: false }, () => {
   let feeFreeUntil;
+  let teamWindow; // new teams are closed on 26.12.2026, so the tests open their own window
   const teamIds = [];
   before(() => {
     feeFreeUntil = sql('select fee_free_until from public.registration_settings where id');
+    teamWindow = JSON.parse(sql("select json_build_object('closes_at', closes_at, 'teams_close_at', teams_close_at) from public.registration_settings where id"));
+    sql("update public.registration_settings set closes_at = now() + interval '1 day', teams_close_at = now() + interval '1 day' where id");
     sql("update public.registration_settings set fee_free_until = now() - interval '1 minute' where id");
   });
   after(() => {
     if (feeFreeUntil) sql(`update public.registration_settings set fee_free_until = '${feeFreeUntil}' where id`);
+    if (teamWindow) sql(`update public.registration_settings set closes_at = '${teamWindow.closes_at}', teams_close_at = '${teamWindow.teams_close_at}' where id`);
     for (const tid of teamIds) {
       sql(`delete from storage.objects where bucket_id = 'receipts' and name like '${tid}/%'`);
       sql(`delete from public.teams where id = '${tid}'`);

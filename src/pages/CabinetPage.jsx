@@ -27,6 +27,7 @@ import {
 import {
   FEE_FREE_UNTIL,
   KASPI_RECIPIENT,
+  teamCreationClosed,
   ROLES,
   TEAM_FEE_KZT,
   teamNeedsFee,
@@ -166,6 +167,7 @@ export default function CabinetPage() {
   // Fee and free period from registration_settings; the built-in values apply until it has loaded.
   const feeAmount = settings?.team_fee_kzt ?? TEAM_FEE_KZT;
   const feeFreeUntil = settings?.fee_free_until || FEE_FREE_UNTIL;
+  const teamsClosed = teamCreationClosed(settings?.teams_close_at);
 
   const participation =
     profile?.participation || user?.user_metadata?.participation || 'solo';
@@ -680,9 +682,9 @@ export default function CabinetPage() {
   const paymentBadgeClass = !needsFee ? 'qt-status-confirmed' : `qt-status-${paymentStatusKey}`;
 
   const nextStepVariant =
-    participation === 'captain'
+    participation === 'captain' && !teamsClosed
       ? 'captain'
-      : participation === 'member'
+      : participation === 'member' || participation === 'captain'
         ? 'member'
         : 'solo';
 
@@ -1036,12 +1038,18 @@ export default function CabinetPage() {
                   <Compass size={18} aria-hidden="true" />
                   <div className="qt-alert-row">
                     <span>
-                      <strong>{t.portal.cabinet.noTeamTitle}.</strong> {t.portal.cabinet.noTeamDesc}
+                      <strong>{t.portal.cabinet.noTeamTitle}.</strong> {teamsClosed ? t.portal.cabinet.noTeamClosedDesc : t.portal.cabinet.noTeamDesc}
                     </span>
                   </div>
                 </div>
 
                 <div className="qt-portal-team-forms">
+                  {teamsClosed ? (
+                    <div className="qt-subpanel">
+                      <h3>{t.portal.cabinet.teamsClosedTitle}</h3>
+                      <p className="qt-small-muted">{t.portal.cabinet.teamsClosedDesc}</p>
+                    </div>
+                  ) : (
                   <form onSubmit={handleCreateTeam} className="qt-subpanel qt-form" noValidate>
                     <h3>{t.portal.cabinet.createTeamTitle}</h3>
                     <p className="qt-small-muted">{ct.cabinet.createDesc}</p>
@@ -1119,6 +1127,7 @@ export default function CabinetPage() {
                           : t.portal.cabinet.createTeamBtn}
                     </button>
                   </form>
+                  )}
 
                   <form onSubmit={handleJoinTeam} className="qt-subpanel qt-form" noValidate>
                     <h3>{ct.cabinet.joinByCodeTitle}</h3>

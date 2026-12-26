@@ -3,7 +3,7 @@ import { getPerson, getTeamPublic } from '../lib/community.js';
 import { supabase } from '../lib/supabase';
 import { PAGE_SIZE } from '../i18n/community';
 
-const SETTINGS_COLUMNS = 'opens_at, closes_at, team_fee_kzt, fee_free_until, submission_deadline, cases_published';
+const SETTINGS_COLUMNS = 'opens_at, closes_at, teams_close_at, team_fee_kzt, fee_free_until, submission_deadline, cases_published';
 
 /**
  * registration_settings row (readable by everyone): fee, free-until date, deadlines, cases_published.

@@ -115,12 +115,16 @@ describe('Supabase participant registration', { skip, concurrency: false }, () =
   // These tests create teams as participants; keep the free period open while they run
   // (after fee_free_until a team is created only with a receipt, see supabase-receipt-first.test.mjs).
   let feeFreeUntil;
+  let teamWindow; // new teams are closed on 26.12.2026, so the tests open their own window
   before(() => {
     feeFreeUntil = sql("select fee_free_until from public.registration_settings where id");
+    teamWindow = JSON.parse(sql("select json_build_object('teams_close_at', teams_close_at) from public.registration_settings where id"));
+    sql("update public.registration_settings set teams_close_at = now() + interval '1 day' where id");
     sql("update public.registration_settings set fee_free_until = now() + interval '1 day' where id");
   });
   after(() => {
     if (feeFreeUntil) sql(`update public.registration_settings set fee_free_until = '${feeFreeUntil}' where id`);
+    if (teamWindow) sql(`update public.registration_settings set teams_close_at = '${teamWindow.teams_close_at}' where id`);
   });
   let originalWindow;
 

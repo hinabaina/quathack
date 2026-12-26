@@ -3,7 +3,10 @@
 
 // QUATATHON 2027. The database keeps its own copy of the window in public.registration_settings.
 export const REGISTRATION_OPENS_AT = '2026-12-14T00:00:00+05:00';
+// New teams are accepted until this moment (registration_settings.teams_close_at).
 export const REGISTRATION_CLOSES_AT = '2026-12-26T23:59:59+05:00';
+// Accounts and joining or leaving existing teams (registration_settings.closes_at).
+export const ROSTER_CLOSES_AT = '2026-12-29T23:59:59+05:00';
 // Eligibility: school students in grades 7–12. The date of birth is only a sanity check
 // (age 8–25 on 26 December 2026), not an admission rule.
 // Profiles created before this rule may still hold education_level 'college' or 'university'
@@ -92,11 +95,13 @@ export function ageOnReferenceDate(birthDate) {
 
 // Registration window state for a moment in time: 'upcoming' | 'open' | 'closed'.
 // opensAt/closesAt come from registration_settings when loaded; the constants are the fallback.
-export function registrationState(nowMs = Date.now(), opensAt = REGISTRATION_OPENS_AT, closesAt = REGISTRATION_CLOSES_AT) {
+export function registrationState(nowMs = Date.now(), opensAt = REGISTRATION_OPENS_AT, closesAt = ROSTER_CLOSES_AT) {
   if (nowMs < Date.parse(opensAt || REGISTRATION_OPENS_AT)) return 'upcoming';
-  if (nowMs > Date.parse(closesAt || REGISTRATION_CLOSES_AT)) return 'closed';
+  if (nowMs > Date.parse(closesAt || ROSTER_CLOSES_AT)) return 'closed';
   return 'open';
 }
+
+export const teamCreationClosed = (teamsCloseAt = REGISTRATION_CLOSES_AT, nowMs = Date.now()) => nowMs > Date.parse(teamsCloseAt || REGISTRATION_CLOSES_AT);
 
 // Password rules for sign-up and password change: 8–72 bytes with at least one letter and one digit.
 // Returns an ERROR_CODES entry or null.

@@ -52,12 +52,16 @@ describe('Supabase hardening', { skip, concurrency: false }, () => {
   // These tests create teams as participants; keep the free period open while they run
   // (after fee_free_until a team is created only with a receipt, see supabase-receipt-first.test.mjs).
   let feeFreeUntil;
+  let teamWindow; // new teams are closed on 26.12.2026, so the tests open their own window
   before(() => {
     feeFreeUntil = psql("select fee_free_until from public.registration_settings where id");
+    teamWindow = JSON.parse(psql("select json_build_object('closes_at', closes_at, 'teams_close_at', teams_close_at) from public.registration_settings where id"));
+    psql("update public.registration_settings set closes_at = now() + interval '1 day', teams_close_at = now() + interval '1 day' where id");
     psql("update public.registration_settings set fee_free_until = now() + interval '1 day' where id");
   });
   after(() => {
     if (feeFreeUntil) psql(`update public.registration_settings set fee_free_until = '${feeFreeUntil}' where id`);
+    if (teamWindow) psql(`update public.registration_settings set closes_at = '${teamWindow.closes_at}', teams_close_at = '${teamWindow.teams_close_at}' where id`);
   });
   after(() => {
     if (!ids.length) return;

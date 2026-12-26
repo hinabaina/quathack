@@ -260,8 +260,13 @@ select.qt-reg-select {
   gap: 10px;
 }
 
+.qt-reg-cards-3[data-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 @media (max-width: 720px) {
-  .qt-reg-cards-3 {
+  .qt-reg-cards-3,
+  .qt-reg-cards-3[data-count='2'] {
     grid-template-columns: 1fr;
   }
 }

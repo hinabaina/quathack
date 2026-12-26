@@ -20,13 +20,14 @@ import {
   validateRegistration,
   toSignUpMetadata,
   registrationState,
+  teamCreationClosed,
   normalizePhone,
   LIMITS,
   GRADES,
   ROLES,
   PARTICIPATION,
   REGISTRATION_OPENS_AT,
-  REGISTRATION_CLOSES_AT,
+  ROSTER_CLOSES_AT,
   BIRTH_DATE_BOUNDS,
 } from '../../shared/registration.js';
 import { isSupabaseConfigured } from '../lib/supabaseConfig';
@@ -133,7 +134,7 @@ export default function RegistrationSection() {
   const [regState, setRegState] = useState(() => registrationState(Date.now()));
   // Registration window from registration_settings (changed by organizers without a deploy);
   // the built-in dates apply until it loads or when it cannot be read.
-  const [regWindow, setRegWindow] = useState({ opensAt: REGISTRATION_OPENS_AT, closesAt: REGISTRATION_CLOSES_AT });
+  const [regWindow, setRegWindow] = useState({ opensAt: REGISTRATION_OPENS_AT, closesAt: ROSTER_CLOSES_AT });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formAlertKey, setFormAlertKey] = useState(null);
   const [submitErrorAnnounce, setSubmitErrorAnnounce] = useState('');
@@ -170,10 +171,10 @@ export default function RegistrationSection() {
     let active = true;
     const load = () => {
       getSupabaseClient()
-        .then((client) => client?.from('registration_settings').select('opens_at, closes_at').maybeSingle())
+        .then((client) => client?.from('registration_settings').select('opens_at, closes_at, teams_close_at').maybeSingle())
         .then((res) => {
           const row = res?.data;
-          if (active && row?.opens_at && row?.closes_at) setRegWindow({ opensAt: row.opens_at, closesAt: row.closes_at });
+          if (active && row?.opens_at && row?.closes_at) setRegWindow({ opensAt: row.opens_at, closesAt: row.closes_at, teamsCloseAt: row.teams_close_at });
         })
         .catch(() => {});
     };
@@ -479,6 +480,8 @@ export default function RegistrationSection() {
     }, 50);
   };
 
+  // New teams are closed: people register to join an existing team.
+  const participationOptions = teamCreationClosed(regWindow.teamsCloseAt) ? PARTICIPATION.filter((option) => option !== 'captain') : PARTICIPATION;
   const isSubmitDisabled = isSubmitting || regState !== 'open' || !isSupabaseConfigured;
   const activeAlertText = !isSupabaseConfigured
     ? t.alerts.supabaseMissing
@@ -934,8 +937,8 @@ export default function RegistrationSection() {
                       <span className="qt-req" aria-hidden="true">*</span>
                       <span className="qt-visually-hidden"> {t.required}</span>
                     </legend>
-                    <div className="qt-reg-cards-3">
-                      {PARTICIPATION.map((option, idx) => {
+                    <div className="qt-reg-cards-3" data-count={participationOptions.length}>
+                      {participationOptions.map((option, idx) => {
                         const Icon = PARTICIPATION_ICONS[option] || Compass;
                         const item = t.fields.participation[option];
                         return (

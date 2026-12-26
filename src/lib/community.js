@@ -5,6 +5,7 @@
 const ERROR_CODES = [
   'not_authenticated',
   'registration_closed',
+  'team_creation_closed',
   'team_full',
   'already_in_team',
   'not_captain',
