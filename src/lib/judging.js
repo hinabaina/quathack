@@ -150,7 +150,15 @@ export function scoresFromRow(r, criteria = CRITERIA) {
  *  demo_url, description, submitted_at, scores (own sheet or null), total, comment, scored_at,
  *  criteria (the scale of this team in this round). */
 export async function listJudgeTeams(round) {
-  return rows(await rpc('judge_teams', { p_round: round }));
+  const [teams, extras] = await Promise.all([rpc('judge_teams', { p_round: round }).then(rows), submissionExtras(round)]);
+  return { ...teams, data: teams.data?.map((team) => ({ ...team, ...extras[team.team_id] })) };
+}
+
+/** { team id: { data_sources, frozen_url, frozen_commit_at, changed_after_deadline, repo_unavailable } }.
+ *  Without an answer the page works as before, so an error gives an empty object. */
+export async function submissionExtras(round) {
+  const { data } = rows(await rpc('judge_submission_extras', { p_round: round }));
+  return Object.fromEntries((data || []).map(({ team_id: id, ...extra }) => [id, extra]));
 }
 
 /** Saves the caller's sheet; data is the judge_scores row. */
@@ -186,6 +194,27 @@ export async function getJudgingSettings() {
 /** Rows: team_id, team_name, case_id, team_status, scores_count, averages, total, place_in_case. */
 export async function adminResults(round) {
   return rows(await rpc('admin_team_results', { p_round: round }));
+}
+
+/** { team id: names of the judges who scored other teams of the same case but not this one }.
+ *  Judges differ in strictness, so places are comparable only when the same people scored every team. */
+export function unequalJudging(results, sheets) {
+  const caseOf = new Map(results.filter((r) => r.team_status !== 'rejected').map((r) => [r.team_id, r.case_id ?? null]));
+  const judges = new Map(); // case -> Map(judge id -> name)
+  const scored = new Set();
+  for (const sheet of sheets) {
+    if (!caseOf.has(sheet.team_id)) continue;
+    const id = caseOf.get(sheet.team_id);
+    if (!judges.has(id)) judges.set(id, new Map());
+    judges.get(id).set(sheet.judge_id, sheet.judge_name);
+    scored.add(`${sheet.team_id}:${sheet.judge_id}`);
+  }
+  const missing = {};
+  for (const [team, id] of caseOf) {
+    const names = [...(judges.get(id) || [])].filter(([judge]) => !scored.has(`${team}:${judge}`)).map(([, name]) => name);
+    if (names.length) missing[team] = names;
+  }
+  return missing;
 }
 
 /** Rows: id, team_id, judge_id, judge_name, judge_case_id, scores, total, comment, updated_at. */

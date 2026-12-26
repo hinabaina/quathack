@@ -20,6 +20,8 @@ import {
   maxTotal,
   resultsCsvRows,
   sheetsCsvRows,
+  submissionExtras,
+  unequalJudging,
 } from '../lib/judging';
 import '../styles/judge.css';
 
@@ -43,7 +45,7 @@ export default function JudgeResultsPanel() {
   const [round, setRound] = useState('online');
   const [caseFilter, setCaseFilter] = useState('all');
   const [tick, setTick] = useState(0);
-  const [data, setData] = useState({ key: '', results: [], sheets: [], settings: null, judges: [], error: null });
+  const [data, setData] = useState({ key: '', results: [], sheets: [], settings: null, judges: [], extras: {}, error: null });
   const [expanded, setExpanded] = useState({});
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState(null); // { kind: 'ok' | 'error', text }
@@ -57,11 +59,12 @@ export default function JudgeResultsPanel() {
   useEffect(() => {
     let active = true;
     (async () => {
-      const [resultsRes, sheetsRes, settingsRes, judgesRes] = await Promise.all([
+      const [resultsRes, sheetsRes, settingsRes, judgesRes, extras] = await Promise.all([
         adminResults(round),
         adminRoundScores(round),
         getJudgingSettings(),
         adminListJudges(),
+        submissionExtras(round),
       ]);
       if (!active) return;
       const firstError = resultsRes.error || sheetsRes.error || settingsRes.error || judgesRes.error;
@@ -71,6 +74,7 @@ export default function JudgeResultsPanel() {
         sheets: sheetsRes.data || [],
         settings: settingsRes.data || null,
         judges: judgesRes.data || [],
+        extras,
         error: firstError ? firstError.code : null,
       });
     })();
@@ -81,7 +85,7 @@ export default function JudgeResultsPanel() {
 
   const reload = useCallback(() => setTick((n) => n + 1), []);
   const loading = data.key !== loadKey;
-  const fresh = data.key.startsWith(`${round}:`) ? data : { results: [], sheets: [], settings: null, judges: [], error: null };
+  const fresh = data.key.startsWith(`${round}:`) ? data : { results: [], sheets: [], settings: null, judges: [], extras: {}, error: null };
   const errorText = (code) => pt.errors[code] || jt.errors[code] || pt.errors.unknown;
   const caseName = useCallback((id) => (id ? jt.cases[id] || id : jt.caseNone), [jt]);
   const cases = useCases();
@@ -113,6 +117,8 @@ export default function JudgeResultsPanel() {
     for (const s of fresh.sheets) (map[s.team_id] ||= []).push(s);
     return map;
   }, [fresh.sheets]);
+  const missingJudges = useMemo(() => unequalJudging(fresh.results, fresh.sheets), [fresh.results, fresh.sheets]);
+  const unequalCount = visible.filter((r) => missingJudges[r.team_id]).length;
 
   const csvLabels = {
     round: pt.round,
@@ -312,6 +318,7 @@ export default function JudgeResultsPanel() {
               {pt.csvSheets}
             </button>
           </div>
+          {unequalCount > 0 && <p className="qt-judge-note" role="note">{fill(pt.unequal, { n: unequalCount })}</p>}
           <div className="qt-judge-table-wrap" role="region" aria-label={pt.title} tabIndex={0}>
             <table className="qt-judge-table">
               <thead>
@@ -348,9 +355,16 @@ export default function JudgeResultsPanel() {
                         <th scope="row" data-label={pt.team}>
                           {r.team_name}
                           <span className="qt-judge-cell-sub">{pt.teamStatuses[r.team_status] || r.team_status}</span>
+                          {fresh.extras[r.team_id]?.changed_after_deadline && <span className="qt-judge-cell-sub is-warning">{pt.changedAfter}</span>}
+                          {fresh.extras[r.team_id]?.repo_unavailable && <span className="qt-judge-cell-sub is-warning">{pt.repoUnavailable}</span>}
                         </th>
                         <td data-label={pt.case}>{caseName(r.case_id)}</td>
-                        <td data-label={pt.count}>{r.scores_count}</td>
+                        <td data-label={pt.count}>
+                          {r.scores_count}
+                          {missingJudges[r.team_id] && (
+                            <span className="qt-judge-cell-sub is-warning">{fill(pt.missingJudges, { names: missingJudges[r.team_id].join(', ') })}</span>
+                          )}
+                        </td>
                         {columns.map((c) => (
                           <td key={c.id} data-label={c.name} className="qt-tabular">
                             {fmt(r.averages?.[c.id], locale)}

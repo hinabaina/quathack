@@ -421,13 +421,14 @@ export default function JudgePage() {
                           ['video', selected.video_url],
                           ['pdf', selected.pdf_url],
                           ['demo', selected.demo_url],
+                          ['frozen', selected.frozen_url],
                         ]
                           .filter(([, url]) => url && SAFE_URL.test(url))
                           .map(([kind, url]) => (
                             <li key={kind}>
                               <a href={url} target="_blank" rel="noopener noreferrer">
                                 <ExternalLink size={15} aria-hidden="true" />
-                                {jt.links[kind]}
+                                {kind === 'frozen' ? jt.frozenCode : jt.links[kind]}
                                 <span className="qt-judge-sr">{jt.newTab}</span>
                               </a>
                             </li>
@@ -436,10 +437,21 @@ export default function JudgePage() {
                     ) : (
                       <p className="qt-small-muted">{jt.noSubmission}</p>
                     )}
+                    {(selected.changed_after_deadline || selected.repo_unavailable) && (
+                      <p className="qt-judge-note" role="note">
+                        {selected.changed_after_deadline ? jt.changedAfter : jt.repoUnavailable}
+                      </p>
+                    )}
                     {selected.description && (
                       <div className="qt-judge-description">
                         <h4>{jt.description}</h4>
                         <p>{selected.description}</p>
+                      </div>
+                    )}
+                    {selected.data_sources && (
+                      <div className="qt-judge-description">
+                        <h4>{jt.dataSources}</h4>
+                        <p>{selected.data_sources}</p>
                       </div>
                     )}
                   </section>

@@ -12,6 +12,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { usePortalLanguage } from '../hooks/usePortalLanguage';
 import { DeadlineCountdown } from '../components/DeadlineCountdown';
+import { InAppBrowserNote } from '../components/InAppBrowserNote';
 import { useCases } from '../hooks/useCases';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { authText } from '../i18n/auth';
@@ -359,6 +360,7 @@ export default function SubmitPage() {
           <h1 className="qt-portal-h1">{t.portal.submit.title}</h1>
           <p className="qt-portal-sub">{t.portal.submit.subtitle}</p>
 
+          <InAppBrowserNote text={caseT.inApp} />
           <DeadlineCountdown ct={caseT} language={language} deadlineIso={deadlineIso} offsetMs={cases.offsetMs} submitted={Boolean(savedLinks)} />
 
           {!deadlineOpen && (

@@ -44,6 +44,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { usePortalLanguage } from '../hooks/usePortalLanguage';
 import { DeadlineCountdown } from '../components/DeadlineCountdown';
+import { InAppBrowserNote } from '../components/InAppBrowserNote';
 import { useCases } from '../hooks/useCases';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { authText } from '../i18n/auth';
@@ -872,6 +873,7 @@ export default function CabinetPage() {
   return (
     <section className="qt-page qt-portal-shell">
       <div className="qt-container">
+        <InAppBrowserNote text={caseT.inApp} />
         {isCaptain && <CaptainNotice ct={ct} message={team.admin_notice} />}
         <div className="qt-portal-head">
           <div>

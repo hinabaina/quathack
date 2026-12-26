@@ -294,6 +294,7 @@
 .qt-judge-th-max { font-weight: 600; color: var(--muted); }
 .qt-judge-table tbody th { font-weight: 700; overflow-wrap: anywhere; min-width: 140px; }
 .qt-judge-cell-sub { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.qt-judge-cell-sub.is-warning { color: #F5C451; }
 .qt-judge-place { font-weight: 800; font-size: 16px; }
 .qt-judge-table tr.is-first .qt-judge-place { color: var(--accent-bright); }
 .qt-judge-total-cell { font-weight: 800; }

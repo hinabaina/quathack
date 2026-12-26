@@ -129,6 +129,7 @@ export function AuthProvider({ children }) {
 
     let active = true;
     let subscription = null;
+    let checkSession = null;
     let idleId = 0;
     let timerId = 0;
 
@@ -165,6 +166,14 @@ export function AuthProvider({ children }) {
           }
         });
         subscription = sub?.subscription || null;
+
+        // Back on the page after a while: if the session is gone, show it instead of failing requests.
+        checkSession = async () => {
+          if (document.visibilityState !== 'visible' || !userIdRef.current) return;
+          const { data: now, error: checkError } = await client.auth.getSession();
+          if (active && !checkError && !now?.session) applySession(null);
+        };
+        document.addEventListener('visibilitychange', checkSession);
       } catch (err) {
         if (!active) return;
         setAuthError(err?.message || 'Network error');
@@ -187,6 +196,7 @@ export function AuthProvider({ children }) {
         window.clearTimeout(timerId);
       }
       subscription?.unsubscribe();
+      if (checkSession) document.removeEventListener('visibilitychange', checkSession);
     };
   }, [applySession, loadProfile]);
 
