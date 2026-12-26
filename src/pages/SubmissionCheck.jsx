@@ -28,7 +28,7 @@ function Issues({ items, ct }) {
 }
 
 /** Checklist of everything a submission needs; link rows are filled in by the automatic check. */
-export function SubmissionCheck({ ct, language, links, check, checking, failed, saved, facts, limits, onRun }) {
+export function SubmissionCheck({ ct, language, links, check, checking, failed, saved, facts, limits, demoRequired, onRun }) {
   const report = check && sameLinks(check.links, links) ? check.report : null;
   const linkRow = (group, field, hint) => {
     const items = itemsOf(report, group);
@@ -44,7 +44,7 @@ export function SubmissionCheck({ ct, language, links, check, checking, failed, 
     linkRow('pdf', 'pdf_url', fill(ct.hints.pdfLimit, { n: limits.pdf })),
     { id: 'description', state: facts.hasDescription ? 'ok' : 'fail' },
     { id: 'selfMade', state: facts.selfMade ? 'ok' : 'fail' },
-    links.demo_url ? demo : { id: 'demo', state: 'optional' },
+    links.demo_url || demoRequired ? demo : { id: 'demo', state: 'optional' },
   ];
   const count = (state) => rows.filter((row) => row.state === state).length;
 

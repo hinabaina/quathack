@@ -411,6 +411,7 @@ export default function SubmitPage() {
                 saved={Boolean(savedLinks) && sameLinks(savedLinks, links)}
                 facts={{ memberCount, hasCase, hasDescription: Boolean(description.trim()), selfMade }}
                 limits={limits}
+                demoRequired={Boolean(requirements.demo_required)}
                 onRun={() => runCheck(links)}
               />
 
@@ -531,7 +532,7 @@ export default function SubmitPage() {
                 </label>
 
                 <label className="qt-field">
-                  <span>{t.portal.submit.demoUrl}</span>
+                  <span>{requirements.demo_required ? t.portal.submit.demoUrlRequired : t.portal.submit.demoUrl}</span>
                   <input
                     type="url"
                     value={demoUrl}
