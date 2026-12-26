@@ -117,7 +117,6 @@ export const authText = {
       emptyCtaCabinet: 'Перейти в кабинет',
     },
     submit: {
-      deadlineNote: 'Дедлайн сдачи: {date} (время Актобе, UTC+5)',
       errors: {
         httpsUrl: 'Введите корректную ссылку, начинающуюся с https://',
         optionalHttpsUrl: 'Если ссылка указана, она должна начинаться с https://',
@@ -244,7 +243,6 @@ export const authText = {
       emptyCtaCabinet: 'Кабинетке өту',
     },
     submit: {
-      deadlineNote: 'Тапсыру мерзімі: {date} (Ақтөбе уақыты, UTC+5)',
       errors: {
         httpsUrl: 'https:// арқылы басталатын дұрыс сілтемені енгізіңіз',
         optionalHttpsUrl: 'Сілтеме көрсетілсе, ол https:// арқылы басталуы тиіс',
@@ -371,7 +369,6 @@ export const authText = {
       emptyCtaCabinet: 'Go to cabinet',
     },
     submit: {
-      deadlineNote: 'Submission deadline: {date} (Aktobe time, UTC+5)',
       errors: {
         httpsUrl: 'Enter a valid URL starting with https://',
         optionalHttpsUrl: 'If provided, the URL must start with https://',

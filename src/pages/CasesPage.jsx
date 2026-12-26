@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, ArrowRight, CalendarClock, Check, CheckCircle2, Download, Eye, FileText, FileUp, Lock, RefreshCw } from 'lucide-react';
+import { Countdown, DeadlineCountdown } from '../components/DeadlineCountdown';
 import { CONFIG, isBeforeSubmissionDeadline } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { useCases } from '../hooks/useCases';
@@ -14,31 +15,6 @@ import { CaseCriteria, CaseDeliverables, CaseSection } from './CaseContent';
 import { useRegistrationSettings } from './communityHooks';
 import '../styles/portal.css';
 import '../styles/cases.css';
-
-function Countdown({ targetMs, offsetMs, units }) {
-  const [nowMs, setNowMs] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  const left = Math.max(0, Math.floor((targetMs - nowMs - offsetMs) / 1000));
-  const parts = [
-    [Math.floor(left / 86400), units.days],
-    [Math.floor(left / 3600) % 24, units.hours],
-    [Math.floor(left / 60) % 60, units.minutes],
-    [left % 60, units.seconds],
-  ];
-  return (
-    <div className="qt-case-countdown" role="timer" aria-live="off">
-      {parts.map(([value, unit]) => (
-        <span key={unit}>
-          <strong>{String(value).padStart(2, '0')}</strong>
-          {unit}
-        </span>
-      ))}
-    </div>
-  );
-}
 
 /** The signed-in user's team, as far as the choice of a case needs it. */
 function useCaseTeam(userId) {
@@ -266,6 +242,7 @@ export default function CasesPage() {
           {text.partner && <p className="qt-case-partner">{fill(ct.partner, { name: text.partner })}</p>}
           {!translated && language !== 'ru' && <p className="qt-small-muted">{ct.russianOnly}</p>}
         </header>
+        {cases.published && <DeadlineCountdown ct={ct} language={language} deadlineIso={deadlineIso} offsetMs={cases.offsetMs} submitted={mine.submitted} />}
         <nav className="qt-case-nav" aria-label={ct.navLabel}>
           {nav.map(([anchor, label]) => <a key={anchor} href={`#case-${anchor}`}>{label}</a>)}
         </nav>
@@ -296,6 +273,7 @@ export default function CasesPage() {
         <h1 className="qt-portal-h1">{ct.title}</h1>
         <p className="qt-portal-sub">{fill(ct.subtitle, { date: formatDateTime(deadlineIso, language) })}</p>
       </header>
+      {cases.published && <DeadlineCountdown ct={ct} language={language} deadlineIso={deadlineIso} offsetMs={cases.offsetMs} submitted={mine.submitted} />}
       {cases.cases.length === 0 && <div className="qt-empty-state"><p>{ct.empty}</p></div>}
       <ul className="qt-case-list">
         {cases.cases.map((entry) => {

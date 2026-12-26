@@ -12,6 +12,7 @@ import BrickBuddy from './BrickBuddy';
 const REG_OPEN_MS = Date.parse(CONFIG.REG_OPEN_ISO);
 const REG_CLOSE_MS = Date.parse(CONFIG.REG_CLOSE_ISO);
 const FEE_FREE_UNTIL_MS = Date.parse(CONFIG.FEE_FREE_UNTIL_ISO);
+const SUBMISSION_DEADLINE_MS = Date.parse(CONFIG.SUBMISSION_DEADLINE_ISO);
 const FINAL_DATE_MS = Date.parse(CONFIG.FINAL_DATE_ISO);
 
 const HERO_SPARKS = [
@@ -95,6 +96,9 @@ export default function Hero() {
   } else if (now < REG_CLOSE_MS) {
     countdownTarget = REG_CLOSE_MS;
     countdownLabel = t.hero.cdBeforeClose;
+  } else if (now < SUBMISSION_DEADLINE_MS) {
+    countdownTarget = SUBMISSION_DEADLINE_MS;
+    countdownLabel = t.hero.cdBeforeSubmit;
   } else if (now < FINAL_DATE_MS) {
     countdownTarget = FINAL_DATE_MS;
     countdownLabel = t.hero.cdBeforeFinal;

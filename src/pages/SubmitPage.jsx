@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
-  CalendarClock,
   CheckCircle2,
   Lock,
   RefreshCw,
@@ -12,11 +11,12 @@ import { CONFIG, isBeforeSubmissionDeadline } from '../config';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { usePortalLanguage } from '../hooks/usePortalLanguage';
+import { DeadlineCountdown } from '../components/DeadlineCountdown';
 import { useCases } from '../hooks/useCases';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { authText } from '../i18n/auth';
 import { casesText } from '../i18n/cases';
-import { fill, formatDateTime } from '../i18n/community';
+import { fill } from '../i18n/community';
 import { checkSubmission, linksOf, sameLinks } from '../lib/cases';
 import { useRegistrationSettings } from './communityHooks';
 import { SubmissionCheck } from './SubmissionCheck';
@@ -359,11 +359,7 @@ export default function SubmitPage() {
           <h1 className="qt-portal-h1">{t.portal.submit.title}</h1>
           <p className="qt-portal-sub">{t.portal.submit.subtitle}</p>
 
-          {/* Deadline Note */}
-          <div className="qt-portal-deadline" role="note">
-            <CalendarClock size={18} aria-hidden="true" />
-            <span>{at.submit.deadlineNote.replace('{date}', formatDateTime(deadlineIso, language))}</span>
-          </div>
+          <DeadlineCountdown ct={caseT} language={language} deadlineIso={deadlineIso} offsetMs={cases.offsetMs} submitted={Boolean(savedLinks)} />
 
           {!deadlineOpen && (
             <div className="qt-alert qt-alert-warn" role="alert">

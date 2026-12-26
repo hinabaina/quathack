@@ -43,6 +43,7 @@ import { isBeforeSubmissionDeadline } from '../config';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { usePortalLanguage } from '../hooks/usePortalLanguage';
+import { DeadlineCountdown } from '../components/DeadlineCountdown';
 import { useCases } from '../hooks/useCases';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { authText } from '../i18n/auth';
@@ -899,6 +900,10 @@ export default function CabinetPage() {
             </button>
           </div>
         </div>
+
+        {cases.published && (
+          <DeadlineCountdown ct={caseT} language={language} deadlineIso={settings?.submission_deadline} offsetMs={cases.offsetMs} submitted={Boolean(submission)} />
+        )}
 
         {/* Top Summary: who I am, my team status, next step */}
         <div className="qt-portal-summary" role="region" aria-label={t.portal.cabinet.title}>

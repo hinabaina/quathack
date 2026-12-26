@@ -1002,26 +1002,30 @@
 }
 
 /* Submit Page: Deadline & Checklist */
-.qt-portal-deadline {
+.qt-deadline-timer {
+  --timer: var(--accent-bright, #A78BFA);
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 13px 16px;
-  margin: 16px 0 18px;
-  border-radius: var(--radius-sm, 10px);
-  background: var(--gold-soft, rgba(245, 196, 81, 0.12));
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px 18px;
+  margin: 16px 0 20px;
   border: 1px solid var(--line-strong, rgba(167, 139, 250, 0.36));
+  border-left: 4px solid var(--timer);
+  border-radius: var(--radius-sm, 10px);
+  background: var(--accent-soft, #261D42);
   color: var(--ink, #F2F4FF);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.5;
 }
 
-.qt-portal-deadline svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--accent-bright, #A78BFA);
-}
+.qt-deadline-timer[data-level='soon'] { --timer: #F5C451; }
+.qt-deadline-timer[data-level='last'] { --timer: #FCA5A5; background: rgba(239, 68, 68, 0.14); border-color: rgba(252, 165, 165, 0.6); }
+.qt-deadline-timer > svg { flex: none; color: var(--timer); }
+.qt-deadline-timer p { flex: 1 1 220px; margin: 0; line-height: 1.4; }
+.qt-deadline-timer p strong { display: block; font-size: 16px; }
+.qt-deadline-timer p span { font-size: 13px; color: #C6C0DB; }
+.qt-deadline-digits { display: flex; gap: 16px; }
+.qt-deadline-digits span { min-width: 38px; font-size: 12px; text-align: center; color: #C6C0DB; }
+.qt-deadline-digits strong { display: block; font-size: 28px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--timer); }
 
 .qt-portal-checklist {
   background: var(--surface-2, #141B57);
