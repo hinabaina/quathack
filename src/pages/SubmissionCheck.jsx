@@ -8,7 +8,7 @@ const minutes = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60)
 
 function itemText(item, ct) {
   const value = item.id === 'video_length' && item.value ? minutes(item.value) : item.value;
-  return fill(item.code ? ct.codes[item.code] || ct.codes.no_answer : ct.ok[item.id], { value, limit: item.limit });
+  return fill(item.code ? ct.codes[item.code] || ct.codes.no_answer : ct.ok[item.id.replace(/_\d+$/, '')], { value, limit: item.limit });
 }
 
 const itemsOf = (report, group) => (report?.items || []).filter((item) => item.id.startsWith(`${group}_`));

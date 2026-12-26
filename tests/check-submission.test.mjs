@@ -54,8 +54,19 @@ describe('check-submission: links', () => {
     });
   });
 
+  it('requires a results file with the right columns', async () => {
+    const must = { repo_all: [{ name: 'results.csv', columns: ['transaction_id', 'risk_score'] }] };
+    const url = 'https://raw.githubusercontent.com/team/app/HEAD/results.csv';
+    const answer = async (csv) => (await run(LINKS, must, csv === undefined ? GOOD : { ...GOOD, [url]: [200, csv] })).repo_required_0;
+    assert.equal(await answer('transaction_id,risk_score\nT000001,4\n'), 'ok');
+    assert.equal(await answer('\uFEFF"Transaction_ID";"risk_score"\r\nT000001;4\r\n'), 'ok');
+    assert.equal(await answer('id,score\nT000001,4\n'), 'bad_columns');
+    assert.equal(await answer(), 'no_file');
+  });
+
   it('names every missing material', async () => {
     assert.deepEqual(await run({}), { repo_open: 'missing', video_open: 'missing', pdf_open: 'missing' });
+    assert.equal((await run({}, { demo_required: true })).demo_open, 'missing');
   });
 
   it('applies the limits of the case', async () => {

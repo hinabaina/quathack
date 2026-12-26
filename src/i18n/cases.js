@@ -100,7 +100,7 @@ export const casesText = {
       hints: { teamCount: 'Сейчас в команде: {n}', videoLimit: 'До {n} минут', pdfLimit: 'До {n} страниц' },
       ok: {
         repo_open: 'Репозиторий открыт', repo_readme: 'README есть', repo_run: 'В README есть шаги запуска',
-        repo_files: 'Есть {value}', repo_data: 'Есть папка с данными', video_open: 'Видео открывается',
+        repo_files: 'Есть {value}', repo_required: 'Есть {value}', repo_data: 'Есть папка с данными', video_open: 'Видео открывается',
         video_length: 'Длина {value}', pdf_open: 'PDF открывается', pdf_pages: 'Страниц: {value}', demo_open: 'Демо открывается',
       },
       codes: {
@@ -111,6 +111,7 @@ export const casesText = {
         short_readme: 'README почти пустой: опишите проект и как его запустить.',
         no_run_steps: 'В README не нашлись шаги запуска: добавьте команды установки и запуска.',
         no_file: 'В корне репозитория нет файла {value}.',
+        bad_columns: 'В первой строке файла нет нужных колонок. {value}.',
         no_data_folder: 'Не нашлась папка с данными (CSV или JSON), например benchmark/.',
         env_committed: 'В репозитории лежит файл .env с ключами. Удалите его и выпустите новые ключи: старые уже видны всем.',
         not_youtube: 'Это не ссылка на видео YouTube.',
@@ -265,7 +266,7 @@ export const casesText = {
       hints: { teamCount: 'Қазір командада: {n}', videoLimit: '{n} минутқа дейін', pdfLimit: '{n} бетке дейін' },
       ok: {
         repo_open: 'Репозиторий ашық', repo_readme: 'README бар', repo_run: 'README-де іске қосу қадамдары бар',
-        repo_files: '{value} бар', repo_data: 'Деректер қалтасы бар', video_open: 'Бейне ашылады',
+        repo_files: '{value} бар', repo_required: '{value} бар', repo_data: 'Деректер қалтасы бар', video_open: 'Бейне ашылады',
         video_length: 'Ұзақтығы {value}', pdf_open: 'PDF ашылады', pdf_pages: 'Бет саны: {value}', demo_open: 'Демо ашылады',
       },
       codes: {
@@ -276,6 +277,7 @@ export const casesText = {
         short_readme: 'README бос дерлік: жобаны және оны қалай іске қосуды сипаттаңыз.',
         no_run_steps: 'README-де іске қосу қадамдары табылмады: орнату және іске қосу командаларын қосыңыз.',
         no_file: 'Репозиторийдің түбінде {value} файлы жоқ.',
+        bad_columns: 'Файлдың бірінші жолында қажетті бағандар жоқ. {value}.',
         no_data_folder: 'Деректер қалтасы (CSV немесе JSON) табылмады, мысалы benchmark/.',
         env_committed: 'Репозиторийде кілттері бар .env файлы жатыр. Оны жойып, жаңа кілттер шығарыңыз: ескілері бәріне көрініп тұр.',
         not_youtube: 'Бұл YouTube бейнесінің сілтемесі емес.',
@@ -430,7 +432,7 @@ export const casesText = {
       hints: { teamCount: 'Team members now: {n}', videoLimit: 'Up to {n} minutes', pdfLimit: 'Up to {n} pages' },
       ok: {
         repo_open: 'The repository is public', repo_readme: 'README found', repo_run: 'README has launch steps',
-        repo_files: '{value} found', repo_data: 'Data folder found', video_open: 'The video opens',
+        repo_files: '{value} found', repo_required: '{value} found', repo_data: 'Data folder found', video_open: 'The video opens',
         video_length: 'Length {value}', pdf_open: 'The PDF opens', pdf_pages: 'Pages: {value}', demo_open: 'The demo opens',
       },
       codes: {
@@ -441,6 +443,7 @@ export const casesText = {
         short_readme: 'README is almost empty: describe the project and how to run it.',
         no_run_steps: 'No launch steps found in README: add the install and run commands.',
         no_file: 'There is no {value} in the root of the repository.',
+        bad_columns: 'The first line of the file lacks the required columns. {value}.',
         no_data_folder: 'No data folder (CSV or JSON) found, for example benchmark/.',
         env_committed: 'The repository contains a .env file with keys. Delete it and issue new keys: the old ones are already public.',
         not_youtube: 'This is not a link to a YouTube video.',

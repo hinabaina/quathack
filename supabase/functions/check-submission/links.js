@@ -157,12 +157,15 @@ async function checkRepo(fetchImpl, value, requirements) {
   if (!repo) return [{ id: 'repo_open', status: 'fail', code: 'bad_repo' }];
 
   const extraNames = Array.isArray(requirements.repo_any) ? requirements.repo_any : [];
-  const [page, env, tree, readmes, extras] = await Promise.all([
+  // Files every submission must have: [{ name, columns }], columns are expected in the first line of a CSV.
+  const required = Array.isArray(requirements.repo_all) ? requirements.repo_all : [];
+  const [page, env, tree, readmes, extras, musts] = await Promise.all([
     open(fetchImpl, repo.page),
     open(fetchImpl, repo.raw('.env'), 50_000),
     requirements.repo_data_folder ? open(fetchImpl, repo.tree, MAX_PAGE_BYTES) : null,
     Promise.all(README_NAMES.map((name) => open(fetchImpl, repo.raw(name), 200_000))),
     Promise.all(extraNames.map((name) => open(fetchImpl, repo.raw(name)))),
+    Promise.all(required.map(({ name }) => open(fetchImpl, repo.raw(name), 200_000))),
   ]);
 
   const readme = readmes.find((r) => r.status === 200 && !isLogin(r.url));
@@ -195,6 +198,18 @@ async function checkRepo(fetchImpl, value, requirements) {
       ...(!found && { code: silent ? 'no_answer' : 'no_file' }),
     });
   }
+  required.forEach(({ name, columns = [] }, index) => {
+    const file = musts[index];
+    const id = `repo_required_${index}`;
+    if (file.status === 200 && !isLogin(file.url)) {
+      const header = text(file.bytes).split(/\r?\n/, 1)[0].replace(/^\uFEFF/, '').split(/[,;\t]/).map((cell) => cell.trim().replace(/^"|"$/g, '').toLowerCase());
+      const complete = columns.every((column) => header.includes(column));
+      items.push({ id, value: complete ? name : `${name}: ${columns.join(', ')}`, status: complete ? 'ok' : 'fail', ...(!complete && { code: 'bad_columns' }) });
+    } else {
+      const silent = noAnswer(file.status);
+      items.push({ id, value: name, status: silent ? 'unknown' : 'fail', code: silent ? 'no_answer' : 'no_file' });
+    }
+  });
   if (tree) {
     let paths;
     try {
@@ -314,8 +329,8 @@ async function checkPdf(fetchImpl, value, requirements) {
   return items;
 }
 
-async function checkDemo(fetchImpl, value) {
-  if (!value) return [];
+async function checkDemo(fetchImpl, value, requirements) {
+  if (!value) return requirements.demo_required ? [{ id: 'demo_open', status: 'fail', code: 'missing' }] : [];
   if (!safeUrl(value)) return [{ id: 'demo_open', status: 'warn', code: 'bad_link' }];
   const page = await open(fetchImpl, value);
   if (page.status >= 200 && page.status < 400) return [{ id: 'demo_open', status: 'ok' }];
@@ -329,7 +344,7 @@ export async function checkLinks(links, requirements = {}, fetchImpl = fetch) {
     checkRepo(fetchImpl, links.repo_url, rules),
     checkVideo(fetchImpl, links.video_url, rules),
     checkPdf(fetchImpl, links.pdf_url, rules),
-    checkDemo(fetchImpl, links.demo_url),
+    checkDemo(fetchImpl, links.demo_url, requirements),
   ]);
   return { items: groups.flat() };
 }
