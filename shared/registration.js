@@ -3,7 +3,7 @@
 
 // QUATATHON 2027. The database keeps its own copy of the window in public.registration_settings.
 export const REGISTRATION_OPENS_AT = '2026-12-14T00:00:00+05:00';
-export const REGISTRATION_CLOSES_AT = '2026-12-25T23:59:59+05:00';
+export const REGISTRATION_CLOSES_AT = '2026-12-26T23:59:59+05:00';
 // Eligibility: school students in grades 7–12. The date of birth is only a sanity check
 // (age 8–25 on 26 December 2026), not an admission rule.
 // Profiles created before this rule may still hold education_level 'college' or 'university'

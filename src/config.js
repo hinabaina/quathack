@@ -39,7 +39,7 @@ export const CONFIG = {
     { start: REGISTRATION_OPENS_AT, end: FEE_FREE_UNTIL },
     { start: '2026-12-18T00:00:00+05:00', end: FEE_FREE_UNTIL },
     { start: '2026-12-19T00:00:00+05:00', end: REGISTRATION_CLOSES_AT },
-    { start: '2026-12-25T00:00:00+05:00', end: REGISTRATION_CLOSES_AT },
+    { start: '2026-12-26T00:00:00+05:00', end: REGISTRATION_CLOSES_AT },
     { start: '2026-12-27T00:00:00+05:00', end: '2026-12-29T23:59:59+05:00' },
     { start: '2026-12-30T00:00:00+05:00', end: '2027-01-05T23:59:59+05:00' },
     { start: '2027-01-06T00:00:00+05:00', end: '2027-01-06T23:59:59+05:00' },

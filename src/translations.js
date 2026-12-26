@@ -30,7 +30,7 @@ export const translations = {
         { icon: 'map', label: 'Где', value: 'онлайн по всему Казахстану, финал в Актобе' },
       ],
       cdBeforeOpen: 'До открытия регистрации (14 декабря, 00:00 UTC+5)',
-      cdBeforeClose: 'До закрытия регистрации (25 декабря, 23:59 UTC+5)',
+      cdBeforeClose: 'До закрытия регистрации (26 декабря, 23:59 UTC+5)',
       cdBeforeFinal: 'До очного финала в Актобе (6 января 2027)',
       cdFinished: 'Очный финал QUATATHON 2027 в Актобе',
       cdDays: 'дней',
@@ -53,7 +53,7 @@ export const translations = {
       ],
       stepsTitle: 'Как это проходит',
       steps: [
-        { num: '01', title: 'Регистрация', meta: '14–25 декабря 2026', desc: 'До 18 декабря ранняя регистрация бесплатна, с 19 декабря — взнос 3\u00A0000\u00A0₸ за команду. Создайте аккаунт на сайте и соберите команду.' },
+        { num: '01', title: 'Регистрация', meta: '14–26 декабря 2026', desc: 'До 18 декабря ранняя регистрация бесплатна, с 19 декабря — взнос 3\u00A0000\u00A0₸ за команду. Создайте аккаунт на сайте и соберите команду.' },
         { num: '02', title: 'Онлайн-этап', meta: '27–29 декабря 2026', desc: 'Три дня на решение реальной бизнес-задачи от партнёров и создание работающего AI-прототипа.' },
         { num: '03', title: 'Отбор финалистов', meta: 'после проверки работ', desc: 'Жюри оценивает проекты по 100-балльной шкале и приглашает лучшие команды на финал в Актобе.' },
         { num: '04', title: 'Очный финал', meta: '6 января 2027, Актобе', desc: 'Новый бизнес-кейс, 12 часов разработки, знакомство с компаниями и защита перед экспертным жюри.' },
@@ -84,12 +84,12 @@ export const translations = {
           desc: 'Последний срок для бесплатной ранней регистрации команд (по времени UTC+5).',
         },
         {
-          date: '19–25 дек',
+          date: '19–26 дек',
           title: 'Регистрация со взносом 3\u00A0000\u00A0₸',
           desc: 'Взнос за команду — 3\u00A0000\u00A0₸. Капитан переводит всю сумму через Kaspi и прикрепляет чек в личном кабинете.',
         },
         {
-          date: '25 дек, 23:59',
+          date: '26 дек, 23:59',
           title: 'Конец регистрации',
           desc: 'Закрытие регистрации участников и фиксация состава команд (UTC+5).',
         },
@@ -122,7 +122,7 @@ export const translations = {
       title: 'Что нужно делать участнику',
       subtitle: 'Пошаговый маршрут от регистрации до защиты прототипа в финале.',
       steps: [
-        'Зарегистрируйтесь на сайте до 25 декабря, 23:59 (UTC+5): каждый школьник 7–12 классов создаёт личный аккаунт.',
+        'Зарегистрируйтесь на сайте до 26 декабря, 23:59 (UTC+5): каждый школьник 7–12 классов создаёт личный аккаунт.',
         'Подтвердите email (если пришло письмо) и войдите в личный кабинет.',
         'Соберите команду из 2–4 человек: капитан создаёт команду в кабинете и делится кодом команды, либо найдите команду в каталогах сайта.',
         'До 18 декабря включительно участие бесплатно (0\u00A0₸). С 19 декабря капитан переводит 3\u00A0000\u00A0₸ за команду через Kaspi и указывает название команды в комментарии. Номер для перевода и форма загрузки чека — в кабинете капитана.',
@@ -337,7 +337,7 @@ export const translations = {
           id: 'after-reg',
           group: 'registration',
           q: 'Какие сроки регистрации и как создать команду?',
-          a: 'Регистрация открыта до 25 декабря 2026, 23:59 (UTC+5). Капитан создаёт команду в личном кабинете и получает код команды, по которому присоединяются остальные участники, либо принимает заявки из каталога /people.',
+          a: 'Регистрация открыта до 26 декабря 2026, 23:59 (UTC+5). Капитан создаёт команду в личном кабинете и получает код команды, по которому присоединяются остальные участники, либо принимает заявки из каталога /people.',
         },
         {
           id: 'login-trouble',
@@ -394,7 +394,7 @@ export const translations = {
     chat: {
       launcher: 'ИИ-ассистент',
       subtitle: 'Консультант QUATATHON 2027',
-      greeting: 'Привет! Я ИИ-консультант QUATATHON 2027. Спрашивай про регистрацию (до 25 декабря, бесплатно до 18 декабря), онлайн-этап 27–29 декабря, критерии оценки, призовой фонд 850\u00A0000\u00A0₸ или финал 6 января в Актобе!',
+      greeting: 'Привет! Я ИИ-консультант QUATATHON 2027. Спрашивай про регистрацию (до 26 декабря, бесплатно до 18 декабря), онлайн-этап 27–29 декабря, критерии оценки, призовой фонд 850\u00A0000\u00A0₸ или финал 6 января в Актобе!',
       suggestions: [
         'Кто может участвовать?',
         'Какие даты и взнос?',
@@ -460,7 +460,7 @@ export const translations = {
         { icon: 'map', label: 'Қайда', value: 'бүкіл Қазақстан бойынша онлайн, финал Ақтөбеде' },
       ],
       cdBeforeOpen: 'Тіркелудің ашылуына дейін (14 желтоқсан, 00:00 UTC+5)',
-      cdBeforeClose: 'Тіркелудің аяқталуына дейін (25 желтоқсан, 23:59 UTC+5)',
+      cdBeforeClose: 'Тіркелудің аяқталуына дейін (26 желтоқсан, 23:59 UTC+5)',
       cdBeforeFinal: 'Ақтөбедегі офлайн финалға дейін (6 қаңтар 2027)',
       cdFinished: 'QUATATHON 2027 офлайн финалы Ақтөбеде өтуде',
       cdDays: 'күн',
@@ -483,7 +483,7 @@ export const translations = {
       ],
       stepsTitle: 'Хакатон қалай өтеді',
       steps: [
-        { num: '01', title: 'Тіркелу', meta: '14–25 желтоқсан 2026', desc: '18 желтоқсанға дейін ерте тіркелу тегін, 19 желтоқсаннан бастап жарна командаға 3\u00A0000\u00A0₸. Сайтта аккаунт ашып, команда жинаңыз.' },
+        { num: '01', title: 'Тіркелу', meta: '14–26 желтоқсан 2026', desc: '18 желтоқсанға дейін ерте тіркелу тегін, 19 желтоқсаннан бастап жарна командаға 3\u00A0000\u00A0₸. Сайтта аккаунт ашып, команда жинаңыз.' },
         { num: '02', title: 'Онлайн-кезең', meta: '27–29 желтоқсан 2026', desc: 'Серіктестердің нақты бизнес-міндетін шешуге және жұмыс істейтін AI-прототип жасауға үш күн.' },
         { num: '03', title: 'Финалистерді іріктеу', meta: 'жұмыстарды тексергеннен кейін', desc: 'Қазылар жобаларды 100 балдық шкаламен бағалап, үздік командаларды Ақтөбедегі финалға шақырады.' },
         { num: '04', title: 'Офлайн финал', meta: '6 қаңтар 2027, Ақтөбе', desc: 'Жаңа бизнес-кейс, 12 сағат әзірлеу, компания өкілдерімен танысу және сарапшы қазылар алдында қорғау.' },
@@ -514,12 +514,12 @@ export const translations = {
           desc: 'Командаларды тегін ерте тіркеудің соңғы мерзімі (UTC+5 уақыты бойынша).',
         },
         {
-          date: '19–25 жел',
+          date: '19–26 жел',
           title: '3\u00A0000\u00A0₸ жарнамен тіркелу',
           desc: 'Команда жарнасы — 3\u00A0000\u00A0₸. Капитан толық соманы Kaspi арқылы аударып, түбіртекті жеке кабинетіне жүктейді.',
         },
         {
-          date: '25 жел, 23:59',
+          date: '26 жел, 23:59',
           title: 'Тіркелудің жабылуы',
           desc: 'Қатысушыларды тіркеуді аяқтау және команда құрамын бекіту мерзімі (UTC+5).',
         },
@@ -552,7 +552,7 @@ export const translations = {
       title: 'Қатысушы не істеуі керек',
       subtitle: 'Тіркелуден бастап финалда прототипті қорғауға дейінгі қадамдық жоспар.',
       steps: [
-        'Сайтта 25 желтоқсан 23:59-ға (UTC+5) дейін тіркеліңіз: 7–12-сыныпта оқитын әр қатысушы жеке аккаунт ашады.',
+        'Сайтта 26 желтоқсан 23:59-ға (UTC+5) дейін тіркеліңіз: 7–12-сыныпта оқитын әр қатысушы жеке аккаунт ашады.',
         'Поштаңыздан email-ді растап (егер хат келсе), жеке кабинетке кіріңіз.',
         '2–4 адамнан тұратын команда жинаңыз: капитан кабинетте команда құрып, команда кодын бөліседі не сайт каталогынан серіктес табыңыз.',
         '18 желтоқсанды қоса алғанда қатысу тегін (0\u00A0₸). 19 желтоқсаннан бастап капитан команда үшін Kaspi арқылы 3\u00A0000\u00A0₸ аударып, түсініктемеге команда атауын жазады. Аударым жасалатын нөмір мен түбіртекті жүктеу формасы капитанның жеке кабинетінде.',
@@ -767,7 +767,7 @@ export const translations = {
           id: 'after-reg',
           group: 'registration',
           q: 'Тіркелу мерзімдері қандай және команданы қалай құрады?',
-          a: 'Тіркелу 2026 жылғы 25 желтоқсан 23:59-ға (UTC+5) дейін ашық. Капитан жеке кабинетте команда құрып, мүшелерді шақыру үшін команда кодын алады не /people каталогынан өтінімдер қабылдайды.',
+          a: 'Тіркелу 2026 жылғы 26 желтоқсан 23:59-ға (UTC+5) дейін ашық. Капитан жеке кабинетте команда құрып, мүшелерді шақыру үшін команда кодын алады не /people каталогынан өтінімдер қабылдайды.',
         },
         {
           id: 'login-trouble',
@@ -824,7 +824,7 @@ export const translations = {
     chat: {
       launcher: 'AI-көмекші',
       subtitle: 'QUATATHON 2027 кеңесшісі',
-      greeting: 'Сәлем! Мен QUATATHON 2027 AI-кеңесшісімін. Тіркелу (25 желтоқсанға дейін, 18 желтоқсанға дейін тегін), 27–29 желтоқсан онлайн-кезеңі, бағалау критерийлері, 850\u00A0000\u00A0₸ жүлде қоры немесе Ақтөбедегі 6 қаңтар финалы туралы сұрай беріңіз!',
+      greeting: 'Сәлем! Мен QUATATHON 2027 AI-кеңесшісімін. Тіркелу (26 желтоқсанға дейін, 18 желтоқсанға дейін тегін), 27–29 желтоқсан онлайн-кезеңі, бағалау критерийлері, 850\u00A0000\u00A0₸ жүлде қоры немесе Ақтөбедегі 6 қаңтар финалы туралы сұрай беріңіз!',
       suggestions: [
         'Кім қатыса алады?',
         'Күндер мен жарна қандай?',
@@ -890,7 +890,7 @@ export const translations = {
         { icon: 'map', label: 'Where', value: 'online across Kazakhstan, final in Aktobe' },
       ],
       cdBeforeOpen: 'Until registration opens (Dec 14, 00:00 UTC+5)',
-      cdBeforeClose: 'Until registration closes (Dec 25, 23:59 UTC+5)',
+      cdBeforeClose: 'Until registration closes (Dec 26, 23:59 UTC+5)',
       cdBeforeFinal: 'Until the onsite final in Aktobe (Jan 6, 2027)',
       cdFinished: 'QUATATHON 2027 onsite final in Aktobe',
       cdDays: 'days',
@@ -913,7 +913,7 @@ export const translations = {
       ],
       stepsTitle: 'How it runs',
       steps: [
-        { num: '01', title: 'Registration', meta: 'Dec 14–25, 2026', desc: 'Early registration until Dec 18 is free; from Dec 19 the fee is 3\u00A0000\u00A0₸ per team. Create your account and build your team.' },
+        { num: '01', title: 'Registration', meta: 'Dec 14–26, 2026', desc: 'Early registration until Dec 18 is free; from Dec 19 the fee is 3\u00A0000\u00A0₸ per team. Create your account and build your team.' },
         { num: '02', title: 'Online stage', meta: 'Dec 27–29, 2026', desc: 'Three days to solve a real partner business challenge and build a working AI prototype.' },
         { num: '03', title: 'Finalist selection', meta: 'after submission review', desc: 'The jury evaluates projects on a 100-point rubric and invites top teams to the Aktobe final.' },
         { num: '04', title: 'Onsite final', meta: 'Jan 6, 2027, Aktobe', desc: 'New business case, 12 hours of development, meeting partner companies, and pitching to the expert jury.' },
@@ -944,12 +944,12 @@ export const translations = {
           desc: 'Deadline for fee-free early team registration (UTC+5).',
         },
         {
-          date: 'Dec 19–25',
+          date: 'Dec 19–26',
           title: 'Registration with 3\u00A0000\u00A0₸ fee',
           desc: 'The fee is 3\u00A0000\u00A0₸ per team. The captain pays in one Kaspi transfer and uploads the receipt to their dashboard.',
         },
         {
-          date: 'Dec 25, 23:59',
+          date: 'Dec 26, 23:59',
           title: 'Registration closes',
           desc: 'Final deadline to register participants and lock team rosters (UTC+5).',
         },
@@ -982,7 +982,7 @@ export const translations = {
       title: 'What a participant needs to do',
       subtitle: 'Step-by-step path from registration to pitching at the final.',
       steps: [
-        'Register on the website before Dec 25, 23:59 (UTC+5): each school student in grades 7–12 creates an account.',
+        'Register on the website before Dec 26, 23:59 (UTC+5): each school student in grades 7–12 creates an account.',
         'Confirm your email if a confirmation link arrives and sign in to your personal cabinet.',
         'Form a team of 2–4 members: the captain creates a team in the cabinet and shares the join code, or find teammates in the site directories.',
         'Registration is free (0\u00A0₸) through December 18. From December 19, the captain pays 3\u00A0000\u00A0₸ per team via Kaspi and includes the team name in the comment. The captain’s dashboard shows the transfer number and the receipt upload form.',
@@ -1197,7 +1197,7 @@ export const translations = {
           id: 'after-reg',
           group: 'registration',
           q: 'What are the registration dates and how do we form a team?',
-          a: 'Registration is open until December 25, 2026, 23:59 (UTC+5). A captain creates a team in the cabinet and gets a join code for teammates, or reviews incoming requests from the /people directory.',
+          a: 'Registration is open until December 26, 2026, 23:59 (UTC+5). A captain creates a team in the cabinet and gets a join code for teammates, or reviews incoming requests from the /people directory.',
         },
         {
           id: 'login-trouble',
@@ -1254,7 +1254,7 @@ export const translations = {
     chat: {
       launcher: 'AI Assistant',
       subtitle: 'QUATATHON 2027 Consultant',
-      greeting: 'Hi! I am the QUATATHON 2027 AI assistant. Ask me about registration (until Dec 25, free until Dec 18), the Dec 27–29 online stage, scoring rubric, the 850\u00A0000\u00A0₸ prize pool, or the Jan 6 final in Aktobe!',
+      greeting: 'Hi! I am the QUATATHON 2027 AI assistant. Ask me about registration (until Dec 26, free until Dec 18), the Dec 27–29 online stage, scoring rubric, the 850\u00A0000\u00A0₸ prize pool, or the Jan 6 final in Aktobe!',
       suggestions: [
         'Who can participate?',
         'What are the dates & fee?',

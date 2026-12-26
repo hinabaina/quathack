@@ -51,9 +51,9 @@ export const rulesContent = {
       subtitle:
         'Регламент участия, регистрации, проведения онлайн-этапа и очного финала, критериев оценивания, награждения и защиты персональных данных.',
       versionLabel: 'Версия',
-      version: '1.1',
+      version: '1.2',
       dateLabel: 'Дата утверждения',
-      effectiveDate: '24.12.2026',
+      effectiveDate: '26.12.2026',
       timezoneNote: 'Все даты и сроки указаны по времени Казахстана (UTC+5).',
       footerDoc: 'QUATATHON 2027 · Положение о проведении республиканского AI-хакатона',
       pageLabel: 'Стр.',
@@ -171,8 +171,8 @@ export const rulesContent = {
             bullets: [
               'открытие регистрации: 14 декабря 2026 года, 00:00;',
               'ранняя регистрация (бесплатно): с 14 декабря по 18 декабря 2026 года, 23:59 включительно — 0 ₸ за команду;',
-              'основной период регистрации: с 19 декабря 2026 года, 00:00 по 25 декабря 2026 года, 23:59 — единоразовый организационный взнос 3 000 ₸ за всю команду;',
-              'закрытие регистрации и фиксация составов команд: 25 декабря 2026 года, 23:59 (UTC+5).',
+              'основной период регистрации: с 19 декабря 2026 года, 00:00 по 26 декабря 2026 года, 23:59 — единоразовый организационный взнос 3 000 ₸ за всю команду;',
+              'закрытие регистрации и фиксация составов команд: 26 декабря 2026 года, 23:59 (UTC+5).',
             ],
           },
           {
@@ -185,7 +185,7 @@ export const rulesContent = {
           },
           {
             num: '3.6',
-            text: 'После закрытия регистрации (25.12.2026, 23:59 UTC+5) изменение состава команды, переход между командами и регистрация новых участников прекращаются. Актуальные даты регистрации отображаются на сайте; если организаторы их изменят, новые даты публикуются на сайте и в официальных каналах.',
+            text: 'После закрытия регистрации (26.12.2026, 23:59 UTC+5) изменение состава команды, переход между командами и регистрация новых участников прекращаются. Актуальные даты регистрации отображаются на сайте; если организаторы их изменят, новые даты публикуются на сайте и в официальных каналах.',
           },
         ],
       },
@@ -644,9 +644,9 @@ export const rulesContent = {
       subtitle:
         'Қатысу, тіркелу, онлайн-кезең мен бетпе-бет финалды өткізу, жобаларды бағалау критерийлері, марапаттау және дербес деректерді қорғау тәртібі.',
       versionLabel: 'Нұсқа',
-      version: '1.1',
+      version: '1.2',
       dateLabel: 'Бекітілген күні',
-      effectiveDate: '24.12.2026',
+      effectiveDate: '26.12.2026',
       timezoneNote: 'Барлық күндер мен мерзімдер Қазақстан уақытымен (UTC+5) көрсетілген.',
       footerDoc: 'QUATATHON 2027 · Республикалық AI-хакатонды өткізу туралы ереже',
       pageLabel: 'Бет',
@@ -764,8 +764,8 @@ export const rulesContent = {
             bullets: [
               'тіркелудің ашылуы: 2026 жылғы 14 желтоқсан, 00:00;',
               'ерте тіркелу (тегін): 2026 жылғы 14 желтоқсаннан 18 желтоқсан, 23:59-ға дейін (қоса алғанда) — команда үшін 0 ₸;',
-              'негізгі тіркелу кезеңі: 2026 жылғы 19 желтоқсан, 00:00-ден 25 желтоқсан, 23:59-ға дейін — бүкіл команда үшін біржолғы ұйымдастыру жарнасы 3 000 ₸;',
-              'тіркелудің жабылуы және команда құрамдарын бекіту: 2026 жылғы 25 желтоқсан, 23:59 (UTC+5).',
+              'негізгі тіркелу кезеңі: 2026 жылғы 19 желтоқсан, 00:00-ден 26 желтоқсан, 23:59-ға дейін — бүкіл команда үшін біржолғы ұйымдастыру жарнасы 3 000 ₸;',
+              'тіркелудің жабылуы және команда құрамдарын бекіту: 2026 жылғы 26 желтоқсан, 23:59 (UTC+5).',
             ],
           },
           {
@@ -778,7 +778,7 @@ export const rulesContent = {
           },
           {
             num: '3.6',
-            text: 'Тіркеу жабылғаннан кейін (25.12.2026, 23:59 UTC+5) команда құрамын өзгерту, бір командадан екінші командаға ауысу және жаңа қатысушыларды тіркеу тоқтатылады. Тіркелудің өзекті күндері сайтта көрсетіледі; ұйымдастырушылар оларды өзгертсе, жаңа күндер сайтта және ресми арналарда жарияланады.',
+            text: 'Тіркеу жабылғаннан кейін (26.12.2026, 23:59 UTC+5) команда құрамын өзгерту, бір командадан екінші командаға ауысу және жаңа қатысушыларды тіркеу тоқтатылады. Тіркелудің өзекті күндері сайтта көрсетіледі; ұйымдастырушылар оларды өзгертсе, жаңа күндер сайтта және ресми арналарда жарияланады.',
           },
         ],
       },
@@ -1237,9 +1237,9 @@ export const rulesContent = {
       subtitle:
         'Rules governing eligibility, registration, online stage, onsite final, evaluation rubric, prizes, academic integrity, and personal data protection.',
       versionLabel: 'Version',
-      version: '1.1',
+      version: '1.2',
       dateLabel: 'Effective Date',
-      effectiveDate: '24.12.2026',
+      effectiveDate: '26.12.2026',
       timezoneNote: 'All dates and deadlines are in Kazakhstan time (UTC+5).',
       footerDoc: 'QUATATHON 2027 · Official Hackathon Regulations',
       pageLabel: 'Page',
@@ -1357,8 +1357,8 @@ export const rulesContent = {
             bullets: [
               'registration opens: December 14, 2026 at 00:00;',
               'early registration (free): December 14 through December 18, 2026 at 23:59 inclusive — 0 ₸ per team;',
-              'standard registration: December 19, 2026 at 00:00 through December 25, 2026 at 23:59 — one-time fee of 3,000 ₸ per team;',
-              'registration closes and team rosters lock: December 25, 2026 at 23:59 (UTC+5).',
+              'standard registration: December 19, 2026 at 00:00 through December 26, 2026 at 23:59 — one-time fee of 3,000 ₸ per team;',
+              'registration closes and team rosters lock: December 26, 2026 at 23:59 (UTC+5).',
             ],
           },
           {
@@ -1371,7 +1371,7 @@ export const rulesContent = {
           },
           {
             num: '3.6',
-            text: 'Once registration closes (25.12.2026, 23:59 UTC+5), roster changes, team transfers, and new registrations are disabled. Current registration dates are shown on the website; if the organizers change them, the new dates are published on the website and official channels.',
+            text: 'Once registration closes (26.12.2026, 23:59 UTC+5), roster changes, team transfers, and new registrations are disabled. Current registration dates are shown on the website; if the organizers change them, the new dates are published on the website and official channels.',
           },
         ],
       },

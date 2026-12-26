@@ -2,7 +2,7 @@ export const registrationText = {
   ru: {
     eyebrow: 'Регистрация',
     title: 'Регистрация на QUATATHON 2027',
-    subtitle: 'Для школьников 7–12 классов. Приём заявок до 25 декабря 2026, 23:59 (UTC+5). До 18 декабря включительно — бесплатно.',
+    subtitle: 'Для школьников 7–12 классов. Приём заявок до 26 декабря 2026, 23:59 (UTC+5). До 18 декабря включительно — бесплатно.',
     required: '(обязательно)',
     optional: 'необязательно',
     already: {
@@ -13,7 +13,7 @@ export const registrationText = {
     },
     fieldsToFix: 'Исправьте поля: {count}',
     statusUpcoming: 'Регистрация откроется 14 декабря в 00:00 (UTC+5)',
-    statusClosed: 'Регистрация завершена 25 декабря в 23:59 (UTC+5)',
+    statusClosed: 'Регистрация завершена 26 декабря в 23:59 (UTC+5)',
     aside: {
       title: 'Что происходит после регистрации',
       step1: 'Подтвердите email по ссылке из письма (если письмо с подтверждением пришло).',
@@ -184,7 +184,7 @@ export const registrationText = {
   kz: {
     eyebrow: 'Тіркелу',
     title: 'QUATATHON 2027-ге тіркелу',
-    subtitle: '7–12-сынып оқушыларына арналған. Өтінімдер 2026 жылғы 25 желтоқсан, 23:59-ға дейін қабылданады (UTC+5). 18 желтоқсанды қоса алғанда — тегін.',
+    subtitle: '7–12-сынып оқушыларына арналған. Өтінімдер 2026 жылғы 26 желтоқсан, 23:59-ға дейін қабылданады (UTC+5). 18 желтоқсанды қоса алғанда — тегін.',
     required: '(міндетті)',
     optional: 'міндетті емес',
     already: {
@@ -195,7 +195,7 @@ export const registrationText = {
     },
     fieldsToFix: 'Түзетілетін өрістер: {count}',
     statusUpcoming: 'Тіркелу 14 желтоқсанда сағат 00:00-де ашылады (UTC+5)',
-    statusClosed: 'Тіркелу 25 желтоқсанда сағат 23:59-да аяқталды (UTC+5)',
+    statusClosed: 'Тіркелу 26 желтоқсанда сағат 23:59-да аяқталды (UTC+5)',
     aside: {
       title: 'Тіркелгеннен кейін не болады',
       step1: 'Хаттағы сілтеме арқылы email-ді растаңыз (егер растау хаты келсе).',
@@ -366,7 +366,7 @@ export const registrationText = {
   en: {
     eyebrow: 'Registration',
     title: 'Registration for QUATATHON 2027',
-    subtitle: 'For school students in grades 7–12. Applications until 25 December 2026, 23:59 (UTC+5). Free through 18 December.',
+    subtitle: 'For school students in grades 7–12. Applications until 26 December 2026, 23:59 (UTC+5). Free through 18 December.',
     required: '(required)',
     optional: 'optional',
     already: {
@@ -377,7 +377,7 @@ export const registrationText = {
     },
     fieldsToFix: 'Fields to fix: {count}',
     statusUpcoming: 'Registration opens 14 December at 00:00 (UTC+5)',
-    statusClosed: 'Registration closed on 25 December at 23:59 (UTC+5)',
+    statusClosed: 'Registration closed on 26 December at 23:59 (UTC+5)',
     aside: {
       title: 'What happens after registration',
       step1: 'Confirm your email using the link in the email (if a confirmation email arrived).',
