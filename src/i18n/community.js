@@ -234,7 +234,7 @@ export const communityText = {
       noNeededRoles: 'Роли не указаны',
       status: 'Статус',
       case: 'Кейс',
-      caseNotChosen: 'Кейс выбирается после публикации кейсов',
+      caseNotChosen: 'Выберите кейс (это делает капитан)',
       yourTeam: 'Это ваша команда',
       apply: {
         title: 'Подать заявку',
@@ -564,7 +564,7 @@ export const communityText = {
       noNeededRoles: 'Рөлдер көрсетілмеген',
       status: 'Мәртебе',
       case: 'Кейс',
-      caseNotChosen: 'Кейс кейстер жарияланғаннан кейін таңдалады',
+      caseNotChosen: 'Кейсті таңдаңыз (оны капитан таңдайды)',
       yourTeam: 'Бұл сіздің командаңыз',
       apply: {
         title: 'Өтінім жіберу',
@@ -894,7 +894,7 @@ export const communityText = {
       noNeededRoles: 'No roles listed',
       status: 'Status',
       case: 'Case',
-      caseNotChosen: 'The case is chosen after the cases are published',
+      caseNotChosen: 'Choose a case (the captain does it)',
       yourTeam: 'This is your team',
       apply: {
         title: 'Apply to join',
