@@ -10,6 +10,7 @@ import Criteria from './components/Criteria';
 import Prizes from './components/Prizes';
 import Team from './components/Team';
 import FAQ from './components/FAQ';
+import RegistrationSection from './components/RegistrationSection';
 import Contacts from './components/Contacts';
 import Footer from './components/Footer';
 import LightningDivider from './components/LightningDivider';
@@ -51,6 +52,7 @@ function HomePage() {
       <Team />
       <FAQ />
       <LightningDivider />
+      <RegistrationSection />
       <Contacts />
     </>
   );
@@ -166,7 +168,7 @@ function AppShell() {
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route path="/register" element={<Navigate to="/login" replace />} />
+              <Route path="/register" element={<Navigate to="/#register" replace />} />
               <Route path="/join/:code" element={<JoinPage />} />
               <Route path="/lobby" element={<Navigate to="/teams" replace />} />
               <Route path="/people" element={<PeoplePage />} />

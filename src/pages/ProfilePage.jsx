@@ -298,6 +298,9 @@ export default function ProfilePage() {
           <Link to="/login" className="qt-regbtn qt-regbtn-sm">
             {ct.gate.login}
           </Link>
+          <Link to="/#register" className="qt-btn-secondary">
+            {ct.gate.register}
+          </Link>
         </div>
       </div>
     );

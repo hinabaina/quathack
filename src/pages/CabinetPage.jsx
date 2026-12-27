@@ -599,6 +599,9 @@ export default function CabinetPage() {
               <Link to="/login" className="qt-regbtn qt-regbtn-sm">
                 {t.portal.common.goLogin}
               </Link>
+              <Link to="/#register" className="qt-btn-secondary">
+                {t.portal.common.goRegister}
+              </Link>
             </div>
           </div>
         </div>

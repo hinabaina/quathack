@@ -1,7 +1,7 @@
 import Brand from './Brand';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogIn, Menu, Send, X } from 'lucide-react';
+import { LayoutDashboard, Menu, Send, X, Zap } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -28,6 +28,7 @@ const observedSections = [
   '#prizes',
   '#team',
   '#faq',
+  '#register',
   '#contacts',
 ];
 
@@ -194,15 +195,22 @@ export default function Header() {
                 {t.portal.nav.admin}
               </Link>
             )}
-            {signedIn && (
+            {signedIn ? (
               <Link
                 to="/profile"
                 className={`qt-nav-pill ${location.pathname === '/profile' ? 'is-active' : ''}`}
               >
                 {ct.nav.profile}
               </Link>
+            ) : (
+              <Link
+                to="/login"
+                className={`qt-nav-pill ${location.pathname === '/login' ? 'is-active' : ''}`}
+              >
+                {t.portal.nav.login}
+              </Link>
             )}
-            {/* Registration is over: visitors sign in, participants go to the cabinet. */}
+            {/* A signed-in visitor is already registered: the call to action leads to the cabinet. */}
             {signedIn ? (
               <Link
                 to="/cabinet"
@@ -213,14 +221,14 @@ export default function Header() {
                 <span>{t.portal.nav.cabinet}</span>
               </Link>
             ) : (
-              <Link
-                to="/login"
+              <a
+                href={isHome ? '#register' : '/#register'}
                 className="qt-nav-cta qt-btn-zap"
-                aria-current={location.pathname === '/login' ? 'page' : undefined}
+                onClick={(event) => handleAnchorClick(event, '#register')}
               >
-                <LogIn size={14} aria-hidden="true" />
-                <span>{t.portal.nav.login}</span>
-              </Link>
+                <Zap size={14} aria-hidden="true" />
+                <span>{t.nav.register}</span>
+              </a>
             )}
           </div>
 
@@ -270,10 +278,19 @@ export default function Header() {
                 </Link>
               </>
             ) : (
-              <Link to="/login" className="qt-mobile-cta qt-btn-zap" onClick={() => setMenuOpen(false)}>
-                <LogIn size={16} aria-hidden="true" />
-                <span>{t.portal.nav.login}</span>
-              </Link>
+              <>
+                <a
+                  href={isHome ? '#register' : '/#register'}
+                  className="qt-mobile-cta qt-btn-zap"
+                  onClick={(event) => handleAnchorClick(event, '#register')}
+                >
+                  <Zap size={16} aria-hidden="true" />
+                  <span>{t.nav.register}</span>
+                </a>
+                <Link to="/login" onClick={() => setMenuOpen(false)}>
+                  {t.portal.nav.login}
+                </Link>
+              </>
             )}
             {canJudge && (
               <Link to="/judge" onClick={() => setMenuOpen(false)}>

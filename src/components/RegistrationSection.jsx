@@ -4,6 +4,8 @@ import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
+  Compass,
+  Crown,
   Eye,
   EyeOff,
   Info,
@@ -11,16 +13,19 @@ import {
   Mail,
   RefreshCw,
   ShieldCheck,
+  UserPlus,
   UserRound,
 } from 'lucide-react';
 import {
   validateRegistration,
   toSignUpMetadata,
   registrationState,
+  teamCreationClosed,
   normalizePhone,
   LIMITS,
   GRADES,
   ROLES,
+  PARTICIPATION,
   REGISTRATION_OPENS_AT,
   ROSTER_CLOSES_AT,
   BIRTH_DATE_BOUNDS,
@@ -40,11 +45,16 @@ const INITIAL_FORM = {
   school: '',
   grade: '',
   birthDate: '',
-  // New teams are closed: the only way in is an existing team, by its captain's link.
-  participation: 'member',
+  participation: '',
   role: '',
   consent: false,
   website: '',
+};
+
+const PARTICIPATION_ICONS = {
+  captain: Crown,
+  member: UserPlus,
+  solo: Compass,
 };
 
 let supabasePromise = null;
@@ -111,14 +121,17 @@ function classifySignUpError(err) {
   return { alertKey: 'genericError' };
 }
 
-// Shown only by a captain's link (/join/CODE), there is no public registration.
-export default function RegistrationSection({ inviteCode }) {
+// inviteCode: the page of a captain's link (/join/CODE), where the person joins an existing team.
+export default function RegistrationSection({ inviteCode = '' }) {
   const { language } = useLanguage();
   const t = registrationText[language] || registrationText.ru;
   const navigate = useNavigate();
   const { signedIn } = useAuth();
 
-  const [form, setForm] = useState(INITIAL_FORM);
+  const initialForm = inviteCode ? { ...INITIAL_FORM, participation: 'member' } : INITIAL_FORM;
+  const heading = inviteCode ? t.invite : t;
+
+  const [form, setForm] = useState(initialForm);
   const [errorCodes, setErrorCodes] = useState({});
   const [touched, setTouched] = useState({});
   const [showPassword, setShowPassword] = useState(false);
@@ -148,6 +161,7 @@ export default function RegistrationSection({ inviteCode }) {
   const schoolRef = useRef(null);
   const gradeRef = useRef(null);
   const birthDateRef = useRef(null);
+  const participationRef = useRef(null);
   const roleRef = useRef(null);
   const consentRef = useRef(null);
   const successPanelRef = useRef(null);
@@ -294,6 +308,7 @@ export default function RegistrationSection({ inviteCode }) {
       { name: 'school', ref: schoolRef },
       { name: 'grade', ref: gradeRef },
       { name: 'birthDate', ref: birthDateRef },
+      { name: 'participation', ref: participationRef },
       { name: 'role', ref: roleRef },
       { name: 'consent', ref: consentRef },
     ];
@@ -453,7 +468,7 @@ export default function RegistrationSection({ inviteCode }) {
       window.clearTimeout(redirectTimerRef.current);
       redirectTimerRef.current = 0;
     }
-    setForm(INITIAL_FORM);
+    setForm(initialForm);
     setErrorCodes({});
     setTouched({});
     setShowPassword(false);
@@ -469,6 +484,8 @@ export default function RegistrationSection({ inviteCode }) {
     }, 50);
   };
 
+  // New teams are closed: people register to join an existing team.
+  const participationOptions = inviteCode ? ['member'] : teamCreationClosed(regWindow.teamsCloseAt) ? PARTICIPATION.filter((option) => option !== 'captain') : PARTICIPATION;
   const isSubmitDisabled = isSubmitting || regState !== 'open' || !isSupabaseConfigured;
   const activeAlertText = !isSupabaseConfigured
     ? t.alerts.supabaseMissing
@@ -483,6 +500,7 @@ export default function RegistrationSection({ inviteCode }) {
   const schoolErrorText = getTranslatedError('school', errorCodes.school);
   const gradeErrorText = getTranslatedError('grade', errorCodes.grade);
   const birthDateErrorText = getTranslatedError('birthDate', errorCodes.birthDate);
+  const participationErrorText = getTranslatedError('participation', errorCodes.participation);
   const roleErrorText = getTranslatedError('role', errorCodes.role);
   const consentErrorText = getTranslatedError('consent', errorCodes.consent);
 
@@ -490,11 +508,11 @@ export default function RegistrationSection({ inviteCode }) {
     <section id="register" className="qt-section qt-reg" aria-labelledby="register-title">
       <div className="qt-container qt-reg-container">
         <div className="qt-section-head">
-          <p className="qt-eyebrow">{t.eyebrow}</p>
+          <p className="qt-eyebrow">{heading.eyebrow}</p>
           <h2 id="register-title" className="qt-h2">
-            {t.title}
+            {heading.title}
           </h2>
-          <p className="qt-lead">{t.subtitle.replace('{code}', inviteCode)}</p>
+          <p className="qt-lead">{heading.subtitle.replace('{code}', inviteCode)}</p>
         </div>
 
         <div className="qt-reg-layout">
@@ -915,6 +933,52 @@ export default function RegistrationSection({ inviteCode }) {
                       </div>
                     )}
                   </div>
+
+                  {/* 7. Participation Format (3 option cards) */}
+                  <fieldset className="qt-reg-fieldset">
+                    <legend className="qt-reg-legend">
+                      <span>{t.fields.participation.label}</span>
+                      <span className="qt-req" aria-hidden="true">*</span>
+                      <span className="qt-visually-hidden"> {t.required}</span>
+                    </legend>
+                    <div className="qt-reg-cards-3" data-count={participationOptions.length}>
+                      {participationOptions.map((option, idx) => {
+                        const Icon = PARTICIPATION_ICONS[option] || Compass;
+                        const item = t.fields.participation[option];
+                        return (
+                          <label key={option} className="qt-reg-card">
+                            <input
+                              ref={idx === 0 ? participationRef : undefined}
+                              type="radio"
+                              name="participation"
+                              value={option}
+                              checked={form.participation === option}
+                              onChange={handleChange}
+                              onBlur={() => handleBlur('participation')}
+                              className="qt-reg-card-input"
+                              aria-invalid={Boolean(participationErrorText)}
+                              aria-describedby={
+                                participationErrorText ? 'reg-participation-err' : undefined
+                              }
+                            />
+                            <span className="qt-reg-card-content">
+                              <span className="qt-reg-card-head">
+                                <Icon size={17} aria-hidden="true" />
+                                <span className="qt-reg-card-title">{item.title}</span>
+                              </span>
+                              <span className="qt-reg-card-desc">{item.desc}</span>
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    {participationErrorText && (
+                      <div id="reg-participation-err" className="qt-reg-error">
+                        <AlertCircle size={14} aria-hidden="true" />
+                        <span>{participationErrorText}</span>
+                      </div>
+                    )}
+                  </fieldset>
 
                   {/* 8. Role chips */}
                   <fieldset className="qt-reg-fieldset">

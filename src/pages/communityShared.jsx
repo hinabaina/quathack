@@ -181,7 +181,7 @@ export function JoinCodeBox({ ct, code, canRegenerate, onRegenerated, hint }) {
   const [copied, setCopied] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  // The only way to register now: a personal link of the team.
+  // A new participant registers by this link and finds the team code already filled in.
   const inviteLink = `${window.location.origin}/join/${code}`;
 
   const copy = async (what) => {
@@ -295,6 +295,9 @@ export function AuthGate({ ct }) {
         <Link to="/login" className="qt-regbtn qt-regbtn-sm">
           <LogIn size={16} aria-hidden="true" />
           {ct.gate.login}
+        </Link>
+        <Link to="/#register" className="qt-btn-secondary">
+          {ct.gate.register}
         </Link>
       </div>
     </div>

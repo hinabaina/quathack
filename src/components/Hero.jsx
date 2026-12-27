@@ -178,16 +178,16 @@ export default function Hero() {
                   <LayoutDashboard size={19} aria-hidden="true" />
                 </Link>
               ) : (
-                <Link
+                <a
                   ref={magRef}
-                  to="/login"
+                  href="#register"
                   className="qt-regbtn qt-magnetic"
                   onPointerMove={handleMagneticMove}
                   onPointerLeave={handleMagneticLeave}
                 >
-                  <span>{t.portal.nav.login}</span>
+                  <span>{t.hero.registerBtn}</span>
                   <ArrowUpRight size={19} aria-hidden="true" />
-                </Link>
+                </a>
               )}
               <Link to="/people" className="qt-hero-outline">
                 <span>{t.hero.teamsBtn}</span>

@@ -11,5 +11,5 @@ export default function JoinPage() {
     if (valid) saveInviteCode(code);
   }, [code, valid]);
 
-  return valid ? <RegistrationSection inviteCode={code} /> : <Navigate to="/login" replace />;
+  return valid ? <RegistrationSection inviteCode={code} /> : <Navigate to="/#register" replace />;
 }
