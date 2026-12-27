@@ -495,8 +495,9 @@ export default function SubmitPage() {
                     placeholder="https://youtu.be/..."
                     disabled={!canEdit || submitting}
                     aria-invalid={Boolean(fieldErrors.videoUrl)}
-                    aria-describedby={fieldErrors.videoUrl ? 'submit-video-error' : undefined}
+                    aria-describedby={fieldErrors.videoUrl ? 'submit-video-hint submit-video-error' : 'submit-video-hint'}
                   />
+                  <small id="submit-video-hint" className="qt-small-muted">{fill(caseT.form.videoHint, { n: limits.video })}</small>
                   {fieldErrors.videoUrl && (
                     <span id="submit-video-error" className="qt-portal-field-error" role="alert">
                       <AlertCircle size={14} aria-hidden="true" />

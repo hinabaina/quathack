@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CheckSquare, LayoutDashboard, Send, UserSearch, Users, Zap } from 'lucide-react';
+import { ArrowUpRight, CheckSquare, LayoutDashboard, LogIn, Send, UserSearch, Users } from 'lucide-react';
 import { CONFIG } from '../config';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -73,10 +73,10 @@ export default function Participants() {
                   <span>{t.portal.nav.cabinet}</span>
                 </Link>
               ) : (
-                <a href="#register" className="qt-regbtn qt-regbtn-compact qt-btn-zap">
-                  <Zap size={16} aria-hidden="true" />
-                  <span>{t.participants.ctaBtn}</span>
-                </a>
+                <Link to="/login" className="qt-regbtn qt-regbtn-compact qt-btn-zap">
+                  <LogIn size={16} aria-hidden="true" />
+                  <span>{t.portal.nav.login}</span>
+                </Link>
               )}
             </div>
           </div>

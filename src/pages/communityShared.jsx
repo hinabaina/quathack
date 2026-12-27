@@ -177,17 +177,20 @@ export function RequestItem({ ct, language, request, busy, onRespond, onCancel, 
 }
 
 export function JoinCodeBox({ ct, code, canRegenerate, onRegenerated, hint }) {
-  const [copied, setCopied] = useState(false);
+  // null | 'code' | 'link': what was copied last.
+  const [copied, setCopied] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // The only way to register now: a personal link of the team.
+  const inviteLink = `${window.location.origin}/join/${code}`;
 
-  const copy = async () => {
+  const copy = async (what) => {
     try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      await navigator.clipboard.writeText(what === 'link' ? inviteLink : code);
+      setCopied(what);
+      window.setTimeout(() => setCopied(null), 1800);
     } catch {
-      setCopied(false);
+      setCopied(null);
     }
   };
 
@@ -211,9 +214,17 @@ export function JoinCodeBox({ ct, code, canRegenerate, onRegenerated, hint }) {
       <p className="qt-small-muted">{hint}</p>
       <div className="qt-copy-row">
         <code className="qt-code-id qt-join-code">{code}</code>
-        <button type="button" className="qt-btn-secondary qt-btn-sm" onClick={copy}>
-          {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-          {copied ? ct.common.copied : ct.common.copy}
+        <button type="button" className="qt-btn-secondary qt-btn-sm" onClick={() => copy('code')}>
+          {copied === 'code' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+          {copied === 'code' ? ct.common.copied : ct.common.copy}
+        </button>
+      </div>
+      <p className="qt-small-muted">{ct.cabinet.inviteHint}</p>
+      <div className="qt-copy-row">
+        <code className="qt-code-id">{inviteLink}</code>
+        <button type="button" className="qt-btn-secondary qt-btn-sm" onClick={() => copy('link')}>
+          {copied === 'link' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+          {copied === 'link' ? ct.common.copied : ct.cabinet.copyInvite}
         </button>
       </div>
       <span className="sr-only" role="status" aria-live="polite">
@@ -284,9 +295,6 @@ export function AuthGate({ ct }) {
         <Link to="/login" className="qt-regbtn qt-regbtn-sm">
           <LogIn size={16} aria-hidden="true" />
           {ct.gate.login}
-        </Link>
-        <Link to="/#register" className="qt-btn-secondary">
-          {ct.gate.register}
         </Link>
       </div>
     </div>

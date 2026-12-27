@@ -424,12 +424,7 @@ export default function LoginPage() {
                   {t.portal.login.forgotPassword}
                 </button>
                 {!user && (
-                  <span>
-                    {t.portal.login.noAccount}{' '}
-                    <Link to="/#register" className="qt-inline-link">
-                      {t.portal.login.registerLink}
-                    </Link>
-                  </span>
+                  <span>{t.portal.login.registrationClosed}</span>
                 )}
               </div>
             </form>

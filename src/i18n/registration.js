@@ -1,8 +1,8 @@
 export const registrationText = {
   ru: {
-    eyebrow: 'Регистрация',
-    title: 'Регистрация на QUATATHON 2027',
-    subtitle: 'Для школьников 7–12 классов. Новые команды больше не создаются. Зарегистрироваться и вступить в команду по коду капитана можно до 29 декабря 2026, 23:59 (UTC+5).',
+    eyebrow: 'Приглашение в команду',
+    title: 'Вступление в команду',
+    subtitle: 'Капитан пригласил вас в команду, её код {code}. Заполните анкету, затем вступите в команду в личном кабинете: код там уже будет вписан. Успейте до 29 декабря, 23:59 (UTC+5).',
     required: '(обязательно)',
     optional: 'необязательно',
     already: {
@@ -182,9 +182,9 @@ export const registrationText = {
   },
 
   kz: {
-    eyebrow: 'Тіркелу',
-    title: 'QUATATHON 2027-ге тіркелу',
-    subtitle: '7–12-сынып оқушыларына арналған. Жаңа командалар енді құрылмайды. Тіркеліп, капитанның коды арқылы командаға 2026 жылғы 29 желтоқсан, 23:59-ға (UTC+5) дейін қосылуға болады.',
+    eyebrow: 'Командаға шақыру',
+    title: 'Командаға қосылу',
+    subtitle: 'Капитан сізді командаға шақырды, команда коды — {code}. Сауалнаманы толтырып, жеке кабинетте командаға қосылыңыз: код сол жерде дайын тұрады. 29 желтоқсан, 23:59-ға (UTC+5) дейін үлгеріңіз.',
     required: '(міндетті)',
     optional: 'міндетті емес',
     already: {
@@ -364,9 +364,9 @@ export const registrationText = {
   },
 
   en: {
-    eyebrow: 'Registration',
-    title: 'Registration for QUATATHON 2027',
-    subtitle: 'For school students in grades 7–12. New teams are no longer created. You can register and join a team with the captain’s code until 29 December 2026, 23:59 (UTC+5).',
+    eyebrow: 'Team invitation',
+    title: 'Join a team',
+    subtitle: 'A captain has invited you, the team code is {code}. Fill in the form, then join the team in your cabinet: the code will already be there. Do it before 29 December, 23:59 (UTC+5).',
     required: '(required)',
     optional: 'optional',
     already: {

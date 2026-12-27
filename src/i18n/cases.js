@@ -77,6 +77,7 @@ export const casesText = {
     },
     form: {
       videoUrl: 'Ссылка на видео на YouTube до {n} минут (https://...)',
+      videoHint: 'Лимит {n} минуты. Короче можно, длиннее нежелательно: превышение снижает балл.',
       pdfUrl: 'Ссылка на PDF до {n} страниц (https://...)',
       readCase: 'Условие и критерии кейса',
     },
@@ -245,6 +246,7 @@ export const casesText = {
     },
     form: {
       videoUrl: 'YouTube-тегі {n} минутқа дейінгі бейне сілтемесі (https://...)',
+      videoHint: 'Лимит — {n} минут. Қысқа болса болады, ұзақ болмағаны жөн: лимиттен асу балды төмендетеді.',
       pdfUrl: '{n} бетке дейінгі PDF сілтемесі (https://...)',
       readCase: 'Кейс шарты мен критерийлері',
     },
@@ -413,6 +415,7 @@ export const casesText = {
     },
     form: {
       videoUrl: 'YouTube video link, up to {n} minutes (https://...)',
+      videoHint: 'The limit is {n} minutes. Shorter is fine, longer is not recommended: it lowers the score.',
       pdfUrl: 'PDF link, up to {n} pages (https://...)',
       readCase: 'Task and criteria of the case',
     },

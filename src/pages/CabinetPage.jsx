@@ -54,11 +54,11 @@ import { getTeamForViewer, normalizeRequests, useRegistrationSettings } from './
 import { ConfirmButton, JoinCodeBox, LiveStatus, RequestItem } from './communityShared';
 import { CaptainNotice, TeamNameForm } from './TeamNameForm';
 import CompleteProfileCard from './CompleteProfileCard';
+import { JOIN_CODE_RE, clearInviteCode, normalizeJoinCode, readInviteCode } from '../lib/invite';
 import { botUrl, telegramCode, telegramStatus } from '../lib/telegram';
 import { telegramText } from '../i18n/telegram';
 import '../styles/portal.css';
 
-const JOIN_CODE_RE = /^[A-Z0-9]{6}$/;
 
 const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
 const ALLOWED_RECEIPT_MIME = new Set([
@@ -105,10 +105,6 @@ function formatKzt(amount) {
   return `${Number(amount || 0).toLocaleString('ru-RU')} ₸`;
 }
 
-function normalizeJoinCode(value) {
-  return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-}
-
 export default function CabinetPage() {
   const { language, t } = usePortalLanguage();
   useDocumentTitle('cabinet');
@@ -134,7 +130,8 @@ export default function CabinetPage() {
   const [createReceiptError, setCreateReceiptError] = useState('');
 
   // Join team form
-  const [joinCode, setJoinCode] = useState('');
+  // A person who came by a captain's link finds the code already filled in.
+  const [joinCode, setJoinCode] = useState(readInviteCode);
   const [joinRoleOverride, setJoinRoleOverride] = useState(null);
   const [joiningTeam, setJoiningTeam] = useState(false);
 
@@ -375,6 +372,7 @@ export default function CabinetPage() {
         return;
       }
 
+      clearInviteCode();
       setJoinCode('');
       setNotice(ct.cabinet.joined);
       await refreshProfile();
@@ -600,9 +598,6 @@ export default function CabinetPage() {
             <div className="qt-form-actions" style={{ marginTop: 20 }}>
               <Link to="/login" className="qt-regbtn qt-regbtn-sm">
                 {t.portal.common.goLogin}
-              </Link>
-              <Link to="/#register" className="qt-btn-secondary">
-                {t.portal.common.goRegister}
               </Link>
             </div>
           </div>

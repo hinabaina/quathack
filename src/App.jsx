@@ -10,7 +10,6 @@ import Criteria from './components/Criteria';
 import Prizes from './components/Prizes';
 import Team from './components/Team';
 import FAQ from './components/FAQ';
-import RegistrationSection from './components/RegistrationSection';
 import Contacts from './components/Contacts';
 import Footer from './components/Footer';
 import LightningDivider from './components/LightningDivider';
@@ -23,7 +22,7 @@ import { anchorId } from './lib/anchor';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
-const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const JoinPage = lazy(() => import('./pages/JoinPage'));
 const CabinetPage = lazy(() => import('./pages/CabinetPage'));
 const CasesPage = lazy(() => import('./pages/CasesPage'));
 const SubmitPage = lazy(() => import('./pages/SubmitPage'));
@@ -52,7 +51,6 @@ function HomePage() {
       <Team />
       <FAQ />
       <LightningDivider />
-      <RegistrationSection />
       <Contacts />
     </>
   );
@@ -168,7 +166,8 @@ function AppShell() {
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/register" element={<Navigate to="/login" replace />} />
+              <Route path="/join/:code" element={<JoinPage />} />
               <Route path="/lobby" element={<Navigate to="/teams" replace />} />
               <Route path="/people" element={<PeoplePage />} />
               <Route path="/people/:id" element={<PersonPage />} />
