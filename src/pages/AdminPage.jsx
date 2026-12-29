@@ -26,6 +26,7 @@ import { broadcast, createAnnouncement, telegramOverview } from '../lib/telegram
 import { deleteTeam, errorCode, messageTeam, removeMember, renameTeam, teamRoster } from '../lib/adminTeams';
 import { telegramText } from '../i18n/telegram';
 import { AdminCheck } from './SubmissionCheck';
+import { SubmissionPreview } from './SubmissionPreview';
 import '../styles/portal.css';
 import '../styles/admin.css';
 import '../styles/cases.css';
@@ -1015,6 +1016,7 @@ export default function AdminPage() {
                                   )}
                                 </div>
                                 <p className="qt-small-muted">{sub.description}</p>
+                                <SubmissionPreview submission={sub} language={language} />
                                 <AdminCheck
                                   ct={caseT}
                                   language={language}

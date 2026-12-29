@@ -21,6 +21,7 @@ import {
   totalOf,
 } from '../lib/judging';
 import { CriterionLevels } from './CaseContent';
+import { SubmissionPreview } from './SubmissionPreview';
 import '../styles/portal.css';
 import '../styles/judge.css';
 import '../styles/cases.css';
@@ -437,6 +438,7 @@ export default function JudgePage() {
                     ) : (
                       <p className="qt-small-muted">{jt.noSubmission}</p>
                     )}
+                    <SubmissionPreview key={selected.team_id} submission={selected} language={language} />
                     {(selected.changed_after_deadline || selected.repo_unavailable) && (
                       <p className="qt-judge-note" role="note">
                         {selected.changed_after_deadline ? jt.changedAfter : jt.repoUnavailable}

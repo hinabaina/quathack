@@ -197,3 +197,11 @@
 @media (prefers-reduced-motion: reduce) {
   .qt-check-spin { animation-duration: 2.5s !important; }
 }
+
+/* Video and presentation of a submission shown inside the page (/judge, /admin). */
+.qt-sub-preview { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.qt-sub-preview-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.qt-sub-preview-buttons button { display: inline-flex; align-items: center; gap: 6px; }
+.qt-sub-preview-frame { display: block; width: 100%; min-width: min(560px, 80vw); border: 1px solid var(--line-strong, #ccc); border-radius: 10px; background: #000; }
+.qt-sub-preview-frame.is-video { aspect-ratio: 16 / 9; }
+.qt-sub-preview-frame.is-pdf { height: min(75vh, 720px); background: #fff; }
