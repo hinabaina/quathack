@@ -81,6 +81,8 @@ export default function SubmitPage() {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [savedNotice, setSavedNotice] = useState(false);
+  // A teammate saved the submission after this page had loaded it.
+  const [conflict, setConflict] = useState(false);
 
   // Automatic check of the links: { links, report, checked_at } of the last answer.
   const [check, setCheck] = useState(null);
@@ -123,6 +125,7 @@ export default function SubmitPage() {
 
   const [reloadTick, setReloadTick] = useState(0);
   const loadSubmission = useCallback(() => {
+    setConflict(false);
     setReloadTick((n) => n + 1);
   }, []);
 
@@ -155,7 +158,7 @@ export default function SubmitPage() {
         const [teamRes, rosterRes, subRes, checkRes] = await Promise.all([
           supabase
             .from('teams')
-            .select('id, name, case_id, captain_id, status')
+            .select('id, name, case_id, status')
             .eq('id', membership.team_id)
             .maybeSingle(),
           supabase.rpc('get_team_roster', { p_team_id: membership.team_id }),
@@ -209,11 +212,11 @@ export default function SubmitPage() {
 
   const effectiveLoading = authLoading || (Boolean(user) && isConfigured && loading);
 
-  const isCaptain = Boolean(team && user && team.captain_id === user.id);
   const validTeamSize = memberCount >= 2 && memberCount <= 4;
   // A submission is accepted only after the team has chosen a published case (enforce_submission_case).
   const hasCase = Boolean(team?.case_id);
-  const canEdit = deadlineOpen && isCaptain && validTeamSize && hasCase;
+  // Any member of the team may save the submission, not only the captain (20270108_members_submit.sql).
+  const canEdit = deadlineOpen && validTeamSize && hasCase;
 
   const links = Object.fromEntries(
     Object.entries({ repo_url: repoUrl, video_url: videoUrl, pdf_url: pdfUrl, demo_url: demoUrl }).map(([key, value]) => [key, normalizeUrl(value)]),
@@ -240,6 +243,7 @@ export default function SubmitPage() {
     if (!supabase || !team || !canEdit || submitting) return;
 
     setError('');
+    setConflict(false);
     setSavedNotice(false);
 
     if (!isBeforeSubmissionDeadline(deadlineIso)) {
@@ -294,11 +298,24 @@ export default function SubmitPage() {
         self_made_confirmed: true,
       };
 
-      // An update the row-level policy filters out (deadline passed) returns no error and no rows.
+      // Only the version this page has loaded is replaced: teammates may fill in the form at the same time.
+      // An update the row-level policy filters out (deadline passed) also returns no error and no rows.
       const { data: saved, error: saveErr } = existingId
-        ? await supabase.from('submissions').update(payload).eq('id', existingId).select('id')
+        ? await supabase.from('submissions').update(payload).eq('id', existingId).eq('updated_at', updatedAt).select('id')
         : await supabase.from('submissions').insert(payload);
       const refused = existingId && !saveErr && !(Array.isArray(saved) && saved.length);
+
+      // 23505: a teammate made the first submission while this form was open.
+      if (refused || saveErr?.code === '23505') {
+        const { data: current } = await supabase.from('submissions').select('id, updated_at').eq('team_id', team.id).maybeSingle();
+        if (current && current.updated_at !== updatedAt && isBeforeSubmissionDeadline(deadlineIso)) {
+          // The typed text stays in the form; saving once more replaces the teammate's version.
+          setExistingId(current.id);
+          setUpdatedAt(current.updated_at);
+          setConflict(true);
+          return;
+        }
+      }
 
       if (saveErr || refused) {
         const deadlinePassed = !isBeforeSubmissionDeadline(deadlineIso);
@@ -423,13 +440,7 @@ export default function SubmitPage() {
                 </div>
               )}
 
-              {deadlineOpen && hasCase && !isCaptain && (
-                <div className="qt-alert qt-alert-info">
-                  <span>{t.portal.submit.notCaptainNotice}</span>
-                </div>
-              )}
-
-              {deadlineOpen && hasCase && isCaptain && !validTeamSize && (
+              {deadlineOpen && hasCase && !validTeamSize && (
                 <div className="qt-alert qt-alert-warn">
                   <AlertCircle size={18} aria-hidden="true" />
                   <span>{t.portal.submit.needTeamSizeNotice}</span>
@@ -618,7 +629,20 @@ export default function SubmitPage() {
                   </p>
                 )}
 
-                {(canEdit || (deadlineOpen && isCaptain && !hasCase)) && (
+                {conflict && (
+                  <div className="qt-alert qt-alert-warn" role="alert">
+                    <AlertCircle size={18} aria-hidden="true" />
+                    <div className="qt-alert-row">
+                      <span>{t.portal.submit.conflictNotice}</span>
+                      <button type="button" className="qt-btn-ghost-sm" onClick={loadSubmission}>
+                        <RefreshCw size={14} aria-hidden="true" />
+                        {t.portal.submit.conflictLoad}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {(canEdit || (deadlineOpen && !hasCase)) && (
                   <button
                     type="submit"
                     className="qt-regbtn qt-btn-full"

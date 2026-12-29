@@ -51,9 +51,9 @@ export const rulesContent = {
       subtitle:
         'Регламент участия, регистрации, проведения онлайн-этапа и очного финала, критериев оценивания, награждения и защиты персональных данных.',
       versionLabel: 'Версия',
-      version: '1.3',
+      version: '1.4',
       dateLabel: 'Дата утверждения',
-      effectiveDate: '27.12.2026',
+      effectiveDate: '29.12.2026',
       timezoneNote: 'Все даты и сроки указаны по времени Казахстана (UTC+5).',
       footerDoc: 'QUATATHON 2027 · Положение о проведении республиканского AI-хакатона',
       pageLabel: 'Стр.',
@@ -144,7 +144,7 @@ export const rulesContent = {
           },
           {
             num: '2.5',
-            text: 'Каждая команда выбирает капитана. Капитан создаёт профиль команды на сайте, управляет её составом (делится кодом приглашения, отправляет приглашения, рассматривает заявки на вступление), выбирает конкурсный кейс после его публикации и подаёт итоговое решение от имени команды.',
+            text: 'Каждая команда выбирает капитана. Капитан создаёт профиль команды на сайте, управляет её составом (делится кодом приглашения, отправляет приглашения, рассматривает заявки на вступление), выбирает конкурсный кейс после его публикации. Итоговое решение от имени команды подаёт капитан или любой другой её участник.',
           },
           {
             num: '2.6',
@@ -235,7 +235,7 @@ export const rulesContent = {
         clauses: [
           {
             num: '5.1',
-            text: 'Решение онлайн-этапа сдаёт капитан команды в личном кабинете на сайте до дедлайна — 29 декабря 2026 года, 23:59 (UTC+5). Порядок сдачи решения в финале определяется организаторами и сообщается финалистам.',
+            text: 'Решение онлайн-этапа сдаёт капитан или любой другой участник команды в личном кабинете на сайте до дедлайна — 29 декабря 2026 года, 23:59 (UTC+5). Порядок сдачи решения в финале определяется организаторами и сообщается финалистам.',
           },
           {
             num: '5.2',
@@ -256,7 +256,7 @@ export const rulesContent = {
           },
           {
             num: '5.5',
-            text: 'Программный код, модели, дизайн и презентация должны быть созданы участниками команды во время соответствующего этапа хакатона. При сдаче капитан подтверждает это отдельной отметкой в форме сдачи.',
+            text: 'Программный код, модели, дизайн и презентация должны быть созданы участниками команды во время соответствующего этапа хакатона. При сдаче тот, кто отправляет решение, подтверждает это отдельной отметкой в форме сдачи.',
           },
           {
             num: '5.6',
@@ -644,9 +644,9 @@ export const rulesContent = {
       subtitle:
         'Қатысу, тіркелу, онлайн-кезең мен бетпе-бет финалды өткізу, жобаларды бағалау критерийлері, марапаттау және дербес деректерді қорғау тәртібі.',
       versionLabel: 'Нұсқа',
-      version: '1.3',
+      version: '1.4',
       dateLabel: 'Бекітілген күні',
-      effectiveDate: '27.12.2026',
+      effectiveDate: '29.12.2026',
       timezoneNote: 'Барлық күндер мен мерзімдер Қазақстан уақытымен (UTC+5) көрсетілген.',
       footerDoc: 'QUATATHON 2027 · Республикалық AI-хакатонды өткізу туралы ереже',
       pageLabel: 'Бет',
@@ -737,7 +737,7 @@ export const rulesContent = {
           },
           {
             num: '2.5',
-            text: 'Әр команда капитанды тағайындайды. Капитан сайтта команда профилін құрады, команда құрамын басқарады (шақыру кодын таратады, шақырулар жібереді, кіру өтінімдерін қарайды), кейстер жарияланғаннан кейін кейс таңдайды және команда атынан қорытынды шешімді тапсырады.',
+            text: 'Әр команда капитанды тағайындайды. Капитан сайтта команда профилін құрады, команда құрамын басқарады (шақыру кодын таратады, шақырулар жібереді, кіру өтінімдерін қарайды), кейстер жарияланғаннан кейін кейс таңдайды. Команда атынан қорытынды шешімді капитан немесе команданың кез келген басқа мүшесі тапсырады.',
           },
           {
             num: '2.6',
@@ -828,7 +828,7 @@ export const rulesContent = {
         clauses: [
           {
             num: '5.1',
-            text: 'Онлайн-кезең шешімін команда капитаны сайттағы жеке кабинет арқылы дедлайнға дейін — 2026 жылғы 29 желтоқсан, 23:59 (UTC+5) тапсырады. Финалда шешімді тапсыру тәртібін ұйымдастырушылар айқындайды және финалистерге хабарлайды.',
+            text: 'Онлайн-кезең шешімін капитан немесе команданың кез келген басқа мүшесі сайттағы жеке кабинет арқылы дедлайнға дейін — 2026 жылғы 29 желтоқсан, 23:59 (UTC+5) тапсырады. Финалда шешімді тапсыру тәртібін ұйымдастырушылар айқындайды және финалистерге хабарлайды.',
           },
           {
             num: '5.2',
@@ -849,7 +849,7 @@ export const rulesContent = {
           },
           {
             num: '5.5',
-            text: 'Бағдарламалық кодты, модельдерді, дизайн мен презентацияны команда мүшелері хакатонның тиісті кезеңі барысында өздері жасауы тиіс. Тапсыру кезінде капитан мұны тапсыру формасындағы жеке белгімен растайды.',
+            text: 'Бағдарламалық кодты, модельдерді, дизайн мен презентацияны команда мүшелері хакатонның тиісті кезеңі барысында өздері жасауы тиіс. Тапсыру кезінде шешімді жіберуші мұны тапсыру формасындағы жеке белгімен растайды.',
           },
           {
             num: '5.6',
@@ -1237,9 +1237,9 @@ export const rulesContent = {
       subtitle:
         'Rules governing eligibility, registration, online stage, onsite final, evaluation rubric, prizes, academic integrity, and personal data protection.',
       versionLabel: 'Version',
-      version: '1.3',
+      version: '1.4',
       dateLabel: 'Effective Date',
-      effectiveDate: '27.12.2026',
+      effectiveDate: '29.12.2026',
       timezoneNote: 'All dates and deadlines are in Kazakhstan time (UTC+5).',
       footerDoc: 'QUATATHON 2027 · Official Hackathon Regulations',
       pageLabel: 'Page',
@@ -1330,7 +1330,7 @@ export const rulesContent = {
           },
           {
             num: '2.5',
-            text: 'Each team designates a captain. The captain creates the team on the platform, manages the roster (shares the join code, sends invitations, reviews join requests), selects the competition case once published, and submits the final deliverables on behalf of the team.',
+            text: 'Each team designates a captain. The captain creates the team on the platform, manages the roster (shares the join code, sends invitations, reviews join requests), and selects the competition case once published. The final deliverables are submitted on behalf of the team by the captain or any other team member.',
           },
           {
             num: '2.6',
@@ -1421,7 +1421,7 @@ export const rulesContent = {
         clauses: [
           {
             num: '5.1',
-            text: 'The online stage solution is submitted by the team captain in the website cabinet before the deadline — December 29, 2026 at 23:59 (UTC+5). The submission procedure at the final is determined by the organizers and communicated to finalists.',
+            text: 'The online stage solution is submitted by the captain or any other team member in the website cabinet before the deadline — December 29, 2026 at 23:59 (UTC+5). The submission procedure at the final is determined by the organizers and communicated to finalists.',
           },
           {
             num: '5.2',
@@ -1442,7 +1442,7 @@ export const rulesContent = {
           },
           {
             num: '5.5',
-            text: 'Source code, models, UI design, and presentation materials must be created by the registered team members during the respective hackathon stage. On submission, the captain confirms this with a separate checkbox in the submission form.',
+            text: 'Source code, models, UI design, and presentation materials must be created by the registered team members during the respective hackathon stage. On submission, the person submitting confirms this with a separate checkbox in the submission form.',
           },
           {
             num: '5.6',
