@@ -426,7 +426,6 @@ export default function SubmitPage() {
                 saved={Boolean(savedLinks) && sameLinks(savedLinks, links)}
                 facts={{ memberCount, hasCase, hasDescription: Boolean(description.trim()), selfMade }}
                 limits={limits}
-                demoRequired={Boolean(requirements.demo_required)}
                 onRun={() => runCheck(links)}
               />
 

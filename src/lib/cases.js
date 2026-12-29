@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { visibleItems } from './submissionReport';
 
 // Cases (supabase/migrations/20270103_cases.sql) and automatic checks of submission links
 // (supabase/functions/check-submission). Case texts come only from the database: this repository is public.
@@ -52,7 +53,7 @@ export const sameLinks = (a, b) => LINK_FIELDS.every((field) => (a?.[field] || '
 export function checkState(submission, check) {
   if (!check?.report) return 'none';
   if (!sameLinks(linksOf(submission), check.links)) return 'stale';
-  return check.report.items.some((item) => item.status === 'fail') ? 'problems' : 'ready';
+  return visibleItems(check.report).some((item) => item.status === 'fail') ? 'problems' : 'ready';
 }
 
 /**

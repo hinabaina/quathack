@@ -29,14 +29,13 @@ function Issues({ items, ct }) {
 }
 
 /** Checklist of everything a submission needs; link rows are filled in by the automatic check. */
-export function SubmissionCheck({ ct, language, links, check, checking, failed, saved, facts, limits, demoRequired, onRun }) {
-  const report = check && sameLinks(check.links, links) ? { items: visibleItems(check.report, links) } : null;
+export function SubmissionCheck({ ct, language, links, check, checking, failed, saved, facts, limits, onRun }) {
+  const report = check && sameLinks(check.links, links) ? { items: visibleItems(check.report) } : null;
   const linkRow = (group, field, hint) => {
     const items = itemsOf(report, group);
     const state = !links[field] ? 'fail' : report ? worst(items) : 'wait';
     return { id: group, state, hint, issues: links[field] ? items.filter((item) => item.status !== 'ok') : [], done: items.filter((item) => item.status === 'ok') };
   };
-  const demo = linkRow('demo', 'demo_url');
   const rows = [
     { id: 'team', state: facts.memberCount >= 2 && facts.memberCount <= 4 ? 'ok' : 'fail', hint: fill(ct.hints.teamCount, { n: facts.memberCount }) },
     { id: 'case', state: facts.hasCase ? 'ok' : 'fail' },
@@ -45,7 +44,6 @@ export function SubmissionCheck({ ct, language, links, check, checking, failed, 
     linkRow('pdf', 'pdf_url', fill(ct.hints.pdfLimit, { n: limits.pdf })),
     { id: 'description', state: facts.hasDescription ? 'ok' : 'fail' },
     { id: 'selfMade', state: facts.selfMade ? 'ok' : 'fail' },
-    links.demo_url || demoRequired ? demo : { id: 'demo', state: 'optional' },
   ];
   const count = (state) => rows.filter((row) => row.state === state).length;
 
@@ -103,7 +101,7 @@ export function SubmissionCheck({ ct, language, links, check, checking, failed, 
 /** Compact result for the organizers' table. */
 export function AdminCheck({ ct, language, submission, check, busy, onRun }) {
   const state = checkState(submission, check);
-  const items = state === 'ready' || state === 'problems' ? visibleItems(check.report, check.links).filter((item) => item.status !== 'ok') : [];
+  const items = state === 'ready' || state === 'problems' ? visibleItems(check.report).filter((item) => item.status !== 'ok') : [];
   const label = {
     none: ct.admin.notChecked, stale: ct.admin.stale, ready: ct.check.ready,
     problems: fill(ct.check.problems, { n: items.filter((item) => item.status === 'fail').length }),
