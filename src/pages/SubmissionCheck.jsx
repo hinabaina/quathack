@@ -1,6 +1,7 @@
 import { AlertCircle, CheckCircle2, Circle, RefreshCw } from 'lucide-react';
 import { fill, formatDateTime } from '../i18n/community';
 import { checkState, sameLinks } from '../lib/cases';
+import { visibleItems } from '../lib/submissionReport';
 
 const RANK = { ok: 0, unknown: 1, warn: 2, fail: 3 };
 
@@ -29,7 +30,7 @@ function Issues({ items, ct }) {
 
 /** Checklist of everything a submission needs; link rows are filled in by the automatic check. */
 export function SubmissionCheck({ ct, language, links, check, checking, failed, saved, facts, limits, demoRequired, onRun }) {
-  const report = check && sameLinks(check.links, links) ? check.report : null;
+  const report = check && sameLinks(check.links, links) ? { items: visibleItems(check.report, links) } : null;
   const linkRow = (group, field, hint) => {
     const items = itemsOf(report, group);
     const state = !links[field] ? 'fail' : report ? worst(items) : 'wait';
@@ -102,7 +103,7 @@ export function SubmissionCheck({ ct, language, links, check, checking, failed, 
 /** Compact result for the organizers' table. */
 export function AdminCheck({ ct, language, submission, check, busy, onRun }) {
   const state = checkState(submission, check);
-  const items = state === 'ready' || state === 'problems' ? check.report.items.filter((item) => item.status !== 'ok') : [];
+  const items = state === 'ready' || state === 'problems' ? visibleItems(check.report, check.links).filter((item) => item.status !== 'ok') : [];
   const label = {
     none: ct.admin.notChecked, stale: ct.admin.stale, ready: ct.check.ready,
     problems: fill(ct.check.problems, { n: items.filter((item) => item.status === 'fail').length }),
