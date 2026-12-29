@@ -189,6 +189,37 @@ describe('Cases opened by date', { skip, concurrency: false }, () => {
     sql("update public.cases set is_active = true where id = 'case3'");
   });
 
+  it('a member chooses the case only while the team has none', async () => {
+    const choose = (caseId, name) => rpc('choose_team_case', { p_case_id: caseId }, name && users[name].token);
+    const refused = async (caseId, name) => assert.equal((await choose(caseId, name)).data.message, 'not_eligible', `${name} ${caseId}`);
+    const current = () => sql(`select coalesce(case_id, 'none') from public.teams where id = '${teamId}'`);
+    const clear = () => sql(`update public.teams set case_id = null where id = '${teamId}'`);
+    const before = sql(`select case_id from public.teams where id = '${teamId}'`);
+    const deadline = sql('select submission_deadline from public.registration_settings where id');
+    try {
+      sql("update public.registration_settings set submission_deadline = now() + interval '1 day' where id");
+      await refused('case1', 'member');
+      clear();
+      await refused('case1', 'outsider');
+      await refused('olzha', 'member');
+      await refused(null, 'member');
+      assert.notEqual((await choose('case1')).status, 200);
+      sql("update public.registration_settings set submission_deadline = now() - interval '1 second' where id");
+      await refused('case1', 'member');
+      sql("update public.registration_settings set submission_deadline = now() + interval '1 day' where id");
+      assert.equal(current(), 'none');
+      // Two choices at the same moment: exactly one counts.
+      const pair = await Promise.all([choose('case1', 'member'), choose('case2', 'captain')]);
+      assert.deepEqual(pair.map((r) => r.status === 200).sort(), [false, true], JSON.stringify(pair));
+      assert.equal(current(), pair.find((r) => r.status === 200).data);
+      await refused('case2', 'member');
+      assert.equal((await setCase('case2')).data[0].case_id, 'case2');
+    } finally {
+      sql(`update public.registration_settings set submission_deadline = '${deadline}' where id;
+           update public.teams set case_id = '${before}' where id = '${teamId}'`);
+    }
+  });
+
   it('the online stage is scored by the criteria of the case, the final by the common scale', async () => {
     const rounds = sql("select json_agg(s) from public.judging_settings s");
     sql(`update public.cases set requirements = '{"criteria": [{"id": "a", "max": 60}, {"id": "b", "max": 40}, {"id": "extra", "max": 10, "bonus": true}]}' where id = 'case2';

@@ -51,7 +51,7 @@ export const rulesContent = {
       subtitle:
         'Регламент участия, регистрации, проведения онлайн-этапа и очного финала, критериев оценивания, награждения и защиты персональных данных.',
       versionLabel: 'Версия',
-      version: '1.4',
+      version: '1.5',
       dateLabel: 'Дата утверждения',
       effectiveDate: '29.12.2026',
       timezoneNote: 'Все даты и сроки указаны по времени Казахстана (UTC+5).',
@@ -144,7 +144,7 @@ export const rulesContent = {
           },
           {
             num: '2.5',
-            text: 'Каждая команда выбирает капитана. Капитан создаёт профиль команды на сайте, управляет её составом (делится кодом приглашения, отправляет приглашения, рассматривает заявки на вступление), выбирает конкурсный кейс после его публикации. Итоговое решение от имени команды подаёт капитан или любой другой её участник.',
+            text: 'Каждая команда выбирает капитана. Капитан создаёт профиль команды на сайте, управляет её составом (делится кодом приглашения, отправляет приглашения, рассматривает заявки на вступление). Конкурсный кейс после публикации выбирает капитан или любой другой участник команды, сменить выбранный кейс может только капитан. Итоговое решение от имени команды подаёт капитан или любой другой её участник.',
           },
           {
             num: '2.6',
@@ -204,7 +204,7 @@ export const rulesContent = {
             bullets: [
               'начало этапа — 27 декабря 2026 года: кейсы онлайн-этапа публикуются на сайте и в официальных каналах в начале этапа;',
               'продолжительность этапа — 3 дня на анализ бизнес-задачи и разработку работающего AI-прототипа;',
-              'после публикации кейсов капитан выбирает конкурсный кейс для своей команды в личном кабинете;',
+              'после публикации кейсов капитан или любой другой участник выбирает конкурсный кейс для своей команды в личном кабинете;',
               'дедлайн сдачи решений — 29 декабря 2026 года, 23:59 (UTC+5) через форму сдачи в личном кабинете.',
             ],
           },
@@ -644,7 +644,7 @@ export const rulesContent = {
       subtitle:
         'Қатысу, тіркелу, онлайн-кезең мен бетпе-бет финалды өткізу, жобаларды бағалау критерийлері, марапаттау және дербес деректерді қорғау тәртібі.',
       versionLabel: 'Нұсқа',
-      version: '1.4',
+      version: '1.5',
       dateLabel: 'Бекітілген күні',
       effectiveDate: '29.12.2026',
       timezoneNote: 'Барлық күндер мен мерзімдер Қазақстан уақытымен (UTC+5) көрсетілген.',
@@ -737,7 +737,7 @@ export const rulesContent = {
           },
           {
             num: '2.5',
-            text: 'Әр команда капитанды тағайындайды. Капитан сайтта команда профилін құрады, команда құрамын басқарады (шақыру кодын таратады, шақырулар жібереді, кіру өтінімдерін қарайды), кейстер жарияланғаннан кейін кейс таңдайды. Команда атынан қорытынды шешімді капитан немесе команданың кез келген басқа мүшесі тапсырады.',
+            text: 'Әр команда капитанды тағайындайды. Капитан сайтта команда профилін құрады, команда құрамын басқарады (шақыру кодын таратады, шақырулар жібереді, кіру өтінімдерін қарайды). Кейстер жарияланғаннан кейін кейсті капитан немесе команданың кез келген басқа мүшесі таңдайды, таңдалған кейсті тек капитан ауыстыра алады. Команда атынан қорытынды шешімді капитан немесе команданың кез келген басқа мүшесі тапсырады.',
           },
           {
             num: '2.6',
@@ -797,7 +797,7 @@ export const rulesContent = {
             bullets: [
               'кезеңнің басталуы — 2026 жылғы 27 желтоқсан: онлайн-кезең кейстері кезең басында сайтта және ресми арналарда жарияланады;',
               'кезең ұзақтығы — нақты бизнес-міндетті талдауға және жұмыс істейтін AI-прототипті әзірлеуге берілетін 3 күн;',
-              'кейстер жарияланғаннан кейін капитан жеке кабинетте өз командасы үшін кейсті таңдайды;',
+              'кейстер жарияланғаннан кейін капитан немесе команданың кез келген басқа мүшесі жеке кабинетте өз командасы үшін кейсті таңдайды;',
               'шешімдерді тапсыру дедлайны — 2026 жылғы 29 желтоқсан, 23:59 (UTC+5), сайттағы жеке кабинеттің тапсыру формасы арқылы.',
             ],
           },
@@ -1237,7 +1237,7 @@ export const rulesContent = {
       subtitle:
         'Rules governing eligibility, registration, online stage, onsite final, evaluation rubric, prizes, academic integrity, and personal data protection.',
       versionLabel: 'Version',
-      version: '1.4',
+      version: '1.5',
       dateLabel: 'Effective Date',
       effectiveDate: '29.12.2026',
       timezoneNote: 'All dates and deadlines are in Kazakhstan time (UTC+5).',
@@ -1330,7 +1330,7 @@ export const rulesContent = {
           },
           {
             num: '2.5',
-            text: 'Each team designates a captain. The captain creates the team on the platform, manages the roster (shares the join code, sends invitations, reviews join requests), and selects the competition case once published. The final deliverables are submitted on behalf of the team by the captain or any other team member.',
+            text: 'Each team designates a captain. The captain creates the team on the platform and manages the roster (shares the join code, sends invitations, reviews join requests). Once the cases are published, the captain or any other team member selects the competition case; only the captain can change it afterwards. The final deliverables are submitted on behalf of the team by the captain or any other team member.',
           },
           {
             num: '2.6',
@@ -1390,7 +1390,7 @@ export const rulesContent = {
             bullets: [
               'stage kickoff — December 27, 2026: the online stage cases are published on the website and official channels at the start of the stage;',
               'duration — 3 days to analyze a real business problem and build a working AI prototype;',
-              'after cases are published, the captain selects the team competition case in the cabinet;',
+              'after cases are published, the captain or any other team member selects the team competition case in the cabinet;',
               'submission deadline — December 29, 2026 at 23:59 (UTC+5) via the submission form in the team cabinet.',
             ],
           },

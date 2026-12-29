@@ -54,7 +54,7 @@ migrations is not supported.
 
 Settings that change without a deploy live in `public.registration_settings` (one row):
 `opens_at`, `closes_at` (registration and team changes), `team_fee_kzt`, `fee_free_until`,
-`submission_deadline`, `cases_publish_at` (from this moment participants see the cases and captains
+`submission_deadline`, `cases_publish_at` (from this moment participants see the cases and teams
 choose one; also editable in `/admin` → cases), `cases_published` (true opens them at once). Jury rounds are opened and closed in `/admin` → jury results.
 
 Rules enforced inside the database (the browser checks the same rules from `shared/registration.js`):

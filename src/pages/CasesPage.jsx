@@ -97,9 +97,13 @@ function ChoiceCard({ item, ct, mine, isStaff, userId, deadlineIso, language }) 
   const choose = async () => {
     setBusy(true);
     setError('');
-    const { data, error: saveError } = await supabase.from('teams').update({ case_id: item.id }).eq('id', team.id).select('case_id');
+    // A member chooses only the first case of the team (20270109_members_choose_case.sql), the captain also changes it.
+    const { data, error: saveError } = isCaptain
+      ? await supabase.from('teams').update({ case_id: item.id }).eq('id', team.id).select('case_id')
+      : await supabase.rpc('choose_team_case', { p_case_id: item.id });
     if (saveError || !data?.length) setError(ct.chooseError);
-    else reload();
+    // Also after an error: a teammate may have chosen a case meanwhile.
+    reload();
     setBusy(false);
   };
 
@@ -124,7 +128,7 @@ function ChoiceCard({ item, ct, mine, isStaff, userId, deadlineIso, language }) 
     );
   } else if (!open) body = <p className="qt-small-muted">{ct.closedChoice}</p>;
   else if (submitted) body = <p className="qt-small-muted">{ct.lockedChoice}</p>;
-  else if (!isCaptain) body = <p className="qt-small-muted">{ct.captainOnly}</p>;
+  else if (!isCaptain && team.case_id) body = <p className="qt-small-muted">{ct.captainOnly}</p>;
   else {
     body = (
       <>
@@ -132,7 +136,7 @@ function ChoiceCard({ item, ct, mine, isStaff, userId, deadlineIso, language }) 
           <Check size={16} aria-hidden="true" />
           {team.case_id ? ct.change : ct.choose}
         </button>
-        <p className="qt-small-muted">{ct.chooseHint}</p>
+        <p className="qt-small-muted">{isCaptain ? ct.chooseHint : ct.chooseMemberHint}</p>
       </>
     );
   }
