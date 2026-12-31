@@ -266,6 +266,11 @@ export async function myTeamResults(round) {
   return row(await rpc('my_team_results', { p_round: round }));
 }
 
+/** Published place, points per criterion and jury feedback of the caller's team; data is null before publication. */
+export async function myTeamResult(round) {
+  return row(await rpc('my_team_result', { p_round: round }));
+}
+
 // --- CSV -----------------------------------------------------------------------
 
 const num = (v) => (v === null || v === undefined ? '' : Number(v));

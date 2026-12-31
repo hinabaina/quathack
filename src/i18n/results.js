@@ -1,0 +1,36 @@
+// Texts of the published result of a team in the cabinet.
+export const resultsText = {
+  ru: {
+    title: 'Результат онлайн-этапа',
+    place: 'Место',
+    placeOf: 'из {count} в кейсе',
+    total: 'Итоговый балл',
+    totalOf: 'из {max}',
+    criteria: 'Баллы по критериям',
+    feedback: 'Отзыв жюри',
+    compared: 'У нескольких команд совпали итог и баллы по первым двум критериям, поэтому место определило прямое сравнение работ.',
+    error: 'Не удалось загрузить результат команды.',
+  },
+  kz: {
+    title: 'Онлайн-кезең нәтижесі',
+    place: 'Орын',
+    placeOf: 'кейстегі {count} команданың ішінде',
+    total: 'Қорытынды балл',
+    totalOf: '{max} ішінен',
+    criteria: 'Критерийлер бойынша балдар',
+    feedback: 'Қазылар алқасының пікірі',
+    compared: 'Бірнеше команданың қорытынды балы мен алғашқы екі критерий бойынша балдары тең болды, сондықтан орын жұмыстарды тікелей салыстыру арқылы анықталды.',
+    error: 'Команда нәтижесін жүктеу мүмкін болмады.',
+  },
+  en: {
+    title: 'Online stage result',
+    place: 'Place',
+    placeOf: 'of {count} in the case',
+    total: 'Total score',
+    totalOf: 'out of {max}',
+    criteria: 'Points by criterion',
+    feedback: 'Jury feedback',
+    compared: 'Several teams had the same total and the same points in the first two criteria, so the place was decided by comparing the works directly.',
+    error: 'Could not load the team result.',
+  },
+};

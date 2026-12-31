@@ -54,6 +54,7 @@ import { getTeamForViewer, normalizeRequests, useRegistrationSettings } from './
 import { ConfirmButton, JoinCodeBox, LiveStatus, RequestItem } from './communityShared';
 import { CaptainNotice, TeamNameForm } from './TeamNameForm';
 import CompleteProfileCard from './CompleteProfileCard';
+import TeamResultCard from './TeamResultCard';
 import { JOIN_CODE_RE, clearInviteCode, normalizeJoinCode, readInviteCode } from '../lib/invite';
 import { botUrl, telegramCode, telegramStatus } from '../lib/telegram';
 import { telegramText } from '../i18n/telegram';
@@ -904,6 +905,8 @@ export default function CabinetPage() {
         {cases.published && (
           <DeadlineCountdown ct={caseT} language={language} deadlineIso={settings?.submission_deadline} offsetMs={cases.offsetMs} submitted={Boolean(submission)} />
         )}
+
+        {team && <TeamResultCard teamId={team.id} cases={cases.cases} language={language} retryLabel={t.portal.common.retry} />}
 
         {/* Top Summary: who I am, my team status, next step */}
         <div className="qt-portal-summary" role="region" aria-label={t.portal.cabinet.title}>
