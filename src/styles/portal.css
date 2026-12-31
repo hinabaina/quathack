@@ -696,6 +696,10 @@
 .qt-portal-shell .qt-team-result { margin-bottom: 20px; border-color: var(--accent-bright); }
 .qt-team-result h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; font-size: 16px; font-weight: 700; }
 .qt-team-result dl, .qt-team-result dd { margin: 0; }
+.qt-team-result-finalist { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: var(--radius-sm); background: var(--purple); color: #fff; }
+.qt-team-result-finalist svg { flex: none; }
+.qt-team-result-finalist strong { font-size: clamp(19px, 3vw, 24px); font-weight: 850; line-height: 1.2; }
+.qt-team-result-finalist p { margin: 4px 0 0; color: #fff; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
 .qt-team-result-main { display: flex; flex-wrap: wrap; gap: 14px 48px; }
 .qt-team-result-main dt { font-size: 14px; color: var(--muted); }
 .qt-team-result-main dd { font-size: 15px; }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, MessageSquareText, RefreshCw, Trophy } from 'lucide-react';
+import { AlertCircle, MessageSquareText, PartyPopper, RefreshCw, Trophy } from 'lucide-react';
 import { resultsText } from '../i18n/results';
 import { judgeText } from '../i18n/judge';
 import { fill } from '../i18n/community';
@@ -8,8 +8,11 @@ import { describeCriteria, maxTotal, myTeamResult } from '../lib/judging';
 
 const LOCALES = { ru: 'ru-RU', kz: 'ru-RU', en: 'en-US' };
 
-/** Place, points and jury feedback of the viewer's team. Renders nothing until the results are published. */
-export default function TeamResultCard({ teamId, cases, language, retryLabel }) {
+/**
+ * Place, points and jury feedback of the viewer's team. Renders nothing until the results are published.
+ * finalistName: name of a team that has reached the final, otherwise null.
+ */
+export default function TeamResultCard({ teamId, finalistName, cases, language, retryLabel }) {
   const [state, setState] = useState({ teamId: null, data: null, error: false });
   const [tick, setTick] = useState(0);
   const rt = resultsText[language] || resultsText.ru;
@@ -56,6 +59,16 @@ export default function TeamResultCard({ teamId, cases, language, retryLabel }) 
         </h2>
         {texts?.title && <span className="qt-tag">{texts.title}</span>}
       </div>
+
+      {finalistName && (
+        <div className="qt-team-result-finalist">
+          <PartyPopper size={26} aria-hidden="true" />
+          <div>
+            <strong>{rt.finalistTitle}</strong>
+            <p>{fill(rt.finalistText, { team: finalistName })}</p>
+          </div>
+        </div>
+      )}
 
       <dl className="qt-team-result-main">
         <div>

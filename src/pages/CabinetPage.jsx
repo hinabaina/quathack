@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Search,
   Shield,
+  Trophy,
   Upload,
   User,
   UserPlus,
@@ -58,6 +59,7 @@ import TeamResultCard from './TeamResultCard';
 import { JOIN_CODE_RE, clearInviteCode, normalizeJoinCode, readInviteCode } from '../lib/invite';
 import { botUrl, telegramCode, telegramStatus } from '../lib/telegram';
 import { telegramText } from '../i18n/telegram';
+import { resultsText } from '../i18n/results';
 import '../styles/portal.css';
 
 
@@ -750,6 +752,9 @@ export default function CabinetPage() {
         ),
       };
     }
+  } else if (team.status === 'finalist') {
+    const finalText = resultsText[language] || resultsText.ru;
+    nextStep = { icon: Trophy, title: finalText.finalistNextTitle, desc: finalText.finalistNextDesc, action: null };
   } else if (roster.length < 2) {
     nextStep = {
       icon: Users,
@@ -906,7 +911,7 @@ export default function CabinetPage() {
           <DeadlineCountdown ct={caseT} language={language} deadlineIso={settings?.submission_deadline} offsetMs={cases.offsetMs} submitted={Boolean(submission)} />
         )}
 
-        {team && <TeamResultCard teamId={team.id} cases={cases.cases} language={language} retryLabel={t.portal.common.retry} />}
+        {team && <TeamResultCard teamId={team.id} finalistName={team.status === 'finalist' ? team.name : null} cases={cases.cases} language={language} retryLabel={t.portal.common.retry} />}
 
         {/* Top Summary: who I am, my team status, next step */}
         <div className="qt-portal-summary" role="region" aria-label={t.portal.cabinet.title}>
