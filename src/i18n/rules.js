@@ -51,9 +51,9 @@ export const rulesContent = {
       subtitle:
         'Регламент участия, регистрации, проведения онлайн-этапа и очного финала, критериев оценивания, награждения и защиты персональных данных.',
       versionLabel: 'Версия',
-      version: '1.5',
+      version: '1.6',
       dateLabel: 'Дата утверждения',
-      effectiveDate: '29.12.2026',
+      effectiveDate: '01.01.2027',
       timezoneNote: 'Все даты и сроки указаны по времени Казахстана (UTC+5).',
       footerDoc: 'QUATATHON 2027 · Положение о проведении республиканского AI-хакатона',
       pageLabel: 'Стр.',
@@ -109,7 +109,7 @@ export const rulesContent = {
           },
           {
             num: '1.3',
-            text: 'Хакатон проходит в два этапа. Сначала команды решают бизнес-задачу онлайн. В очном финале в Актобе они получают новый кейс.',
+            text: 'Хакатон проходит в два этапа. Сначала команды решают бизнес-задачу онлайн. Финалисты дорабатывают свои проекты по тем же кейсам и защищают их в очном финале в Актобе.',
           },
           {
             num: '1.4',
@@ -216,8 +216,8 @@ export const rulesContent = {
             num: '4.4',
             text: 'Очный финал (6 января 2027 года, г. Актобе):',
             bullets: [
-              'участники финала получают новый бизнес-кейс и имеют 12 часов очной разработки;',
-              'формат дня включает работу на площадке, общение с представителями компаний-партнёров и очную защиту проектов перед экспертным жюри;',
+              'кейсы остаются теми же: до финала команды-финалисты дорабатывают свои проекты онлайн-этапа и защищают их на финале;',
+              'формат дня включает общение с представителями компаний-партнёров и очную защиту проектов перед экспертным жюри;',
               'место проведения — г. Актобе; адрес площадки сообщается финалистам, расписание дня финала определяется организаторами и публикуется на сайте и в официальных каналах;',
               'всем финалистам организаторы обеспечивают бесплатное питание; порядок проезда и проживания определяется организаторами и публикуется на сайте и в официальных каналах.',
             ],
@@ -644,9 +644,9 @@ export const rulesContent = {
       subtitle:
         'Қатысу, тіркелу, онлайн-кезең мен бетпе-бет финалды өткізу, жобаларды бағалау критерийлері, марапаттау және дербес деректерді қорғау тәртібі.',
       versionLabel: 'Нұсқа',
-      version: '1.5',
+      version: '1.6',
       dateLabel: 'Бекітілген күні',
-      effectiveDate: '29.12.2026',
+      effectiveDate: '01.01.2027',
       timezoneNote: 'Барлық күндер мен мерзімдер Қазақстан уақытымен (UTC+5) көрсетілген.',
       footerDoc: 'QUATATHON 2027 · Республикалық AI-хакатонды өткізу туралы ереже',
       pageLabel: 'Бет',
@@ -702,7 +702,7 @@ export const rulesContent = {
           },
           {
             num: '1.3',
-            text: 'Хакатон екі кезеңнен тұрады. Алдымен командалар бизнес мәселесін онлайн шешеді. Ақтөбеде өтетін офлайн финалда оларға жаңа кейс беріледі.',
+            text: 'Хакатон екі кезеңнен тұрады. Алдымен командалар бизнес мәселесін онлайн шешеді. Финалистер сол кейстер бойынша жобаларын жетілдіріп, Ақтөбеде өтетін офлайн финалда қорғайды.',
           },
           {
             num: '1.4',
@@ -809,8 +809,8 @@ export const rulesContent = {
             num: '4.4',
             text: 'Бетпе-бет финал (2027 жылғы 6 қаңтар, Ақтөбе қаласы):',
             bullets: [
-              'финалға өткен командалар жаңа бизнес-кейс алады және алаңда 12 сағат бойы әзірлеме жүргізеді;',
-              'финал бағдарламасы алаңдағы жұмысты, серіктес компания өкілдерімен танысуды және сарапшылар алқасы алдында жобаны қорғауды қамтиды;',
+              'кейстер өзгермейді: финалист командалар финалға дейін онлайн-кезеңдегі жобаларын жетілдіріп, оларды финалда қорғайды;',
+              'финал бағдарламасы серіктес компания өкілдерімен танысуды және сарапшылар алқасы алдында жобаны қорғауды қамтиды;',
               'өткізу орны — Ақтөбе қаласы; алаңның мекенжайы финалистерге хабарланады, финал күнінің кестесін ұйымдастырушылар айқындайды және сайт пен ресми арналарда жариялайды;',
               'ұйымдастырушылар барлық финалистерді тегін тамақпен қамтамасыз етеді; жол жүру мен тұру тәртібін ұйымдастырушылар айқындайды және сайт пен ресми арналарда жариялайды.',
             ],
@@ -1237,9 +1237,9 @@ export const rulesContent = {
       subtitle:
         'Rules governing eligibility, registration, online stage, onsite final, evaluation rubric, prizes, academic integrity, and personal data protection.',
       versionLabel: 'Version',
-      version: '1.5',
+      version: '1.6',
       dateLabel: 'Effective Date',
-      effectiveDate: '29.12.2026',
+      effectiveDate: '01.01.2027',
       timezoneNote: 'All dates and deadlines are in Kazakhstan time (UTC+5).',
       footerDoc: 'QUATATHON 2027 · Official Hackathon Regulations',
       pageLabel: 'Page',
@@ -1295,7 +1295,7 @@ export const rulesContent = {
           },
           {
             num: '1.3',
-            text: 'The hackathon has two stages. Teams first solve a business problem online. Finalists receive a new case at the in-person final in Aktobe.',
+            text: 'The hackathon has two stages. Teams first solve a business problem online. Finalists improve their projects for the same cases and defend them at the in-person final in Aktobe.',
           },
           {
             num: '1.4',
@@ -1402,8 +1402,8 @@ export const rulesContent = {
             num: '4.4',
             text: 'Onsite Final (January 6, 2027, Aktobe):',
             bullets: [
-              'finalist teams receive a new business case and complete 12 hours of onsite development;',
-              'the final day includes onsite building, networking with partner company representatives, and live project pitches before the expert jury;',
+              'the cases stay the same: finalist teams improve their online-stage projects before the final and defend them at the final;',
+              'the final day includes networking with partner company representatives, and live project pitches before the expert jury;',
               'venue — Aktobe; the venue address is communicated to finalists, and the schedule of the final day is determined by the organizers and published on the website and official channels;',
               'the organizers provide free meals to all finalists; travel and accommodation arrangements are determined by the organizers and published on the website and official channels.',
             ],

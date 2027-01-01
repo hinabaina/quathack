@@ -50,14 +50,14 @@ export const translations = {
         { value: '850\u00A0000\u00A0₸', label: 'общий призовой фонд' },
         { value: '7–12', label: 'классы' },
         { value: '2–4', label: 'в команде' },
-        { value: '12 ч', label: 'очный финал в Актобе' },
+        { value: '6 января', label: 'очный финал в Актобе' },
       ],
       stepsTitle: 'Как это проходит',
       steps: [
         { num: '01', title: 'Регистрация', meta: '14–26 декабря 2026', desc: 'До 18 декабря ранняя регистрация бесплатна, с 19 декабря — взнос 3\u00A0000\u00A0₸ за команду. Новые команды больше не создаются, вступить в существующую можно до 29 декабря.' },
         { num: '02', title: 'Онлайн-этап', meta: '27–29 декабря 2026', desc: 'Три дня на решение реальной бизнес-задачи от партнёров и создание работающего AI-прототипа.' },
         { num: '03', title: 'Отбор финалистов', meta: 'после проверки работ', desc: 'Жюри оценивает проекты по 100-балльной шкале и приглашает лучшие команды на финал в Актобе.' },
-        { num: '04', title: 'Очный финал', meta: '6 января 2027, Актобе', desc: 'Новый бизнес-кейс, 12 часов разработки, знакомство с компаниями и защита перед экспертным жюри.' },
+        { num: '04', title: 'Очный финал', meta: '6 января 2027, Актобе', desc: 'Финалисты дорабатывают свои проекты и защищают их перед экспертным жюри. Знакомство с компаниями-партнёрами.' },
       ],
       whyTitle: 'Зачем участвовать',
       whyItems: [
@@ -71,7 +71,7 @@ export const translations = {
     schedule: {
       eyebrow: 'ЭТАПЫ И ДАТЫ',
       title: 'Расписание и финал',
-      subtitle: 'Ключевые даты от открытия регистрации до 12-часового финала в Актобе (UTC+5).',
+      subtitle: 'Ключевые даты от открытия регистрации до очного финала в Актобе (UTC+5).',
       nowBadge: 'сейчас',
       items: [
         {
@@ -106,16 +106,16 @@ export const translations = {
         },
         {
           date: '6 янв 2027',
-          title: 'Финал в Актобе (12 часов)',
-          desc: 'Очный финал: новый бизнес-кейс, 12 часов разработки, знакомство с представителями компаний, бесплатное питание и защита перед экспертным жюри.',
+          title: 'Финал в Актобе',
+          desc: 'Очный финал: защита доработанных проектов перед экспертным жюри, знакомство с представителями компаний и бесплатное питание.',
         },
       ],
     },
     venue: {
       label: 'ОЧНЫЙ ФИНАЛ',
       city: 'Актобе · адрес сообщим финалистам',
-      desc: 'На очном финале участников ждёт новый бизнес-кейс, 12 часов командной разработки, знакомство с представителями компаний-партнёров и защита перед экспертным жюри. Организаторы обеспечивают бесплатное питание всем финалистам.',
-      dateLine: '6 января 2027 · 12 часов · Актобе',
+      desc: 'До финала команды дорабатывают проекты онлайн-этапа, а на очном финале защищают их перед экспертным жюри и знакомятся с представителями компаний-партнёров. Организаторы обеспечивают бесплатное питание всем финалистам.',
+      dateLine: '6 января 2027 · Актобе',
       addressNote: 'Точный адрес площадки сообщим командам-финалистам после отбора',
     },
     participants: {
@@ -130,7 +130,7 @@ export const translations = {
         '27 декабря на старте онлайн-этапа выберите кейс после публикации и приступайте к разработке AI-прототипа.',
         'Сдайте проект ссылками через личный кабинет до 29 декабря, 23:59 (UTC+5).',
         'Дождитесь объявления финалистов после проверки работ жюри.',
-        '6 января 2027 приезжайте на 12-часовой очный финал в Актобе: новый бизнес-кейс, защита перед жюри и награждение.',
+        '6 января 2027 приезжайте на очный финал в Актобе: защита доработанного проекта перед жюри и награждение.',
       ],
       checklistTitle: 'Что сдать на онлайн-этапе',
       checklistNote: 'Все материалы сдаются ссылками в личном кабинете до 29 декабря, 23:59. Если в кейсе указан другой лимит видео или PDF, действует он:',
@@ -152,7 +152,7 @@ export const translations = {
       eyebrow: 'ФОРМАТ ЗАДАЧ',
       title: 'Кейсы хакатона',
       openBtn: 'Открыть кейсы в кабинете',
-      subtitle: 'Кейсы от компаний-партнёров публикуются 27 декабря в начале онлайн-этапа, а в очном финале команды получают новый бизнес-кейс.',
+      subtitle: 'Кейсы от компаний-партнёров публикуются 27 декабря в начале онлайн-этапа, а в очном финале команды защищают доработанные решения по тем же кейсам.',
       labels: {
         task: 'Задача',
         result: 'Что нужно создать и сдать',
@@ -169,12 +169,12 @@ export const translations = {
       },
       case2: {
         tag: 'ОЧНЫЙ ФИНАЛ · 6 ЯНВАРЯ 2027',
-        status: 'Новый бизнес-кейс',
-        title: 'Финальный бизнес-кейс в Актобе',
-        task: 'В день очного финала в Актобе команды получают новый бизнес-кейс и за 12 часов разработки создают решение.',
-        result: 'Работающий AI-прототип, знакомство с представителями компаний и очная защита решения перед экспертным жюри.',
+        status: 'Те же кейсы',
+        title: 'Защита проектов в Актобе',
+        task: 'Кейс остаётся тем же. До финала команда дорабатывает свой проект онлайн-этапа, а на финале в Актобе защищает его.',
+        result: 'Доработанный AI-прототип, знакомство с представителями компаний и очная защита решения перед экспертным жюри.',
         evaluation: 'Единая 100-балльная шкала (ниже) с очными вопросами жюри. Лучшие решения могут получить развитие внутри компаний-партнёров, а проявившие себя участники — возможность стажировки.',
-        tags: ['6 января 2027', '12 часов', 'Новый бизнес-кейс', 'Защита перед жюри'],
+        tags: ['6 января 2027', 'Доработка проекта', 'Защита перед жюри'],
       },
     },
     criteria: {
@@ -362,7 +362,7 @@ export const translations = {
           id: 'final-details',
           group: 'final',
           q: 'Когда и как проходит очный финал в Актобе?',
-          a: 'Очный финал состоится 6 января 2027 года в Актобе (точный адрес площадки сообщим финалистам). Команды получат новый бизнес-кейс и 12 часов на разработку, пообщаются с представителями компаний и защитят решение перед экспертным жюри.',
+          a: 'Очный финал состоится 6 января 2027 года в Актобе (точный адрес площадки сообщим финалистам). Кейсы остаются теми же: до финала команды дорабатывают свои проекты, а на финале защищают их перед экспертным жюри и общаются с представителями компаний.',
         },
         {
           id: 'logistics',
@@ -481,14 +481,14 @@ export const translations = {
         { value: '850\u00A0000\u00A0₸', label: 'жалпы жүлде қоры' },
         { value: '7–12', label: 'сыныптар' },
         { value: '2–4', label: 'командадағы адам' },
-        { value: '12 сағ', label: 'Ақтөбедегі офлайн финал' },
+        { value: '6 қаңтар', label: 'Ақтөбедегі офлайн финал' },
       ],
       stepsTitle: 'Хакатон қалай өтеді',
       steps: [
         { num: '01', title: 'Тіркелу', meta: '14–26 желтоқсан 2026', desc: '18 желтоқсанға дейін ерте тіркелу тегін, 19 желтоқсаннан бастап жарна командаға 3\u00A0000\u00A0₸. Жаңа командалар енді құрылмайды, бар командаға 29 желтоқсанға дейін қосылуға болады.' },
         { num: '02', title: 'Онлайн-кезең', meta: '27–29 желтоқсан 2026', desc: 'Серіктестердің нақты бизнес-міндетін шешуге және жұмыс істейтін AI-прототип жасауға үш күн.' },
         { num: '03', title: 'Финалистерді іріктеу', meta: 'жұмыстарды тексергеннен кейін', desc: 'Қазылар жобаларды 100 балдық шкаламен бағалап, үздік командаларды Ақтөбедегі финалға шақырады.' },
-        { num: '04', title: 'Офлайн финал', meta: '6 қаңтар 2027, Ақтөбе', desc: 'Жаңа бизнес-кейс, 12 сағат әзірлеу, компания өкілдерімен танысу және сарапшы қазылар алдында қорғау.' },
+        { num: '04', title: 'Офлайн финал', meta: '6 қаңтар 2027, Ақтөбе', desc: 'Финалистер өз жобаларын жетілдіріп, сарапшы қазылар алдында қорғайды. Серіктес компаниялармен танысу.' },
       ],
       whyTitle: 'Неліктен қатысу керек',
       whyItems: [
@@ -502,7 +502,7 @@ export const translations = {
     schedule: {
       eyebrow: 'КЕЗЕҢДЕР МЕН КҮНДЕР',
       title: 'Кесте және финал',
-      subtitle: 'Тіркелу ашылғаннан бастап Ақтөбедегі 12 сағаттық финалға дейінгі негізгі күндер (UTC+5).',
+      subtitle: 'Тіркелу ашылғаннан бастап Ақтөбедегі офлайн финалға дейінгі негізгі күндер (UTC+5).',
       nowBadge: 'қазір',
       items: [
         {
@@ -537,16 +537,16 @@ export const translations = {
         },
         {
           date: '6 қаң 2027',
-          title: 'Ақтөбедегі финал (12 сағат)',
-          desc: 'Офлайн финал: жаңа бизнес-кейс, 12 сағат әзірлеу, компания өкілдерімен танысу, тегін тамақ және қазылар алдында қорғау.',
+          title: 'Ақтөбедегі финал',
+          desc: 'Офлайн финал: жетілдірілген жобаларды қазылар алдында қорғау, компания өкілдерімен танысу және тегін тамақ.',
         },
       ],
     },
     venue: {
       label: 'ОФЛАЙН ФИНАЛ',
       city: 'Ақтөбе · мекенжай финалистерге хабарланады',
-      desc: 'Офлайн финалда қатысушыларды жаңа бизнес-кейс, 12 сағат командалық әзірлеу, серіктес компания өкілдерімен танысу және сарапшы қазылар алдында қорғау күтеді. Ұйымдастырушылар барлық финалистерді тегін тамақпен қамтамасыз етеді.',
-      dateLine: '6 қаңтар 2027 · 12 сағат · Ақтөбе',
+      desc: 'Финалға дейін командалар онлайн-кезеңдегі жобаларын жетілдіреді, ал офлайн финалда оларды сарапшы қазылар алдында қорғап, серіктес компания өкілдерімен танысады. Ұйымдастырушылар барлық финалистерді тегін тамақпен қамтамасыз етеді.',
+      dateLine: '6 қаңтар 2027 · Ақтөбе',
       addressNote: 'Алаңның нақты мекенжайы іріктеуден кейін финалист командаларға хабарланады',
     },
     participants: {
@@ -561,7 +561,7 @@ export const translations = {
         '27 желтоқсанда онлайн-кезең басталғанда жарияланған кейстердің бірін таңдап, AI-прототипті әзірлеуге кірісіңіз.',
         'Жобаны 29 желтоқсан 23:59-ға (UTC+5) дейін жеке кабинет арқылы сілтемелер түрінде тапсырыңыз.',
         'Қазылар жұмыстарды тексергеннен кейін финалистер тізімін күтіңіз.',
-        '2027 жылғы 6 қаңтарда Ақтөбедегі 12 сағаттық финалға келіңіз: жаңа бизнес-кейс, қорғау және марапаттау.',
+        '2027 жылғы 6 қаңтарда Ақтөбедегі офлайн финалға келіңіз: жетілдірілген жобаны қазылар алдында қорғау және марапаттау.',
       ],
       checklistTitle: 'Онлайн-кезеңде не тапсыру керек',
       checklistNote: 'Барлық материалдар 29 желтоқсан 23:59-ға дейін жеке кабинетте сілтемелер арқылы тапсырылады. Кейсте бейне немесе PDF үшін басқа лимит көрсетілсе, сол қолданылады:',
@@ -583,7 +583,7 @@ export const translations = {
       eyebrow: 'ТАПСЫРМА ФОРМАТЫ',
       title: 'Хакатон кейстері',
       openBtn: 'Кейстерді кабинетте ашу',
-      subtitle: 'Серіктес компаниялардың кейстері 27 желтоқсанда онлайн-кезең басталғанда жарияланады, ал финалда командалар жаңа бизнес-кейс алады.',
+      subtitle: 'Серіктес компаниялардың кейстері 27 желтоқсанда онлайн-кезең басталғанда жарияланады, ал финалда командалар сол кейстер бойынша жетілдірілген шешімдерін қорғайды.',
       labels: {
         task: 'Міндет',
         result: 'Не жасау және тапсыру керек',
@@ -600,12 +600,12 @@ export const translations = {
       },
       case2: {
         tag: 'ОФЛАЙН ФИНАЛ · 6 ҚАҢТАР 2027',
-        status: 'Жаңа бизнес-кейс',
-        title: 'Ақтөбедегі финалдық бизнес-кейс',
-        task: 'Ақтөбедегі офлайн финал күні командалар жаңа бизнес-кейс алып, 12 сағат ішінде шешім жасайды.',
-        result: 'Жұмыс істейтін AI-прототип, компания өкілдерімен танысу және сарапшы қазылар алдында шешімді тікелей қорғау.',
+        status: 'Кейстер өзгермейді',
+        title: 'Ақтөбеде жобаларды қорғау',
+        task: 'Кейс өзгермейді. Финалға дейін команда онлайн-кезеңдегі жобасын жетілдіреді, ал Ақтөбедегі финалда оны қорғайды.',
+        result: 'Жетілдірілген AI-прототип, компания өкілдерімен танысу және сарапшы қазылар алдында шешімді тікелей қорғау.',
         evaluation: 'Төмендегі бірыңғай 100 балдық шкала бойынша, қазылардың сұрақтарымен бірге бағаланады. Үздік шешімдер серіктес компаниялар ішінде дамытылуы мүмкін, ал белсенді қатысушыларға тағылымдама мүмкіндігі беріледі.',
-        tags: ['6 қаңтар 2027', '12 сағат', 'Жаңа бизнес-кейс', 'Қазылар алдында қорғау'],
+        tags: ['6 қаңтар 2027', 'Жобаны жетілдіру', 'Қазылар алдында қорғау'],
       },
     },
     criteria: {
@@ -793,7 +793,7 @@ export const translations = {
           id: 'final-details',
           group: 'final',
           q: 'Ақтөбедегі офлайн финал қашан және қалай өтеді?',
-          a: 'Офлайн финал 2027 жылғы 6 қаңтарда Ақтөбеде өтеді (алаңның нақты мекенжайы финалистерге хабарланады). Командалар жаңа бизнес-кейс алып, 12 сағат әзірлейді, компания өкілдерімен танысып, сарапшы қазылар алдында шешімдерін қорғайды.',
+          a: 'Офлайн финал 2027 жылғы 6 қаңтарда Ақтөбеде өтеді (алаңның нақты мекенжайы финалистерге хабарланады). Кейстер өзгермейді: финалға дейін командалар жобаларын жетілдіреді, ал финалда оларды сарапшы қазылар алдында қорғап, компания өкілдерімен танысады.',
         },
         {
           id: 'logistics',
@@ -912,14 +912,14 @@ export const translations = {
         { value: '850\u00A0000\u00A0₸', label: 'total prize pool' },
         { value: '7–12', label: 'school grades' },
         { value: '2–4', label: 'per team' },
-        { value: '12 hrs', label: 'onsite final in Aktobe' },
+        { value: 'Jan 6', label: 'onsite final in Aktobe' },
       ],
       stepsTitle: 'How it runs',
       steps: [
         { num: '01', title: 'Registration', meta: 'Dec 14–26, 2026', desc: 'Early registration until Dec 18 is free; from Dec 19 the fee is 3\u00A0000\u00A0₸ per team. New teams are closed, you can join an existing one until Dec 29.' },
         { num: '02', title: 'Online stage', meta: 'Dec 27–29, 2026', desc: 'Three days to solve a real partner business challenge and build a working AI prototype.' },
         { num: '03', title: 'Finalist selection', meta: 'after submission review', desc: 'The jury evaluates projects on a 100-point rubric and invites top teams to the Aktobe final.' },
-        { num: '04', title: 'Onsite final', meta: 'Jan 6, 2027, Aktobe', desc: 'New business case, 12 hours of development, meeting partner companies, and pitching to the expert jury.' },
+        { num: '04', title: 'Onsite final', meta: 'Jan 6, 2027, Aktobe', desc: 'Finalists improve their projects and pitch them to the expert jury. Meeting partner companies.' },
       ],
       whyTitle: 'Why join',
       whyItems: [
@@ -933,7 +933,7 @@ export const translations = {
     schedule: {
       eyebrow: 'TIMELINE & VENUE',
       title: 'Schedule & Final',
-      subtitle: 'Key dates from registration opening to the 12-hour onsite final in Aktobe (UTC+5).',
+      subtitle: 'Key dates from registration opening to the onsite final in Aktobe (UTC+5).',
       nowBadge: 'now',
       items: [
         {
@@ -968,16 +968,16 @@ export const translations = {
         },
         {
           date: 'Jan 6, 2027',
-          title: 'Final in Aktobe (12 hours)',
-          desc: 'Onsite final: new business case, 12 hours of building, meeting company representatives, free meals, and live jury pitch.',
+          title: 'Final in Aktobe',
+          desc: 'Onsite final: live jury pitch of the improved projects, meeting company representatives, and free meals.',
         },
       ],
     },
     venue: {
       label: 'ONSITE FINAL',
       city: 'Aktobe · address shared with finalists',
-      desc: 'Finalists will tackle a new business case in a 12-hour sprint, connect with partner company representatives, and defend their prototypes before an expert jury. Organizers provide free meals to all finalists.',
-      dateLine: 'January 6, 2027 · 12 hours · Aktobe',
+      desc: 'Before the final, teams improve their online-stage projects. At the onsite final they defend them before an expert jury and meet partner company representatives. Organizers provide free meals to all finalists.',
+      dateLine: 'January 6, 2027 · Aktobe',
       addressNote: 'Exact venue address will be shared with finalist teams after selection',
     },
     participants: {
@@ -992,7 +992,7 @@ export const translations = {
         'On Dec 27 at the start of the online stage, choose a published case and start building your AI prototype.',
         'Submit your deliverables as links in the cabinet before Dec 29, 23:59 (UTC+5).',
         'Wait for the finalist announcement after jury review.',
-        'On Jan 6, 2027, attend the 12-hour onsite final in Aktobe: new business case, jury defense, and awards.',
+        'On Jan 6, 2027, attend the onsite final in Aktobe: jury defense of your improved project and awards.',
       ],
       checklistTitle: 'What to submit online',
       checklistNote: 'All deliverables are submitted as links in your cabinet before Dec 29, 23:59. If the case sets another video or PDF limit, that limit applies:',
@@ -1014,7 +1014,7 @@ export const translations = {
       eyebrow: 'CHALLENGE FORMAT',
       title: 'Hackathon Cases',
       openBtn: 'Open the cases in the dashboard',
-      subtitle: 'Partner cases are released on December 27 at the start of the online stage, and finalists receive a brand-new business case onsite.',
+      subtitle: 'Partner cases are released on December 27 at the start of the online stage, and finalists defend improved solutions to the same cases onsite.',
       labels: {
         task: 'Challenge',
         result: 'What to build & submit',
@@ -1031,12 +1031,12 @@ export const translations = {
       },
       case2: {
         tag: 'ONSITE FINAL · JAN 6, 2027',
-        status: 'New business case',
-        title: 'Final Business Case in Aktobe',
-        task: 'At the onsite final in Aktobe, teams receive a new business case and build a solution in 12 hours.',
-        result: 'Working AI prototype, networking with partner company representatives, and live presentation before an expert jury.',
+        status: 'Same cases',
+        title: 'Project Defense in Aktobe',
+        task: 'The case stays the same. Before the final the team improves its online-stage project and defends it at the final in Aktobe.',
+        result: 'Improved AI prototype, networking with partner company representatives, and live presentation before an expert jury.',
         evaluation: 'The common 100-point rubric (below) with live jury Q&A. Top solutions may continue development inside partner companies, with internship opportunities for standout participants.',
-        tags: ['January 6, 2027', '12 hours', 'New business case', 'Jury defense'],
+        tags: ['January 6, 2027', 'Improved project', 'Jury defense'],
       },
     },
     criteria: {
@@ -1224,7 +1224,7 @@ export const translations = {
           id: 'final-details',
           group: 'final',
           q: 'When and how does the Aktobe onsite final run?',
-          a: 'The onsite final takes place on January 6, 2027 in Aktobe (exact address shared with finalists). Teams receive a new business case and 12 hours to build, meet company representatives, and defend their solution before the expert jury.',
+          a: 'The onsite final takes place on January 6, 2027 in Aktobe (exact address shared with finalists). The cases stay the same: teams improve their projects before the final, defend them before the expert jury, and meet company representatives.',
         },
         {
           id: 'logistics',
