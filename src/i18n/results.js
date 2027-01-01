@@ -10,10 +10,6 @@ export const resultsText = {
     feedback: 'Отзыв жюри',
     compared: 'У нескольких команд совпали итог и баллы по первым двум критериям, поэтому место определило прямое сравнение работ.',
     error: 'Не удалось загрузить результат команды.',
-    finalistTitle: 'Поздравляем, вы финалисты!',
-    finalistText: 'Команда «{team}» вышла в финал QUATATHON 2027. Финал пройдёт 6 января в Актобе.',
-    finalistNextTitle: 'Готовьтесь к финалу: 6 января, Актобе',
-    finalistNextDesc: 'Что нужно сделать до финала, скоро напишем здесь. Заходите в кабинет, чтобы не пропустить.',
   },
   kz: {
     title: 'Онлайн-кезең нәтижесі',
@@ -25,10 +21,6 @@ export const resultsText = {
     feedback: 'Қазылар алқасының пікірі',
     compared: 'Бірнеше команданың қорытынды балы мен алғашқы екі критерий бойынша балдары тең болды, сондықтан орын жұмыстарды тікелей салыстыру арқылы анықталды.',
     error: 'Команда нәтижесін жүктеу мүмкін болмады.',
-    finalistTitle: 'Құттықтаймыз, сіздер финалистсіздер!',
-    finalistText: '«{team}» командасы QUATATHON 2027 финалына өтті. Финал 6 қаңтарда Ақтөбеде өтеді.',
-    finalistNextTitle: 'Финалға дайындалыңыздар: 6 қаңтар, Ақтөбе',
-    finalistNextDesc: 'Финалға дейін не істеу керегін жақында осы жерде жазамыз. Жіберіп алмау үшін кабинетке кіріп тұрыңыздар.',
   },
   en: {
     title: 'Online stage result',
@@ -40,9 +32,5 @@ export const resultsText = {
     feedback: 'Jury feedback',
     compared: 'Several teams had the same total and the same points in the first two criteria, so the place was decided by comparing the works directly.',
     error: 'Could not load the team result.',
-    finalistTitle: 'Congratulations, you are finalists!',
-    finalistText: 'Team “{team}” has reached the QUATATHON 2027 final. The final takes place on January 6 in Aktobe.',
-    finalistNextTitle: 'Get ready for the final: January 6, Aktobe',
-    finalistNextDesc: 'We will soon write here what to do before the final. Check your cabinet so you do not miss it.',
   },
 };

@@ -31,7 +31,7 @@ export const CONFIG = {
   REG_CLOSE_ISO: REGISTRATION_CLOSES_AT,
   FEE_FREE_UNTIL_ISO: FEE_FREE_UNTIL,
   // The start time of the final is not announced yet, so the countdown targets the start of the day.
-  FINAL_DATE_ISO: '2027-01-06T00:00:00+05:00',
+  FINAL_DATE_ISO: '2027-01-07T00:00:00+05:00',
 
   // Bounds of the schedule steps, in the order of translations.schedule.items (UTC+5).
   // Deadline steps cover their last day; when bounds overlap, the later step is highlighted.
@@ -41,8 +41,8 @@ export const CONFIG = {
     { start: '2026-12-19T00:00:00+05:00', end: REGISTRATION_CLOSES_AT },
     { start: '2026-12-26T00:00:00+05:00', end: REGISTRATION_CLOSES_AT },
     { start: '2026-12-27T00:00:00+05:00', end: '2026-12-29T23:59:59+05:00' },
-    { start: '2026-12-30T00:00:00+05:00', end: '2027-01-05T23:59:59+05:00' },
-    { start: '2027-01-06T00:00:00+05:00', end: '2027-01-06T23:59:59+05:00' },
+    { start: '2026-12-30T00:00:00+05:00', end: '2027-01-06T23:59:59+05:00' },
+    { start: '2027-01-07T00:00:00+05:00', end: '2027-01-07T23:59:59+05:00' },
   ],
 
   // Online stage submission deadline (UTC+5)

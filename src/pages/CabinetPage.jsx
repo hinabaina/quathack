@@ -18,7 +18,6 @@ import {
   RefreshCw,
   Search,
   Shield,
-  Trophy,
   Upload,
   User,
   UserPlus,
@@ -55,11 +54,11 @@ import { getTeamForViewer, normalizeRequests, useRegistrationSettings } from './
 import { ConfirmButton, JoinCodeBox, LiveStatus, RequestItem } from './communityShared';
 import { CaptainNotice, TeamNameForm } from './TeamNameForm';
 import CompleteProfileCard from './CompleteProfileCard';
+import FinalistCard from './FinalistCard';
 import TeamResultCard from './TeamResultCard';
 import { JOIN_CODE_RE, clearInviteCode, normalizeJoinCode, readInviteCode } from '../lib/invite';
 import { botUrl, telegramCode, telegramStatus } from '../lib/telegram';
 import { telegramText } from '../i18n/telegram';
-import { resultsText } from '../i18n/results';
 import '../styles/portal.css';
 
 
@@ -281,6 +280,8 @@ export default function CabinetPage() {
   const effectiveLoading = authLoading || (Boolean(user) && isConfigured && loading);
 
   const isCaptain = Boolean(team && user && team.captain_id === user.id);
+  // Finalists see only what the final needs: the fee, the online submission and team changes are over for them.
+  const isFinalist = team?.status === 'finalist';
 
   const focusAndScrollTo = (ref) => {
     const el = ref.current;
@@ -752,9 +753,6 @@ export default function CabinetPage() {
         ),
       };
     }
-  } else if (team.status === 'finalist') {
-    const finalText = resultsText[language] || resultsText.ru;
-    nextStep = { icon: Trophy, title: finalText.finalistNextTitle, desc: finalText.finalistNextDesc, action: null };
   } else if (roster.length < 2) {
     nextStep = {
       icon: Users,
@@ -886,14 +884,18 @@ export default function CabinetPage() {
           </div>
 
           <div className="qt-portal-head-actions">
-            <Link to="/cabinet/cases" className="qt-regbtn qt-regbtn-sm">
-              <BookOpen size={16} aria-hidden="true" />
-              {caseT.open}
-            </Link>
-            <Link to="/people" className="qt-btn-secondary">
-              <Users size={15} aria-hidden="true" />
-              {ct.cabinet.findPeople}
-            </Link>
+            {!isFinalist && (
+              <>
+                <Link to="/cabinet/cases" className="qt-regbtn qt-regbtn-sm">
+                  <BookOpen size={16} aria-hidden="true" />
+                  {caseT.open}
+                </Link>
+                <Link to="/people" className="qt-btn-secondary">
+                  <Users size={15} aria-hidden="true" />
+                  {ct.cabinet.findPeople}
+                </Link>
+              </>
+            )}
             {isAdmin && (
               <Link to="/admin" className="qt-btn-primary">
                 <Shield size={15} aria-hidden="true" />
@@ -907,67 +909,70 @@ export default function CabinetPage() {
           </div>
         </div>
 
-        {cases.published && (
+        {cases.published && !isFinalist && (
           <DeadlineCountdown ct={caseT} language={language} deadlineIso={settings?.submission_deadline} offsetMs={cases.offsetMs} submitted={Boolean(submission)} />
         )}
 
-        {team && <TeamResultCard teamId={team.id} finalistName={team.status === 'finalist' ? team.name : null} cases={cases.cases} language={language} retryLabel={t.portal.common.retry} />}
+        {isFinalist && <FinalistCard team={team} language={language} retryLabel={t.portal.common.retry} />}
+        {team && <TeamResultCard teamId={team.id} isFinalist={isFinalist} cases={cases.cases} language={language} retryLabel={t.portal.common.retry} />}
 
         {/* Top Summary: who I am, my team status, next step */}
-        <div className="qt-portal-summary" role="region" aria-label={t.portal.cabinet.title}>
-          <div className="qt-portal-summary-item">
-            <span className="qt-portal-summary-label">
-              <User size={14} aria-hidden="true" />
-              {at.cabinet.summaryWhoTitle}
-            </span>
-            <span className="qt-portal-summary-value">{displayName}</span>
-            <div className="qt-portal-summary-meta">
-              <span className="qt-tag">{roleLabel}</span>
-              <span>{user.email}</span>
+        {!isFinalist && (
+          <div className="qt-portal-summary" role="region" aria-label={t.portal.cabinet.title}>
+            <div className="qt-portal-summary-item">
+              <span className="qt-portal-summary-label">
+                <User size={14} aria-hidden="true" />
+                {at.cabinet.summaryWhoTitle}
+              </span>
+              <span className="qt-portal-summary-value">{displayName}</span>
+              <div className="qt-portal-summary-meta">
+                <span className="qt-tag">{roleLabel}</span>
+                <span>{user.email}</span>
+              </div>
             </div>
-          </div>
 
-          <div className="qt-portal-summary-item">
-            <span className="qt-portal-summary-label">
-              <Users size={14} aria-hidden="true" />
-              {at.cabinet.summaryTeamTitle}
-            </span>
-            <span className="qt-portal-summary-value">
-              {team ? team.name : at.cabinet.summaryNoTeam}
-            </span>
-            <div className="qt-portal-summary-meta">
-              {team ? (
-                <>
-                  <span className="qt-tag">
-                    {t.portal.common.teamStatuses[team.status] || team.status}
-                  </span>
-                  <span>
-                    {at.cabinet.summaryMembersCount.replace('{count}', String(roster.length))}
-                  </span>
-                </>
-              ) : (
-                <span className="qt-tag">{participationLabel}</span>
-              )}
+            <div className="qt-portal-summary-item">
+              <span className="qt-portal-summary-label">
+                <Users size={14} aria-hidden="true" />
+                {at.cabinet.summaryTeamTitle}
+              </span>
+              <span className="qt-portal-summary-value">
+                {team ? team.name : at.cabinet.summaryNoTeam}
+              </span>
+              <div className="qt-portal-summary-meta">
+                {team ? (
+                  <>
+                    <span className="qt-tag">
+                      {t.portal.common.teamStatuses[team.status] || team.status}
+                    </span>
+                    <span>
+                      {at.cabinet.summaryMembersCount.replace('{count}', String(roster.length))}
+                    </span>
+                  </>
+                ) : (
+                  <span className="qt-tag">{participationLabel}</span>
+                )}
+              </div>
             </div>
-          </div>
 
-          <div className="qt-portal-summary-item">
-            <span className="qt-portal-summary-label">
-              <NextStepIcon size={14} aria-hidden="true" />
-              {at.cabinet.summaryNextTitle}
-            </span>
-            <span className="qt-portal-summary-value">{nextStep.title}</span>
-            <div className="qt-portal-summary-meta">
-              {team ? (
-                <span className={`qt-status-badge ${paymentBadgeClass}`}>
-                  {paymentBadgeText}
-                </span>
-              ) : (
-                <span>{t.portal.cabinet.noTeamTitle}</span>
-              )}
+            <div className="qt-portal-summary-item">
+              <span className="qt-portal-summary-label">
+                <NextStepIcon size={14} aria-hidden="true" />
+                {at.cabinet.summaryNextTitle}
+              </span>
+              <span className="qt-portal-summary-value">{nextStep.title}</span>
+              <div className="qt-portal-summary-meta">
+                {team ? (
+                  <span className={`qt-status-badge ${paymentBadgeClass}`}>
+                    {paymentBadgeText}
+                  </span>
+                ) : (
+                  <span>{t.portal.cabinet.noTeamTitle}</span>
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {error && (
           <div className="qt-alert qt-alert-error" role="alert">
@@ -992,7 +997,7 @@ export default function CabinetPage() {
         <LiveStatus message={notice} />
 
         {/* Next-Step Card First */}
-        {needsCompletion ? (
+        {isFinalist ? null : needsCompletion ? (
           <CompleteProfileCard
             key={user.id}
             ct={ct}
@@ -1192,7 +1197,7 @@ export default function CabinetPage() {
                   </Link>
                 </div>
 
-                {isCaptain && (
+                {isCaptain && !isFinalist && (
                   <TeamNameForm
                     key={team.id}
                     ct={ct}
@@ -1201,7 +1206,7 @@ export default function CabinetPage() {
                   />
                 )}
 
-                {team.join_code && (
+                {team.join_code && !isFinalist && (
                   <JoinCodeBox
                     ct={ct}
                     code={team.join_code}
@@ -1279,7 +1284,7 @@ export default function CabinetPage() {
                   )}
                 </div>
 
-                {expectedMembers.length > 0 && (
+                {expectedMembers.length > 0 && !isFinalist && (
                   <div className="qt-subpanel">
                     <h3>{ct.cabinet.expected.title}</h3>
                     <p className="qt-small-muted">{ct.cabinet.expected.hint}</p>
@@ -1305,7 +1310,7 @@ export default function CabinetPage() {
                   </div>
                 )}
 
-                {(!isCaptain || roster.length <= 1) && (
+                {(!isCaptain || roster.length <= 1) && !isFinalist && (
                   <div className="qt-subpanel">
                     <h3>{ct.cabinet.leaveTitle}</h3>
                     <p className="qt-small-muted">{ct.cabinet.leaveDesc}</p>
@@ -1325,71 +1330,73 @@ export default function CabinetPage() {
           </article>
 
           {/* Заявки и приглашения */}
-          <article className="qt-elevated-card">
-            <div className="qt-card-head-row">
-              <h2 className="qt-portal-h2">
-                <Inbox size={19} aria-hidden="true" />
-                {ct.cabinet.requestsTitle}
-              </h2>
-            </div>
-            {requestsError ? (
-              <p className="qt-small-warn">{errorText(ct, requestsError)}</p>
-            ) : (
-              <div className="qt-stack">
-                <div>
-                  <h3>{ct.cabinet.incoming}</h3>
-                  {incomingRequests.length === 0 ? (
-                    <p className="qt-small-muted">{ct.cabinet.incomingEmpty}</p>
-                  ) : (
-                    <ul className="qt-request-list">
-                      {incomingRequests.map((request) => (
-                        <RequestItem
-                          key={request.id}
-                          ct={ct}
-                          language={language}
-                          request={request}
-                          busy={busyRequestId === request.id}
-                          onRespond={handleRespond}
-                        />
-                      ))}
-                    </ul>
-                  )}
-                </div>
-                <div>
-                  <h3>{ct.cabinet.outgoing}</h3>
-                  {outgoingRequests.length === 0 ? (
-                    <p className="qt-small-muted">{ct.cabinet.outgoingEmpty}</p>
-                  ) : (
-                    <ul className="qt-request-list">
-                      {outgoingRequests.map((request) => (
-                        <RequestItem
-                          key={request.id}
-                          ct={ct}
-                          language={language}
-                          request={request}
-                          busy={busyRequestId === request.id}
-                          onCancel={handleCancelRequest}
-                        />
-                      ))}
-                    </ul>
-                  )}
-                </div>
-                <div className="qt-portal-head-actions">
-                  <Link to="/people" className="qt-btn-secondary">
-                    <Users size={15} aria-hidden="true" />
-                    {ct.cabinet.findPeople}
-                  </Link>
-                  <Link to="/profile" className="qt-btn-secondary">
-                    <UserRoundPen size={15} aria-hidden="true" />
-                    {ct.cabinet.editProfile}
-                  </Link>
-                </div>
+          {!isFinalist && (
+            <article className="qt-elevated-card">
+              <div className="qt-card-head-row">
+                <h2 className="qt-portal-h2">
+                  <Inbox size={19} aria-hidden="true" />
+                  {ct.cabinet.requestsTitle}
+                </h2>
               </div>
-            )}
-          </article>
+              {requestsError ? (
+                <p className="qt-small-warn">{errorText(ct, requestsError)}</p>
+              ) : (
+                <div className="qt-stack">
+                  <div>
+                    <h3>{ct.cabinet.incoming}</h3>
+                    {incomingRequests.length === 0 ? (
+                      <p className="qt-small-muted">{ct.cabinet.incomingEmpty}</p>
+                    ) : (
+                      <ul className="qt-request-list">
+                        {incomingRequests.map((request) => (
+                          <RequestItem
+                            key={request.id}
+                            ct={ct}
+                            language={language}
+                            request={request}
+                            busy={busyRequestId === request.id}
+                            onRespond={handleRespond}
+                          />
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <div>
+                    <h3>{ct.cabinet.outgoing}</h3>
+                    {outgoingRequests.length === 0 ? (
+                      <p className="qt-small-muted">{ct.cabinet.outgoingEmpty}</p>
+                    ) : (
+                      <ul className="qt-request-list">
+                        {outgoingRequests.map((request) => (
+                          <RequestItem
+                            key={request.id}
+                            ct={ct}
+                            language={language}
+                            request={request}
+                            busy={busyRequestId === request.id}
+                            onCancel={handleCancelRequest}
+                          />
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <div className="qt-portal-head-actions">
+                    <Link to="/people" className="qt-btn-secondary">
+                      <Users size={15} aria-hidden="true" />
+                      {ct.cabinet.findPeople}
+                    </Link>
+                    <Link to="/profile" className="qt-btn-secondary">
+                      <UserRoundPen size={15} aria-hidden="true" />
+                      {ct.cabinet.editProfile}
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </article>
+          )}
 
           {/* Оплата */}
-          {team && (
+          {team && !isFinalist && (
             <article className="qt-elevated-card">
               <div className="qt-card-head-row">
                 <h2 className="qt-portal-h2">
@@ -1548,7 +1555,7 @@ export default function CabinetPage() {
           )}
 
           {/* Сдача проекта */}
-          {team && (
+          {team && !isFinalist && (
             <article className="qt-elevated-card">
               <div className="qt-card-head-row">
                 <h2 className="qt-portal-h2">

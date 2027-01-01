@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, MessageSquareText, PartyPopper, RefreshCw, Trophy } from 'lucide-react';
+import { AlertCircle, MessageSquareText, RefreshCw, Trophy } from 'lucide-react';
+import { finalText } from '../i18n/final';
 import { resultsText } from '../i18n/results';
 import { judgeText } from '../i18n/judge';
 import { fill } from '../i18n/community';
@@ -10,9 +11,9 @@ const LOCALES = { ru: 'ru-RU', kz: 'ru-RU', en: 'en-US' };
 
 /**
  * Place, points and jury feedback of the viewer's team. Renders nothing until the results are published.
- * finalistName: name of a team that has reached the final, otherwise null.
+ * Finalists read about their certificate in FinalistCard.
  */
-export default function TeamResultCard({ teamId, finalistName, cases, language, retryLabel }) {
+export default function TeamResultCard({ teamId, isFinalist, cases, language, retryLabel }) {
   const [state, setState] = useState({ teamId: null, data: null, error: false });
   const [tick, setTick] = useState(0);
   const rt = resultsText[language] || resultsText.ru;
@@ -60,16 +61,6 @@ export default function TeamResultCard({ teamId, finalistName, cases, language, 
         {texts?.title && <span className="qt-tag">{texts.title}</span>}
       </div>
 
-      {finalistName && (
-        <div className="qt-team-result-finalist">
-          <PartyPopper size={26} aria-hidden="true" />
-          <div>
-            <strong>{rt.finalistTitle}</strong>
-            <p>{fill(rt.finalistText, { team: finalistName })}</p>
-          </div>
-        </div>
-      )}
-
       <dl className="qt-team-result-main">
         <div>
           <dt>{rt.place}</dt>
@@ -101,6 +92,8 @@ export default function TeamResultCard({ teamId, finalistName, cases, language, 
         <h3><MessageSquareText size={17} aria-hidden="true" /> {rt.feedback}</h3>
         <p className="qt-team-result-feedback" lang="ru">{result.feedback}</p>
       </div>
+
+      {!isFinalist && <p>{(finalText[language] || finalText.ru).participantCertificate}</p>}
     </article>
   );
 }

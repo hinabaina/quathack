@@ -698,7 +698,7 @@
 .qt-team-result dl, .qt-team-result dd { margin: 0; }
 .qt-team-result-finalist { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: var(--radius-sm); background: var(--purple); color: #fff; }
 .qt-team-result-finalist svg { flex: none; }
-.qt-team-result-finalist strong { font-size: clamp(19px, 3vw, 24px); font-weight: 850; line-height: 1.2; }
+.qt-team-result-finalist h2 { margin: 0; color: #fff; font-size: clamp(19px, 3vw, 24px); font-weight: 850; line-height: 1.2; }
 .qt-team-result-finalist p { margin: 4px 0 0; color: #fff; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
 .qt-team-result-main { display: flex; flex-wrap: wrap; gap: 14px 48px; }
 .qt-team-result-main dt { font-size: 14px; color: var(--muted); }
@@ -710,6 +710,22 @@
 .qt-team-result-bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .qt-team-result-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--accent-bright); }
 .qt-team-result-feedback { margin: 0; max-width: 78ch; font-size: 16px; line-height: 1.65; }
+
+/* The final in the cabinet of a finalist */
+.qt-portal-shell .qt-final { margin-bottom: 20px; border-color: var(--accent-bright); }
+.qt-final p, .qt-final h3, .qt-final h4 { margin: 0; }
+.qt-final-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px 28px; margin: 0; }
+.qt-final-facts dt { font-size: 14px; color: var(--muted); }
+.qt-final-facts dd { margin: 2px 0 0; font-size: 16px; font-weight: 700; line-height: 1.45; }
+.qt-final-todo { font-size: 18px; font-weight: 800; }
+.qt-final-steps { display: grid; margin: 0; padding: 0; list-style: none; counter-reset: final-step; }
+.qt-final-steps > li { position: relative; display: grid; gap: 10px; padding: 18px 0 18px 48px; border-top: 1px solid var(--line); counter-increment: final-step; }
+.qt-final-steps > li::before { content: counter(final-step); position: absolute; left: 0; top: 16px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--purple); color: #fff; font-weight: 800; }
+.qt-final-steps > li[data-done='true']::before { content: '✓'; }
+.qt-final-steps h4 { font-size: 17px; font-weight: 750; line-height: 1.4; }
+.qt-final-steps p { max-width: 78ch; font-size: 15px; line-height: 1.55; }
+.qt-final-steps [role='status']:empty { display: none; }
+.qt-final-until { color: var(--accent-bright); white-space: nowrap; }
 
 /* Cabinet Grid */
 .qt-portal-shell .qt-cabinet-grid {

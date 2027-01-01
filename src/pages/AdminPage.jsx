@@ -20,6 +20,7 @@ import { downloadCsv } from '../lib/csv';
 import { GRADES, teamNeedsFee } from '../../shared/registration.js';
 import { formatDateTime, formatKzt } from '../i18n/community';
 import { casesText } from '../i18n/cases';
+import { finalText } from '../i18n/final';
 import { judgeText } from '../i18n/judge';
 import { checkSubmission } from '../lib/cases';
 import { broadcast, createAnnouncement, telegramOverview } from '../lib/telegram';
@@ -33,6 +34,7 @@ import '../styles/cases.css';
 
 const JudgeResultsPanel = lazy(() => import('./JudgeResultsPanel'));
 const CasesAdminPanel = lazy(() => import('./CasesAdminPanel'));
+const FinalistsPanel = lazy(() => import('./FinalistsPanel'));
 
 const BASE_PROFILE_COLUMNS =
   'id, full_name, birth_date, phone, school_or_university, role, created_at';
@@ -660,6 +662,7 @@ export default function AdminPage() {
               label: `${t.portal.admin.tabRegistrations} (${participants.length})`,
             },
             { id: 'judging', label: (judgeText[language] || judgeText.ru).panel.title },
+            { id: 'finalists', label: (finalText[language] || finalText.ru).admin.tab },
             { id: 'cases', label: caseT.admin.tab },
             { id: 'telegram', label: 'Telegram' },
           ].map((item) => (
@@ -1061,6 +1064,12 @@ export default function AdminPage() {
         {tab === 'judging' && (
           <Suspense fallback={<p className="qt-small-muted">{t.portal.common.loading}</p>}>
             <JudgeResultsPanel />
+          </Suspense>
+        )}
+
+        {tab === 'finalists' && (
+          <Suspense fallback={<p className="qt-small-muted">{t.portal.common.loading}</p>}>
+            <FinalistsPanel language={language} caseNames={t.portal.common.cases} />
           </Suspense>
         )}
 
