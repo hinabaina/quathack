@@ -184,8 +184,10 @@ export function validateRegistration(input) {
 }
 
 // Supabase user metadata written at sign-up; the database trigger copies it into public.profiles.
-export function toSignUpMetadata(data, lang = 'ru') {
+// inviteCode: the code of a finalist team; with it the server lets a new person in after the registration.
+export function toSignUpMetadata(data, lang = 'ru', inviteCode = '') {
   return {
+    ...(inviteCode && { invite_code: inviteCode }),
     full_name: data.fullName,
     birth_date: data.birthDate,
     phone: data.phone,

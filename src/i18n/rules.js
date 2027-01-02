@@ -51,9 +51,9 @@ export const rulesContent = {
       subtitle:
         'Регламент участия, регистрации, проведения онлайн-этапа и очного финала, критериев оценивания, награждения и защиты персональных данных.',
       versionLabel: 'Версия',
-      version: '1.6',
+      version: '1.7',
       dateLabel: 'Дата утверждения',
-      effectiveDate: '01.01.2027',
+      effectiveDate: '02.01.2027',
       timezoneNote: 'Все даты и сроки указаны по времени Казахстана (UTC+5).',
       footerDoc: 'QUATATHON 2027 · Положение о проведении республиканского AI-хакатона',
       pageLabel: 'Стр.',
@@ -185,7 +185,7 @@ export const rulesContent = {
           },
           {
             num: '3.6',
-            text: 'После 26.12.2026, 23:59 (UTC+5) новые команды не создаются. Регистрация участников, вступление в существующую команду, выход из неё и переход между командами возможны до 29.12.2026, 23:59 (UTC+5), после чего составы команд фиксируются. Актуальные даты регистрации отображаются на сайте; если организаторы их изменят, новые даты публикуются на сайте и в официальных каналах.',
+            text: 'После 26.12.2026, 23:59 (UTC+5) новые команды не создаются. Регистрация участников, вступление в существующую команду, выход из неё и переход между командами возможны до 29.12.2026, 23:59 (UTC+5), после чего составы команд фиксируются. Команды-финалисты могут менять состав в личном кабинете до 05.01.2027, 00:00 (UTC+5): принимать новых участников по коду команды, в том числе из команд, не вышедших в финал, и передавать роль капитана; в команде по-прежнему не больше 4 человек. Актуальные даты регистрации отображаются на сайте; если организаторы их изменят, новые даты публикуются на сайте и в официальных каналах.',
           },
         ],
       },
@@ -644,9 +644,9 @@ export const rulesContent = {
       subtitle:
         'Қатысу, тіркелу, онлайн-кезең мен бетпе-бет финалды өткізу, жобаларды бағалау критерийлері, марапаттау және дербес деректерді қорғау тәртібі.',
       versionLabel: 'Нұсқа',
-      version: '1.6',
+      version: '1.7',
       dateLabel: 'Бекітілген күні',
-      effectiveDate: '01.01.2027',
+      effectiveDate: '02.01.2027',
       timezoneNote: 'Барлық күндер мен мерзімдер Қазақстан уақытымен (UTC+5) көрсетілген.',
       footerDoc: 'QUATATHON 2027 · Республикалық AI-хакатонды өткізу туралы ереже',
       pageLabel: 'Бет',
@@ -778,7 +778,7 @@ export const rulesContent = {
           },
           {
             num: '3.6',
-            text: '26.12.2026, 23:59-дан (UTC+5) кейін жаңа командалар құрылмайды. Қатысушыларды тіркеу, бар командаға қосылу, одан шығу және бір командадан екіншісіне ауысу 29.12.2026, 23:59-ға (UTC+5) дейін мүмкін, содан кейін команда құрамдары бекітіледі. Тіркелудің өзекті күндері сайтта көрсетіледі; ұйымдастырушылар оларды өзгертсе, жаңа күндер сайтта және ресми арналарда жарияланады.',
+            text: '26.12.2026, 23:59-дан (UTC+5) кейін жаңа командалар құрылмайды. Қатысушыларды тіркеу, бар командаға қосылу, одан шығу және бір командадан екіншісіне ауысу 29.12.2026, 23:59-ға (UTC+5) дейін мүмкін, содан кейін команда құрамдары бекітіледі. Финалист командалар құрамын жеке кабинетте 05.01.2027, 00:00-ге (UTC+5) дейін өзгерте алады: команда коды арқылы жаңа қатысушыларды, соның ішінде финалға өтпеген командалардан қабылдай алады және капитан рөлін басқаға бере алады; командада бұрынғыдай ең көбі 4 адам болады. Тіркелудің өзекті күндері сайтта көрсетіледі; ұйымдастырушылар оларды өзгертсе, жаңа күндер сайтта және ресми арналарда жарияланады.',
           },
         ],
       },
@@ -1237,9 +1237,9 @@ export const rulesContent = {
       subtitle:
         'Rules governing eligibility, registration, online stage, onsite final, evaluation rubric, prizes, academic integrity, and personal data protection.',
       versionLabel: 'Version',
-      version: '1.6',
+      version: '1.7',
       dateLabel: 'Effective Date',
-      effectiveDate: '01.01.2027',
+      effectiveDate: '02.01.2027',
       timezoneNote: 'All dates and deadlines are in Kazakhstan time (UTC+5).',
       footerDoc: 'QUATATHON 2027 · Official Hackathon Regulations',
       pageLabel: 'Page',
@@ -1371,7 +1371,7 @@ export const rulesContent = {
           },
           {
             num: '3.6',
-            text: 'After 26.12.2026, 23:59 (UTC+5) no new teams are created. Participants may register, join or leave an existing team, and move between teams until 29.12.2026, 23:59 (UTC+5); after that the rosters are locked. Current registration dates are shown on the website; if the organizers change them, the new dates are published on the website and official channels.',
+            text: 'After 26.12.2026, 23:59 (UTC+5) no new teams are created. Participants may register, join or leave an existing team, and move between teams until 29.12.2026, 23:59 (UTC+5); after that the rosters are locked. Finalist teams may change their rosters in the cabinet until 05.01.2027, 00:00 (UTC+5): take new members by the team code, including people from teams that are not in the final, and hand over the captaincy; a team still has at most 4 people. Current registration dates are shown on the website; if the organizers change them, the new dates are published on the website and official channels.',
           },
         ],
       },

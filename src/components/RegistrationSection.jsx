@@ -135,7 +135,10 @@ export default function RegistrationSection({ inviteCode = '' }) {
   const [errorCodes, setErrorCodes] = useState({});
   const [touched, setTouched] = useState({});
   const [showPassword, setShowPassword] = useState(false);
-  const [regState, setRegState] = useState(() => registrationState(Date.now()));
+  const [windowState, setRegState] = useState(() => registrationState(Date.now()));
+  // Finalist teams take new people by their code after the registration has closed.
+  const [finalInvite, setFinalInvite] = useState(false);
+  const regState = finalInvite ? 'open' : windowState;
   // Registration window from registration_settings (changed by organizers without a deploy);
   // the built-in dates apply until it loads or when it cannot be read.
   const [regWindow, setRegWindow] = useState({ opensAt: REGISTRATION_OPENS_AT, closesAt: ROSTER_CLOSES_AT });
@@ -191,6 +194,20 @@ export default function RegistrationSection({ inviteCode = '' }) {
       else window.clearTimeout(id);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !inviteCode || windowState !== 'closed') return undefined;
+    let active = true;
+    getSupabaseClient()
+      .then((client) => client?.rpc('final_invite_open', { p_code: inviteCode }))
+      .then((res) => {
+        if (active) setFinalInvite(res?.data === true);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [inviteCode, windowState]);
 
   useEffect(() => {
     const opensAtMs = Date.parse(regWindow.opensAt);
@@ -381,7 +398,7 @@ export default function RegistrationSection({ inviteCode = '' }) {
         email: validation.data.email,
         password: validation.data.password,
         options: {
-          data: toSignUpMetadata(validation.data, language),
+          data: toSignUpMetadata(validation.data, language, finalInvite ? inviteCode : ''),
           emailRedirectTo,
         },
       });
@@ -512,7 +529,7 @@ export default function RegistrationSection({ inviteCode = '' }) {
           <h2 id="register-title" className="qt-h2">
             {heading.title}
           </h2>
-          <p className="qt-lead">{heading.subtitle.replace('{code}', inviteCode)}</p>
+          <p className="qt-lead">{(finalInvite ? heading.finalSubtitle : heading.subtitle).replace('{code}', inviteCode)}</p>
         </div>
 
         <div className="qt-reg-layout">

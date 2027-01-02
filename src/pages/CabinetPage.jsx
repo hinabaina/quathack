@@ -55,6 +55,7 @@ import { ConfirmButton, JoinCodeBox, LiveStatus, RequestItem } from './community
 import { CaptainNotice, TeamNameForm } from './TeamNameForm';
 import CertificateCard from './CertificateCard';
 import CompleteProfileCard from './CompleteProfileCard';
+import { FinalInvite, FinalRoster } from './FinalRoster';
 import FinalistCard from './FinalistCard';
 import TeamResultCard from './TeamResultCard';
 import { JOIN_CODE_RE, clearInviteCode, normalizeJoinCode, readInviteCode } from '../lib/invite';
@@ -281,7 +282,7 @@ export default function CabinetPage() {
   const effectiveLoading = authLoading || (Boolean(user) && isConfigured && loading);
 
   const isCaptain = Boolean(team && user && team.captain_id === user.id);
-  // Finalists see only what the final needs: the fee, the online submission and team changes are over for them.
+  // Finalists see only what the final needs: the fee and the online submission are over for them.
   const isFinalist = team?.status === 'finalist';
 
   const focusAndScrollTo = (ref) => {
@@ -541,6 +542,12 @@ export default function CabinetPage() {
       return;
     }
     setNotice(ct.cabinet.left);
+    await refreshProfile();
+    loadCabinetData();
+  };
+
+  const handleTeamChanged = async (text) => {
+    setNotice(text);
     await refreshProfile();
     loadCabinetData();
   };
@@ -915,7 +922,7 @@ export default function CabinetPage() {
         )}
 
         {isFinalist && <FinalistCard team={team} language={language} retryLabel={t.portal.common.retry} />}
-        {team && <CertificateCard teamId={team.id} language={language} retryLabel={t.portal.common.retry} />}
+        <CertificateCard teamId={team?.id || ''} language={language} retryLabel={t.portal.common.retry} />
         {team && <TeamResultCard teamId={team.id} cases={cases.cases} language={language} retryLabel={t.portal.common.retry} />}
 
         {/* Top Summary: who I am, my team status, next step */}
@@ -1285,6 +1292,25 @@ export default function CabinetPage() {
                     <p className="qt-small-warn">{t.portal.cabinet.membersCountHint}</p>
                   )}
                 </div>
+
+                {isFinalist ? (
+                  <FinalRoster
+                    ct={ct}
+                    language={language}
+                    team={team}
+                    roster={roster}
+                    userId={user.id}
+                    onChanged={handleTeamChanged}
+                  />
+                ) : (
+                  <FinalInvite
+                    ct={ct}
+                    language={language}
+                    teamName={team.name}
+                    role={joinRole}
+                    onJoined={handleTeamChanged}
+                  />
+                )}
 
                 {expectedMembers.length > 0 && !isFinalist && (
                   <div className="qt-subpanel">

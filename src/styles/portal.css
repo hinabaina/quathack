@@ -736,6 +736,15 @@
 .qt-final-day tbody th { width: 118px; padding-right: 14px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .qt-final-day ul { display: grid; gap: 8px; max-width: 78ch; margin: 0 0 14px; padding-left: 20px; list-style: disc; font-size: 15px; line-height: 1.55; }
 
+.qt-final-roster { display: grid; gap: 14px; }
+.qt-final-roster p { margin: 0; max-width: 78ch; }
+.qt-final-roster-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.qt-final-roster-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.qt-final-invite summary { font-weight: 700; cursor: pointer; }
+.qt-final-invite .qt-form { margin-top: 14px; }
+.qt-final-members { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.5; }
+.qt-final-members .qt-tag { margin-left: 6px; }
+
 /* Certificate */
 .qt-portal-shell .qt-certificate { margin-bottom: 20px; border-color: var(--accent-bright); }
 .qt-certificate p { margin: 0; }

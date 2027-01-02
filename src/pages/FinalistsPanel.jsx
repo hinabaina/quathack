@@ -65,6 +65,11 @@ export default function FinalistsPanel({ language, caseNames }) {
                     <div className="qt-small-muted">
                       {[caseNames[row.case_id] || row.case_id, row.place && fill(at.place, { place: row.place })].filter(Boolean).join(' · ')}
                     </div>
+                    <ul className="qt-final-members">
+                      {(row.members || []).map((m) => (
+                        <li key={m.id}>{m.name}{m.joined && <span className="qt-tag">{at.joined}</span>}</li>
+                      ))}
+                    </ul>
                   </td>
                   <td data-label={at.captain}>
                     {row.captain}

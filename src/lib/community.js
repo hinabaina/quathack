@@ -13,6 +13,7 @@ const ERROR_CODES = [
   'duplicate_request',
   'not_eligible',
   'rate_limited',
+  'captain_alone',
 ];
 
 // Profile columns a participant may change from the profile page.
@@ -52,7 +53,7 @@ async function call(run) {
   }
 }
 
-const rpc = (name, params) => call((supabase) => supabase.rpc(name, params));
+export const rpc = (name, params) => call((supabase) => supabase.rpc(name, params));
 
 const orNull = (value) => (value === undefined || value === '' ? null : value);
 
