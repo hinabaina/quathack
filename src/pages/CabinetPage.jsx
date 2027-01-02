@@ -53,6 +53,7 @@ import { communityText, educationText, errorText, fill, formatDateTime } from '.
 import { getTeamForViewer, normalizeRequests, useRegistrationSettings } from './communityHooks';
 import { ConfirmButton, JoinCodeBox, LiveStatus, RequestItem } from './communityShared';
 import { CaptainNotice, TeamNameForm } from './TeamNameForm';
+import CertificateCard from './CertificateCard';
 import CompleteProfileCard from './CompleteProfileCard';
 import FinalistCard from './FinalistCard';
 import TeamResultCard from './TeamResultCard';
@@ -914,7 +915,8 @@ export default function CabinetPage() {
         )}
 
         {isFinalist && <FinalistCard team={team} language={language} retryLabel={t.portal.common.retry} />}
-        {team && <TeamResultCard teamId={team.id} isFinalist={isFinalist} cases={cases.cases} language={language} retryLabel={t.portal.common.retry} />}
+        {team && <CertificateCard teamId={team.id} language={language} retryLabel={t.portal.common.retry} />}
+        {team && <TeamResultCard teamId={team.id} cases={cases.cases} language={language} retryLabel={t.portal.common.retry} />}
 
         {/* Top Summary: who I am, my team status, next step */}
         {!isFinalist && (

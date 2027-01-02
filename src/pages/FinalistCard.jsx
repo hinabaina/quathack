@@ -4,6 +4,7 @@ import { finalText } from '../i18n/final';
 import { fill, formatDateTime } from '../i18n/community';
 import { FINAL_MAP_URL, answerFinal, myFinal, presentationLink, sendFinalPresentation } from '../lib/final';
 import { ConfirmButton } from './communityShared';
+import FinalDay from './FinalDay';
 
 /** The final for a finalist team: date and place, the answer about coming, the repository and the presentation. */
 export default function FinalistCard({ team, language, retryLabel }) {
@@ -83,10 +84,6 @@ export default function FinalistCard({ team, language, retryLabel }) {
         <div>
           <dt>{ft.schedule}</dt>
           <dd>{ft.scheduleValue}</dd>
-        </div>
-        <div>
-          <dt>{ft.certificate}</dt>
-          <dd>{ft.certificateValue}</dd>
         </div>
       </dl>
 
@@ -202,6 +199,8 @@ export default function FinalistCard({ team, language, retryLabel }) {
           </ol>
         </>
       )}
+
+      <FinalDay language={language} />
     </article>
   );
 }
